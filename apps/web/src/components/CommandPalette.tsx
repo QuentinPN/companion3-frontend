@@ -2165,7 +2165,16 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push({
     kind: "action",
     value: "action:inbox",
-    searchTerms: ["inbox", "decisions", "approvals", "questions", "plans", "queue"],
+    searchTerms: [
+      "inbox",
+      "decisions",
+      "approvals",
+      "questions",
+      "plans",
+      "queue",
+      "board",
+      "kanban",
+    ],
     title: gt`Open inbox`,
     icon: <InboxIcon className={ITEM_ICON_CLASS} />,
     run: async () => {
