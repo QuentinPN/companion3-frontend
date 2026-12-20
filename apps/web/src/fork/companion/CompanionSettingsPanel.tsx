@@ -1,6 +1,7 @@
 import { T, useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
+import { ITEM_ROW_CLASSNAME } from "../../components/settings/itemRows";
 import {
   SettingsPageContainer,
   SettingsRow,
@@ -19,6 +20,7 @@ import {
 import { Switch } from "../../components/ui/switch";
 import { Textarea } from "../../components/ui/textarea";
 import { toastManager } from "../../components/ui/toast";
+import { cn } from "../../lib/utils";
 import {
   COMPANION_POOL_IDS,
   createCompanionMemory,
@@ -171,7 +173,7 @@ export function CompanionSettingsPanel() {
             <Input
               value={urlDraft}
               onChange={(event) => setUrlDraft(event.target.value)}
-              className="w-72"
+              className="w-full @min-[32rem]/settings-row:w-72"
               aria-label={gt`Companion daemon URL`}
             />
           }
@@ -184,13 +186,13 @@ export function CompanionSettingsPanel() {
               : gt`Required when the daemon enables apiToken auth.`
           }
           control={
-            <div className="flex items-center gap-2">
+            <div className="flex w-full min-w-0 items-center gap-2 @min-[32rem]/settings-row:w-auto">
               <Input
                 type="password"
                 value={tokenDraft}
                 placeholder={gt`Optional`}
                 onChange={(event) => setTokenDraft(event.target.value)}
-                className="w-56"
+                className="min-w-0 flex-1 @min-[32rem]/settings-row:w-56 @min-[32rem]/settings-row:flex-none"
                 aria-label={gt`Companion API token`}
               />
               <Button
@@ -355,9 +357,11 @@ function ServersTab({
     <>
       <SettingsSection id="companion-servers" title={gt`Monitored T3 Code servers`}>
         {servers.length === 0 ? (
-          <p className="py-3 text-sm text-muted-foreground">
-            <T>No servers configured yet.</T>
-          </p>
+          <div className={ITEM_ROW_CLASSNAME}>
+            <p className="text-sm text-muted-foreground">
+              <T>No servers configured yet.</T>
+            </p>
+          </div>
         ) : (
           servers.map((entry) => (
             <ServerRow
@@ -380,30 +384,30 @@ function ServersTab({
       </SettingsSection>
 
       <SettingsSection id="companion-server-add" title={gt`Add server`}>
-        <div className="space-y-3 py-3">
-          <div className="flex flex-wrap gap-2">
+        <div className={cn(ITEM_ROW_CLASSNAME, "space-y-3")}>
+          <div className="flex flex-wrap items-center gap-2">
             <Input
               value={newLabel}
               onChange={(event) => setNewLabel(event.target.value)}
               placeholder={gt`Label (e.g. raspberrypi)`}
-              className="w-52"
+              className="w-full sm:w-52"
               aria-label={gt`Server label`}
             />
             <Input
               value={newUrl}
               onChange={(event) => setNewUrl(event.target.value)}
               placeholder={gt`http://100.x.y.z:3773`}
-              className="min-w-60 flex-1"
+              className="min-w-48 flex-1"
               aria-label={gt`Server URL`}
             />
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Input
               type="password"
               value={newToken}
               onChange={(event) => setNewToken(event.target.value)}
               placeholder={gt`T3 session token`}
-              className="min-w-60 flex-1"
+              className="min-w-48 flex-1"
               aria-label={gt`T3 session token`}
             />
             <Button size="sm" disabled={!newLabel.trim()} onClick={addServer}>
@@ -433,9 +437,9 @@ function ServerRow({
   const connected = status?.connected ?? false;
 
   return (
-    <div className="space-y-2 border-t border-border py-3 first:border-t-0">
+    <div className={cn(ITEM_ROW_CLASSNAME, "space-y-3")}>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="text-sm font-medium">{entry.label}</span>
           <Badge variant={connected ? "success" : entry.enabled ? "warning" : "outline"} size="sm">
             {connected ? gt`Online` : entry.enabled ? gt`Offline` : gt`Disabled`}
@@ -446,7 +450,7 @@ function ServerRow({
             </span>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-3">
           <Switch
             checked={entry.enabled}
             onCheckedChange={(checked) => onUpdate({ enabled: Boolean(checked) })}
@@ -470,7 +474,7 @@ function ServerRow({
             }
           }}
           placeholder={gt`Auto-discover local server`}
-          className="min-w-60 flex-1"
+          className="min-w-48 flex-1"
           aria-label={gt`Server URL`}
         />
         <Input
@@ -478,7 +482,7 @@ function ServerRow({
           value={tokenDraft}
           onChange={(event) => setTokenDraft(event.target.value)}
           placeholder={entry.hasT3Token ? gt`Token saved` : gt`T3 session token`}
-          className="w-52"
+          className="w-full sm:w-48"
           aria-label={gt`T3 session token`}
         />
         <Button
@@ -532,7 +536,7 @@ function NtfyTab({
             value={serverUrl}
             onChange={(event) => setServerUrl(event.target.value)}
             onBlur={() => void onPatch({ ntfy: { serverUrl } })}
-            className="w-64"
+            className="w-full @min-[32rem]/settings-row:w-64"
             aria-label={gt`ntfy server URL`}
           />
         }
@@ -544,7 +548,7 @@ function NtfyTab({
             value={topic}
             onChange={(event) => setTopic(event.target.value)}
             onBlur={() => void onPatch({ ntfy: { topic } })}
-            className="w-64"
+            className="w-full @min-[32rem]/settings-row:w-64"
             aria-label={gt`ntfy topic`}
           />
         }
@@ -553,13 +557,13 @@ function NtfyTab({
         title={gt`Access token`}
         description={config.ntfy.hasToken ? gt`A token is saved.` : gt`Optional Bearer token.`}
         control={
-          <div className="flex items-center gap-2">
+          <div className="flex w-full min-w-0 items-center gap-2 @min-[32rem]/settings-row:w-auto">
             <Input
               type="password"
               value={token}
               placeholder={config.ntfy.hasToken ? gt`Saved` : gt`Optional`}
               onChange={(event) => setToken(event.target.value)}
-              className="w-48"
+              className="min-w-0 flex-1 @min-[32rem]/settings-row:w-48 @min-[32rem]/settings-row:flex-none"
               aria-label={gt`ntfy access token`}
             />
             <Button
@@ -650,8 +654,8 @@ function MemoriesTab({
       </SettingsSection>
 
       <SettingsSection id="companion-memory-add" title={gt`Add memory`}>
-        <div className="space-y-3 py-3">
-          <div className="flex flex-wrap gap-2">
+        <div className={cn(ITEM_ROW_CLASSNAME, "space-y-3")}>
+          <div className="flex flex-wrap items-center gap-2">
             <Select
               value={scope}
               onValueChange={(value) => {
@@ -680,34 +684,36 @@ function MemoriesTab({
             onChange={(event) => setBody(event.target.value)}
             placeholder={gt`Durable decision or rule`}
           />
-          <Button
-            size="sm"
-            disabled={!title.trim() || !body.trim()}
-            onClick={() => {
-              void createCompanionMemory(baseUrl, {
-                scope,
-                title: title.trim(),
-                body: body.trim(),
-              }).then(() => {
-                setTitle("");
-                setBody("");
-                setFiltered(null);
-                return onReload();
-              });
-            }}
-          >
-            {gt`Save memory`}
-          </Button>
+          <div className="flex justify-end">
+            <Button
+              size="sm"
+              disabled={!title.trim() || !body.trim()}
+              onClick={() => {
+                void createCompanionMemory(baseUrl, {
+                  scope,
+                  title: title.trim(),
+                  body: body.trim(),
+                }).then(() => {
+                  setTitle("");
+                  setBody("");
+                  setFiltered(null);
+                  return onReload();
+                });
+              }}
+            >
+              {gt`Save memory`}
+            </Button>
+          </div>
         </div>
       </SettingsSection>
 
       <SettingsSection id="companion-memory-list" title={gt`Saved memories`}>
-        <div className="flex gap-2 py-2">
+        <div className={cn(ITEM_ROW_CLASSNAME, "flex items-center gap-2")}>
           <Input
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder={gt`Search memories`}
-            className="flex-1"
+            className="min-w-0 flex-1"
           />
           <Button
             size="sm"
@@ -726,9 +732,11 @@ function MemoriesTab({
           </Button>
         </div>
         {shown.length === 0 ? (
-          <p className="py-3 text-sm text-muted-foreground">
-            <T>No memories saved yet.</T>
-          </p>
+          <div className={ITEM_ROW_CLASSNAME}>
+            <p className="text-sm text-muted-foreground">
+              <T>No memories saved yet.</T>
+            </p>
+          </div>
         ) : (
           shown.map((item) => (
             <SettingsRow
@@ -753,7 +761,7 @@ function MemoriesTab({
               }
               description={item.body}
               control={
-                <div className="flex items-center gap-1">
+                <div className="flex flex-wrap items-center gap-2">
                   {(item.sourceKind === "auto" || item.revision > 1) && (
                     <Button
                       size="sm"
@@ -848,74 +856,81 @@ function DreamTab({
         }
       />
       {reviews.map((review) => (
-        <div key={review.id} className="space-y-2 border-t border-border py-3">
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span className="font-medium">{review.summary ?? review.scope}</span>
-            <Badge variant={review.status === "failed" ? "error" : "outline"} size="sm">
-              {review.status}
-            </Badge>
+        <div key={review.id} className="first:rounded-t-xl last:rounded-b-xl">
+          <div className="space-y-1 px-3 py-3 sm:px-4">
+            <div className="flex items-center justify-between gap-2 text-sm">
+              <span className="font-medium">{review.summary ?? review.scope}</span>
+              <Badge variant={review.status === "failed" ? "error" : "outline"} size="sm">
+                {review.status}
+              </Badge>
+            </div>
+            {review.error && <p className="text-xs text-destructive-foreground">{review.error}</p>}
           </div>
-          {review.error && <p className="text-xs text-destructive-foreground">{review.error}</p>}
-          {review.proposals.map((proposal) => (
-            <SettingsRow
-              key={proposal.id}
-              title={
-                <span className="inline-flex items-center gap-2">
-                  <span>{proposal.title}</span>
-                  <Badge variant="secondary" size="sm">
-                    {proposal.action}
-                  </Badge>
-                </span>
-              }
-              description={proposal.rationale || proposal.body}
-              control={
-                proposal.status === "pending" ? (
-                  <div className="flex items-center gap-1">
-                    <Button
-                      size="sm"
-                      onClick={() =>
-                        void decideCompanionDreamProposal(baseUrl, proposal.id, "accept").then(
-                          onReload,
-                        )
-                      }
-                    >
-                      {proposal.action === "edit_file" ? gt`Open as branch` : gt`Accept`}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() =>
-                        void decideCompanionDreamProposal(baseUrl, proposal.id, "dismiss").then(
-                          onReload,
-                        )
-                      }
-                    >
-                      {gt`Dismiss`}
-                    </Button>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" size="sm">
-                      {proposal.status}
-                    </Badge>
-                    {proposal.status === "accepted" && proposal.action !== "edit_file" && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() =>
-                          void decideCompanionDreamProposal(baseUrl, proposal.id, "undo").then(
-                            onReload,
-                          )
-                        }
-                      >
-                        {gt`Undo`}
-                      </Button>
-                    )}
-                  </div>
-                )
-              }
-            />
-          ))}
+          {review.proposals.length > 0 && (
+            <div className="divide-y divide-border/50 border-t border-border/50">
+              {review.proposals.map((proposal) => (
+                <SettingsRow
+                  key={proposal.id}
+                  className="rounded-none"
+                  title={
+                    <span className="inline-flex flex-wrap items-center gap-2">
+                      <span>{proposal.title}</span>
+                      <Badge variant="secondary" size="sm">
+                        {proposal.action}
+                      </Badge>
+                    </span>
+                  }
+                  description={proposal.rationale || proposal.body}
+                  control={
+                    proposal.status === "pending" ? (
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Button
+                          size="sm"
+                          onClick={() =>
+                            void decideCompanionDreamProposal(baseUrl, proposal.id, "accept").then(
+                              onReload,
+                            )
+                          }
+                        >
+                          {proposal.action === "edit_file" ? gt`Open as branch` : gt`Accept`}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            void decideCompanionDreamProposal(baseUrl, proposal.id, "dismiss").then(
+                              onReload,
+                            )
+                          }
+                        >
+                          {gt`Dismiss`}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" size="sm">
+                          {proposal.status}
+                        </Badge>
+                        {proposal.status === "accepted" && proposal.action !== "edit_file" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() =>
+                              void decideCompanionDreamProposal(baseUrl, proposal.id, "undo").then(
+                                onReload,
+                              )
+                            }
+                          >
+                            {gt`Undo`}
+                          </Button>
+                        )}
+                      </div>
+                    )
+                  }
+                />
+              ))}
+            </div>
+          )}
         </div>
       ))}
     </SettingsSection>
@@ -984,11 +999,11 @@ function RoutingTab({
             title={poolId}
             description={gt`Allow pay-per-token accounts for this pool`}
             control={
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex w-full min-w-0 items-center gap-2 @min-[32rem]/settings-row:w-auto">
                 <Input
                   defaultValue={config.routing.pools[poolId].map((e) => e.modelPattern).join(", ")}
                   onBlur={(event) => updatePoolModels(poolId, event.target.value)}
-                  className="w-64"
+                  className="min-w-0 flex-1 @min-[32rem]/settings-row:w-64 @min-[32rem]/settings-row:flex-none"
                   aria-label={poolId}
                 />
                 <Switch
