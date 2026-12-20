@@ -1243,31 +1243,38 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     setPersistedProjectScopeKeys(keys);
     scrollSidebarToTop(sidebarContentRef.current);
   });
-  const setProjectScopeKeys = useStableCallback((keys: readonly string[]) => {
-    applyProjectScopeKeys(keys);
-    // The active profile follows scope changes made from the project menu. Picking
-    // "All projects" (or changing scope while disabled) leaves the profile without emptying it.
-    const profiles = useSidebarProfilesStore.getState();
-    if (profiles.activeProfileId !== null) {
-      if (!isForkExtensionEnabled("sidebar-profiles") || keys.length === 0) {
-        profiles.setActiveProfileId(null);
-      } else {
-        profiles.updateProfile(profiles.activeProfileId, { projectKeys: keys });
-      }
-    }
-  });
   // A scope whose project is gone reads as all projects once every snapshot has
   // loaded. The stored keys are left alone, so the scope returns with its project.
   // An archived project's scope reads as all projects, matching the menu.
   const scopeGroups = pickableProjectGroups(projectGroups);
+  const canClearMissingScope = allProjectSnapshotsReady && allProjectConfigsReady;
   const resolveProjectScope = (keys: readonly string[]) =>
     resolveSidebarProjectScope({
       groups: projectGroups,
       keys,
       settings: projectGroupingSettings,
-      canClearMissingScope: allProjectSnapshotsReady && allProjectConfigsReady,
+      canClearMissingScope,
     });
-  const chosenProjectScope = resolveProjectScope(persistedProjectScopeKeys);
+  const activeProfileScope =
+    activeProfile !== null ? resolveProjectScope(activeProfile.projectKeys) : null;
+  const resolvedPersistedScope = resolveProjectScope(persistedProjectScopeKeys);
+  const activeProfileKeySet =
+    activeProfileScope !== null ? new Set(activeProfileScope.projectScopeKeys) : null;
+  const persistedKeysWithinProfile =
+    activeProfileKeySet !== null
+      ? resolvedPersistedScope.projectScopeKeys.filter((key) => activeProfileKeySet.has(key))
+      : null;
+  const isSubFilteringProfile =
+    activeProfileKeySet !== null &&
+    persistedKeysWithinProfile !== null &&
+    persistedKeysWithinProfile.length > 0 &&
+    persistedKeysWithinProfile.length < activeProfileKeySet.size;
+  const chosenProjectScope =
+    activeProfileScope === null
+      ? resolvedPersistedScope
+      : isSubFilteringProfile
+        ? resolveProjectScope(persistedKeysWithinProfile)
+        : activeProfileScope;
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   const showRecentSearches = searchFocused && !isSearchingThreads && recentSearches.length > 0;
   const showThreadList = !isSearchingThreads && !showRecentSearches;
@@ -1307,6 +1314,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   // scrolled away; a remount starts at the top, so each mount scrolls to the open
   // thread once. Render decides the widening, so the first frame of the new route
   // already lists the row; the active row's ref callback scrolls to it.
+  const revealedThread =
+    routeRowThreadKey === null
+      ? undefined
+      : threads.find((candidate) => threadShellKey(candidate) === routeRowThreadKey);
   const { hiddenThread: revealHiddenThread } = resolveSidebarRouteReveal({
     reveal: routeReveal,
     routeKey: routeRevealKey,
@@ -1315,11 +1326,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     scopedProjectKeys: chosenProjectScope.scopedProjectKeys,
     delegatedUnderParent,
     // An unsent draft's key names no thread, so it never scans the list.
-    findThread: (key) =>
-      key === routeRowThreadKey
-        ? threads.find((candidate) => threadShellKey(candidate) === key)
-        : undefined,
+    findThread: (key) => (key === routeRowThreadKey ? revealedThread : undefined),
   });
+  const revealWidensScope = revealHiddenThread !== null;
+  const revealStaysInActiveProfile =
+    revealHiddenThread !== null &&
+    activeProfileScope !== null &&
+    activeProfileScope.scopedProjectKeys !== null &&
+    activeProfileScope.scopedProjectKeys.has(
+      `${revealHiddenThread.environmentId}:${revealHiddenThread.projectId}`,
+    );
+  const revealExitsActiveProfile = revealWidensScope && !revealStaysInActiveProfile;
+  const effectiveActiveProfile = revealExitsActiveProfile ? null : activeProfile;
+  const effectiveProfileScope = revealExitsActiveProfile ? null : activeProfileScope;
+  const effectiveSubFilteringProfile = isSubFilteringProfile && !revealWidensScope;
   const revealProjectGroup =
     revealHiddenThread === null
       ? undefined
@@ -1330,13 +1350,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               ref.projectId === revealHiddenThread.projectId,
           ),
         );
-  // A thread of an archived or missing project has no scope to add, so all projects show.
+  // Leaving a profile shows all projects, and so does a thread of an archived or missing project,
+  // which has no scope to add.
   const widenedProjectScopeKeys =
     revealHiddenThread === null
       ? null
-      : activeProfile !== null || revealProjectGroup === undefined
-        ? []
-        : [...persistedProjectScopeKeys, revealProjectGroup.projectKey];
+      : revealStaysInActiveProfile && activeProfile !== null
+        ? activeProfile.projectKeys
+        : activeProfile !== null || revealProjectGroup === undefined
+          ? []
+          : [...persistedProjectScopeKeys, revealProjectGroup.projectKey];
   const {
     projectScopeKeys,
     projectGroups: scopedProjectGroups,
@@ -1345,14 +1368,53 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ? chosenProjectScope
     : resolveProjectScope(widenedProjectScopeKeys);
   const projectScopeKey = JSON.stringify([projectScopeKeys, excludedIds]);
+  const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
+  const emptyProfile =
+    effectiveActiveProfile !== null &&
+    (effectiveActiveProfile.projectKeys.length === 0 ||
+      (canClearMissingScope && effectiveProfileScope!.projectGroups.length === 0))
+      ? effectiveActiveProfile
+      : null;
+  const scopedProjectKeys = emptyProfile !== null ? NO_PROJECT_KEYS : shownScopeProjectKeys;
+  const visibleScopeGroups =
+    effectiveProfileScope !== null ? effectiveProfileScope.projectGroups : scopeGroups;
+  const filterScopeKeys =
+    effectiveProfileScope === null
+      ? projectScopeKeys
+      : effectiveSubFilteringProfile
+        ? projectScopeKeys
+        : [];
+  const filterProjectGroups =
+    effectiveProfileScope === null
+      ? scopedProjectGroups
+      : effectiveSubFilteringProfile
+        ? scopedProjectGroups
+        : [];
+  const setProjectScopeKeys = useStableCallback((keys: readonly string[]) => {
+    if (effectiveActiveProfile !== null) {
+      applyProjectScopeKeys(keys.length === 0 ? effectiveActiveProfile.projectKeys : keys);
+      return;
+    }
+    applyProjectScopeKeys(keys);
+    if (!isForkExtensionEnabled("sidebar-profiles")) {
+      useSidebarProfilesStore.getState().setActiveProfileId(null);
+    }
+  });
+  const clearProjectScope = useStableCallback(() => {
+    applyProjectScopeKeys([]);
+    useSidebarProfilesStore.getState().setActiveProfileId(null);
+  });
   const changeEnvironmentFilter = useStableCallback((next: ReadonlySet<EnvironmentId>) => {
-    const keys = filterSidebarProjectScopeKeysByEnvironment({
-      groups: projectGroups,
-      environmentIds: environments.map((environment) => environment.environmentId),
-      keys: persistedProjectScopeKeys,
-      settings: projectGroupingSettings,
-      excludedEnvironmentIds: next,
-    });
+    const keys =
+      effectiveActiveProfile !== null && !effectiveSubFilteringProfile
+        ? effectiveActiveProfile.projectKeys
+        : filterSidebarProjectScopeKeysByEnvironment({
+            groups: projectGroups,
+            environmentIds: environments.map((environment) => environment.environmentId),
+            keys: persistedProjectScopeKeys,
+            settings: projectGroupingSettings,
+            excludedEnvironmentIds: next,
+          });
     clearSelection();
     clearSearchHighlight();
     scrollSidebarToTop(sidebarContentRef.current);
@@ -1361,7 +1423,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       sidebarProjectScopeKeys: [...keys],
     });
   });
-  const toggleProjectScopeKey = useStableCallback((key: string) =>
+  const toggleProjectScopeKey = useStableCallback((key: string) => {
+    if (effectiveActiveProfile !== null) {
+      setProjectScopeKeys(
+        filterScopeKeys.includes(key)
+          ? filterScopeKeys.filter((candidate) => candidate !== key)
+          : [...filterScopeKeys, key],
+      );
+      return;
+    }
     setProjectScopeKeys(
       projectScopeKeys.includes(key)
         ? persistedProjectScopeKeys.filter(
@@ -1373,8 +1443,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               }) !== key,
           )
         : [...persistedProjectScopeKeys, key],
-    ),
-  );
+    );
+  });
   // The widened scope outlives the reveal, so it is written back to the persisted
   // scope. Route changes arrive from history, links and the palette, and only this
   // component holds the project groups that decide a widening, so no single
@@ -1384,9 +1454,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     if (widenedProjectScopeKeys === null) return;
     clearSelection();
     setPersistedProjectScopeKeys(widenedProjectScopeKeys);
+    if (revealStaysInActiveProfile) return;
     // Opening a thread outside the profile widens to all projects, so the profile is left too.
     useSidebarProfilesStore.getState().setActiveProfileId(null);
-  }, [clearSelection, widenedProjectScopeKeys, setPersistedProjectScopeKeys]);
+  }, [
+    clearSelection,
+    revealStaysInActiveProfile,
+    widenedProjectScopeKeys,
+    setPersistedProjectScopeKeys,
+  ]);
   const revealActiveRow = useActiveRowReveal(routeReveal, routeRevealKey, routeKeyInPlace);
   const [departingThreadKey, setDepartingThreadKey] = useState<string | null>(null);
   if (departingThreadKey !== null && departingThreadKey !== routeThreadKey) {
@@ -1397,14 +1473,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     setDepartingThreadKey((current) => (current === threadKey ? null : current));
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
   const rowLayout = resolveSidebarRowLayout(storedRowLayout, projectRailEnabled);
-  const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
-  const emptyProfile =
-    activeProfile !== null &&
-    activeProfile.projectKeys.length === 0 &&
-    widenedProjectScopeKeys === null
-      ? activeProfile
-      : null;
-  const scopedProjectKeys = emptyProfile !== null ? NO_PROJECT_KEYS : shownScopeProjectKeys;
   const searchEnvironmentLabels =
     environmentLabelById.size > 1
       ? Object.fromEntries(
@@ -1576,8 +1644,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       : null,
     // A profile lists only projects with threads to show, like "All projects" does.
     keepEmptyFolders: (group) =>
-      (activeProfile === null && scopedProjectGroups.length > 0) ||
-      (group.pinned && !group.archived),
+      filterProjectGroups.length > 0 || (group.pinned && !group.archived),
   });
 
   const setThreadGroups = useSetThreadGroups();
@@ -3832,10 +3899,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const showSidebarProfileBar = sidebarProfilesEnabled && projectGroups.length > 0;
   const [onlyScopedProject] = scopedProjectGroups;
   const scopeHeading =
-    activeProfile?.name ??
-    (scopedProjectGroups.length > 1
-      ? gt`${{ count: scopedProjectGroups.length }} projects`
-      : (onlyScopedProject?.displayName ?? gt`All projects`));
+    effectiveActiveProfile !== null && !effectiveSubFilteringProfile
+      ? effectiveActiveProfile.name
+      : scopedProjectGroups.length > 1
+        ? gt`${{ count: scopedProjectGroups.length }} projects`
+        : (onlyScopedProject?.displayName ?? effectiveActiveProfile?.name ?? gt`All projects`);
   return (
     <SidebarFolderDrop
       className={
@@ -3855,8 +3923,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               : "col-start-1! col-span-1! row-span-3"
           }
           isElectron={isElectron}
-          groups={scopeGroups}
-          scopeKeys={projectScopeKeys}
+          groups={visibleScopeGroups}
+          scopeKeys={filterScopeKeys}
+          allLabel={effectiveActiveProfile?.name}
           threads={threads}
           onSetScopeKeys={setProjectScopeKeys}
           onToggleScopeKey={toggleProjectScopeKey}
@@ -3912,9 +3981,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   environments={environments}
                   excludedEnvironmentIds={excludedEnvironmentIds}
                   onChangeEnvironmentFilter={changeEnvironmentFilter}
-                  scopeGroups={scopeGroups}
-                  scopedProjectGroups={scopedProjectGroups}
-                  projectScopeKeys={projectScopeKeys}
+                  scopeGroups={visibleScopeGroups}
+                  scopedProjectGroups={filterProjectGroups}
+                  projectScopeKeys={filterScopeKeys}
                   showProjectEnvironments={showProjectEnvironments}
                   primaryEnvironmentId={primaryEnvironmentId}
                   environmentMachineById={environmentMachineById}
@@ -3941,7 +4010,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onClearSearch={clearThreadSearch}
             />
             <InboxSidebarRow />
-            {scopedProjectGroups.length > 0 && !showEmptyState ? (
+            {filterProjectGroups.length > 0 && !showEmptyState ? (
               <div className="mt-1 flex px-2">
                 <SharedTooltipTrigger
                   label={<T>Show all projects</T>}
@@ -3963,7 +4032,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   </span>
                   <ListFilterIcon aria-hidden />
                   <span className="truncate" dir="auto">
-                    {scopedProjectGroups.map((project) => project.displayName).join(", ")}
+                    {filterProjectGroups.map((project) => project.displayName).join(", ")}
                   </span>
                   <XIcon aria-hidden />
                 </SharedTooltipTrigger>
@@ -4087,7 +4156,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   </span>
                   <button
                     type="button"
-                    onClick={() => setProjectScopeKeys([])}
+                    onClick={clearProjectScope}
                     className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-sidebar-border px-2.5 py-1 text-2xs font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
                   >
                     <T>Show all projects</T>

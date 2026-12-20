@@ -229,7 +229,14 @@ export function SidebarProfileBar({
   // Clicks deal from the side of the chip picked; swipes pass the swipe's direction.
   const switchTo = (profile: SidebarProfile | null, direction?: 1 | -1) => {
     const id = profile?.id ?? null;
-    if (id === activeProfileId) return;
+    if (id === activeProfileId) {
+      const targetKeys = profile?.projectKeys ?? [];
+      const sameScope =
+        projectScopeKeys.length === targetKeys.length &&
+        projectScopeKeys.every((key) => targetKeys.includes(key));
+      if (!sameScope) onSetProjectScopeKeys(targetKeys);
+      return;
+    }
     setActiveProfileId(id);
     onSetProjectScopeKeys(profile?.projectKeys ?? []);
     showHud(profile);
