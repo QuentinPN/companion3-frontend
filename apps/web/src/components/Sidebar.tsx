@@ -1543,6 +1543,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const target = entry?.targetProject ?? group;
     void handleNewThread(readNewThreadProjectRef(scopeProjectRef(target.environmentId, target.id)));
   });
+  const selectProjectRailProject = useStableCallback((group: SidebarProjectSnapshot) => {
+    setProjectScopeKeys([group.projectKey]);
+    startThreadInProjectFolder(group);
+  });
   const handleProjectFolderContextMenu = useStableCallback(
     (
       group: SidebarProjectSnapshot,
@@ -3964,6 +3968,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           delegatedUnderParent={delegatedUnderParent}
           snoozeNow={snoozeNow}
           onSetScopeKeys={setProjectScopeKeys}
+          onSelectProject={selectProjectRailProject}
           onToggleScopeKey={toggleProjectScopeKey}
           onAddProject={openAddProjectCommandPalette}
           onContextMenu={handleProjectFolderContextMenu}
