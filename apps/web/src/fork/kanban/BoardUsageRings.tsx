@@ -8,11 +8,16 @@ import {
   type LimitPoolWindow,
 } from "@t3tools/shared/usageLimits";
 import { formatDuration } from "@t3tools/shared/usageLimitsCopy";
+import { Link } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
 
 import { ProviderInstanceIcon } from "../../components/chat/ProviderInstanceIcon";
 import { providerClients } from "../../components/settings/providerDriverMeta";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
+import {
+  readUsagePagePreferences,
+  saveUsagePagePreferences,
+} from "../../components/usage/usagePagePreferences";
 
 import { cn } from "~/lib/utils";
 import { environmentPresentations } from "../../state/presentation";
@@ -45,8 +50,12 @@ function windowTooltipLabel(provider: string, windowLabel: string): string {
     : `${provider} · ${windowLabel}`;
 }
 
+function openUsageLimits() {
+  saveUsagePagePreferences({ ...readUsagePagePreferences(), metric: "limits" });
+}
+
 /** The usage windows of every connected account, pooled and grouped per provider. */
-function useLimitRingGroups(now: number): readonly UsageRingGroup[] {
+export function useLimitRingGroups(now: number): readonly UsageRingGroup[] {
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   return collectLimitPools(collectLimitAccounts(presentations), now)
     .map((pool) => ({
@@ -61,12 +70,27 @@ function useLimitRingGroups(now: number): readonly UsageRingGroup[] {
 export function BoardUsageRings({
   now,
   compact = false,
+  linkToUsage = false,
+  tooltipSide = "top",
+  className,
 }: {
   readonly now: number;
   readonly compact?: boolean;
+  readonly linkToUsage?: boolean;
+  readonly tooltipSide?: "top" | "bottom";
+  readonly className?: string | undefined;
 }) {
   const groups = useLimitRingGroups(now);
-  return groups.length > 0 ? <UsageRings groups={groups} now={now} compact={compact} /> : null;
+  return groups.length > 0 ? (
+    <UsageRings
+      groups={groups}
+      now={now}
+      compact={compact}
+      linkToUsage={linkToUsage}
+      tooltipSide={tooltipSide}
+      className={className}
+    />
+  ) : null;
 }
 
 /** Where on a ring, from its top and clockwise, even spending would be by now. */
@@ -85,14 +109,20 @@ function paceTick(elapsedPercent: number) {
  * The rings of `groups`; a tick on a ring marks even pace, as the line does on the Usage page's
  * bars. Compact, the window names show in the tooltips only.
  */
-function UsageRings({
+export function UsageRings({
   groups,
   now,
   compact = false,
+  linkToUsage = false,
+  tooltipSide = "top",
+  className,
 }: {
   readonly groups: readonly UsageRingGroup[];
   readonly now: number;
   readonly compact?: boolean;
+  readonly linkToUsage?: boolean;
+  readonly tooltipSide?: "top" | "bottom";
+  readonly className?: string | undefined;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -101,6 +131,7 @@ function UsageRings({
       className={cn(
         "flex min-w-0 flex-wrap items-center",
         compact ? "gap-x-2 gap-y-1.5 px-1" : "flex-1 justify-center gap-x-3 gap-y-2",
+        className,
       )}
     >
       {groups.map((group, groupIndex) => (
@@ -126,6 +157,7 @@ function UsageRings({
             <SharedTooltipTrigger
               render={<span className="inline-flex size-4 shrink-0 items-center justify-center" />}
               label={group.label}
+              side={tooltipSide}
             >
               <ProviderInstanceIcon
                 driverKind={group.driver}
@@ -153,19 +185,37 @@ function UsageRings({
               return (
                 <SharedTooltipTrigger
                   key={`${group.driver}:${window.kind}:${window.id}`}
+                  side={tooltipSide}
                   render={
-                    <span
-                      className="inline-flex min-w-0 items-center gap-1.5"
-                      {...(compact ? { role: "img", "aria-label": title } : {})}
-                    />
+                    linkToUsage ? (
+                      <Link
+                        to="/usage"
+                        onClick={openUsageLimits}
+                        aria-label={title}
+                        className={cn(
+                          "inline-flex min-w-0 items-center gap-1.5 outline-none transition-opacity hover:opacity-80 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                          compact ? "rounded-full" : "rounded-md",
+                        )}
+                      />
+                    ) : (
+                      <span
+                        className="inline-flex min-w-0 items-center gap-1.5"
+                        {...(compact ? { role: "img", "aria-label": title } : {})}
+                      />
+                    )
                   }
                   label={
-                    timeLeft === null ? (
+                    timeLeft === null && !linkToUsage ? (
                       title
                     ) : (
                       <span className="flex flex-col gap-0.5">
                         <span>{title}</span>
-                        <span className="text-muted-foreground">{gt`The tick is where even spending would be.`}</span>
+                        {timeLeft === null ? null : (
+                          <span className="text-muted-foreground">{gt`The tick is where even spending would be.`}</span>
+                        )}
+                        {linkToUsage ? (
+                          <span className="text-muted-foreground">{gt`Open usage`}</span>
+                        ) : null}
                       </span>
                     )
                   }
