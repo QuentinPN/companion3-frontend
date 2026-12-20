@@ -165,6 +165,21 @@ const isPullRequestsPanelKey = (threadKey: string) =>
   threadKey.endsWith(":issues-panel") ||
   threadKey.endsWith(":workflows-panel");
 
+export interface FloatingFrame {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** `z` orders windows: the highest is in front. */
+export interface FloatingEntry extends FloatingFrame {
+  z: number;
+}
+
+/** The floating key thread details use; every other key is a surface id. */
+export const THREAD_DETAILS_FLOATING_ID = "thread-details";
+
 export interface ThreadRightPanelState {
   isOpen: boolean;
   activeSurfaceId: string | null;
@@ -174,6 +189,8 @@ export interface ThreadRightPanelState {
   proactiveDiffTurnId?: RunId;
   proactiveSubagentsKey?: string;
   proactivePullRequestsKey?: string;
+  /** Surfaces shown in their own window instead of the tab strip; they stay in `surfaces`. */
+  floating?: Record<string, FloatingEntry>;
 }
 
 export interface ThreadPanelVisibility {
@@ -320,6 +337,12 @@ interface RightPanelStoreState {
     open: boolean,
   ) => void;
   toggleThreadPanel: (ref: ScopedThreadRef, presentation: ThreadPanelPresentation) => void;
+  detachSurface: (ref: ScopedThreadRef, surfaceId: string, frame: FloatingFrame) => void;
+  reattachSurface: (ref: ScopedThreadRef, surfaceId: string) => void;
+  focusFloating: (ref: ScopedThreadRef, id: string) => void;
+  setFloatingFrame: (ref: ScopedThreadRef, id: string, frame: FloatingFrame) => void;
+  floatThreadDetails: (ref: ScopedThreadRef, frame: FloatingFrame) => void;
+  closeFloatingThreadDetails: (ref: ScopedThreadRef) => void;
   removeThread: (ref: ScopedThreadRef) => void;
 }
 
@@ -526,17 +549,121 @@ const upsertSurface = (
   activeSurfaceId: activate ? surface.id : current.activeSurfaceId,
 });
 
+function isFloating(panel: ThreadRightPanelState, id: string): boolean {
+  return panel.floating !== undefined && id in panel.floating;
+}
+
+/** The surfaces the tab strip shows: every surface not in its own window. */
+export function dockedSurfaces(panel: ThreadRightPanelState): RightPanelSurface[] {
+  const floating = panel.floating;
+  return floating === undefined
+    ? panel.surfaces
+    : panel.surfaces.filter((surface) => !(surface.id in floating));
+}
+
+/** In tab order, not stacking order: moving a window's DOM node would reset its scroll. */
+export function floatingSurfaces(
+  panel: ThreadRightPanelState,
+): Array<{ surface: RightPanelSurface; entry: FloatingEntry }> {
+  const floating = panel.floating;
+  if (floating === undefined) return [];
+  return panel.surfaces.flatMap((surface) => {
+    const entry = floating[surface.id];
+    return entry === undefined ? [] : [{ surface, entry }];
+  });
+}
+
+const topZ = (floating: Record<string, FloatingEntry>) =>
+  Object.values(floating).reduce((max, entry) => Math.max(max, entry.z), 0);
+
+const withFloating = (
+  current: ThreadRightPanelState,
+  floating: Record<string, FloatingEntry>,
+): ThreadRightPanelState => {
+  if (Object.keys(floating).length > 0) return { ...current, floating };
+  const { floating: _empty, ...rest } = current;
+  return rest;
+};
+
+const raised = (current: ThreadRightPanelState, id: string): ThreadRightPanelState => {
+  const floating = current.floating;
+  const entry = floating?.[id];
+  if (!floating || !entry) return current;
+  const z = topZ(floating);
+  if (entry.z === z && Object.values(floating).filter((other) => other.z === z).length === 1)
+    return current;
+  return { ...current, floating: { ...floating, [id]: { ...entry, z: z + 1 } } };
+};
+
+/**
+ * Keeps floating surfaces out of the tab strip whatever path changed the panel: opening or
+ * revealing a floating surface raises its window instead, and closed surfaces lose theirs.
+ */
+const settleFloating = (
+  current: ThreadRightPanelState,
+  next: ThreadRightPanelState,
+): ThreadRightPanelState => {
+  if (next === current || next.floating === undefined) return next;
+  const ids = new Set<string>(next.surfaces.map((surface) => surface.id));
+  const kept = Object.fromEntries(
+    Object.entries(next.floating).filter(
+      ([id]) => id === THREAD_DETAILS_FLOATING_ID || ids.has(id),
+    ),
+  );
+  // A surface replaced in place (explorer to file, folder to subfolder) keeps its window.
+  const replaced = Object.entries(next.floating).find(([id]) => !(id in kept))?.[1];
+  const opened = next.activeSurfaceId;
+  if (
+    replaced &&
+    opened !== null &&
+    !(opened in kept) &&
+    !current.surfaces.some((surface) => surface.id === opened)
+  ) {
+    kept[opened] = { ...replaced, z: topZ(kept) + 1 };
+  }
+  let settled =
+    Object.keys(kept).length === Object.keys(next.floating).length &&
+    Object.keys(kept).every((id) => id in next.floating!)
+      ? next
+      : withFloating(next, kept);
+  const requested = settled.activeSurfaceId;
+  if (requested !== null && isFloating(settled, requested)) {
+    settled = {
+      ...raised(settled, requested),
+      isOpen: current.isOpen,
+      activeSurfaceId: current.activeSurfaceId,
+    };
+  }
+  const docked = dockedSurfaces(settled);
+  if (docked.length === 0) {
+    // The last docked tab leaving closes the panel; an empty panel opened on purpose stays.
+    const emptied = dockedSurfaces(current).length > 0;
+    return (emptied && settled.isOpen) || settled.activeSurfaceId !== null
+      ? { ...settled, isOpen: emptied ? false : settled.isOpen, activeSurfaceId: null }
+      : settled;
+  }
+
+  if (
+    settled.activeSurfaceId !== null &&
+    !docked.some((surface) => surface.id === settled.activeSurfaceId)
+  ) {
+    return { ...settled, activeSurfaceId: docked[0]!.id };
+  }
+  return settled;
+};
+
 const updateThreadStateMap = (
   byThreadKey: Record<string, ThreadRightPanelState>,
   threadKey: string,
   updater: (current: ThreadRightPanelState) => ThreadRightPanelState,
 ): Record<string, ThreadRightPanelState> => {
   const current = byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
-  const next = updater(current);
+  const next = settleFloating(current, updater(current));
   if (
     !next.isOpen &&
     next.activeSurfaceId === null &&
     next.surfaces.length === 0 &&
+    next.floating === undefined &&
     !next.dismissedDeviceSurfaceIds?.length &&
     next.proactiveDiffTurnId === undefined &&
     next.proactiveSubagentsKey === undefined &&
@@ -695,17 +822,20 @@ const withoutSurfaces = (
 ): ThreadRightPanelState => {
   const surfaces = current.surfaces.filter((surface) => !closing.has(surface.id));
   if (surfaces.length === current.surfaces.length) return current;
+  const docked = dockedSurfaces(current);
+  const remainingDocked = docked.filter((surface) => !closing.has(surface.id));
   let activeSurfaceId = current.activeSurfaceId;
   if (activeSurfaceId !== null && closing.has(activeSurfaceId)) {
-    const activeIndex = current.surfaces.findIndex((surface) => surface.id === activeSurfaceId);
-    const fallbackIndex = current.surfaces
+    const activeIndex = docked.findIndex((surface) => surface.id === activeSurfaceId);
+    const fallbackIndex = docked
       .slice(0, activeIndex)
       .filter((surface) => !closing.has(surface.id)).length;
-    activeSurfaceId = surfaces[Math.min(fallbackIndex, surfaces.length - 1)]?.id ?? null;
+    activeSurfaceId =
+      remainingDocked[Math.min(fallbackIndex, remainingDocked.length - 1)]?.id ?? null;
   }
   return {
     ...current,
-    isOpen: surfaces.length > 0 && current.isOpen,
+    isOpen: remainingDocked.length > 0 && current.isOpen,
     surfaces,
     activeSurfaceId,
   };
@@ -722,12 +852,14 @@ const withoutTerminal = (
   if (!surface || surface.kind !== "terminal") return current;
   const terminalIds = surface.terminalIds.filter((id) => id !== terminalId);
   if (terminalIds.length === 0) {
-    const index = current.surfaces.findIndex((entry) => entry.id === surfaceId);
+    const docked = dockedSurfaces(current);
+    const index = docked.findIndex((entry) => entry.id === surfaceId);
     const surfaces = current.surfaces.filter((entry) => entry.id !== surfaceId);
-    const fallback = surfaces[Math.min(index, surfaces.length - 1)] ?? null;
+    const remaining = docked.filter((entry) => entry.id !== surfaceId);
+    const fallback = remaining[Math.min(index, remaining.length - 1)] ?? null;
     return {
       ...current,
-      isOpen: surfaces.length > 0 && current.isOpen,
+      isOpen: remaining.length > 0 && current.isOpen,
       surfaces,
       activeSurfaceId:
         current.activeSurfaceId === surfaceId ? (fallback?.id ?? null) : current.activeSurfaceId,
@@ -766,6 +898,34 @@ const closeAction = (
 function normalizeRevealLine(line: number | undefined): number | null {
   if (line === undefined || !Number.isFinite(line)) return null;
   return Math.max(1, Math.trunc(line));
+}
+
+function migratedFloating(
+  saved: unknown,
+  surfaces: readonly RightPanelSurface[],
+): { floating?: Record<string, FloatingEntry> } {
+  if (!saved || typeof saved !== "object") return {};
+  const ids = new Set<string>(surfaces.map((surface) => surface.id));
+  const isNumber = (value: unknown) => typeof value === "number" && Number.isFinite(value);
+  const floating = Object.fromEntries(
+    Object.entries(saved as Record<string, Partial<FloatingEntry> | null>).flatMap(([id, entry]) =>
+      (id === THREAD_DETAILS_FLOATING_ID || ids.has(id)) &&
+      entry &&
+      isNumber(entry.x) &&
+      isNumber(entry.y) &&
+      isNumber(entry.width) &&
+      isNumber(entry.height) &&
+      isNumber(entry.z)
+        ? [
+            [
+              id,
+              { x: entry.x!, y: entry.y!, width: entry.width!, height: entry.height!, z: entry.z! },
+            ],
+          ]
+        : [],
+    ),
+  );
+  return Object.keys(floating).length > 0 ? { floating } : {};
 }
 
 export function migratePersistedRightPanelState(persistedState: unknown): {
@@ -976,6 +1136,7 @@ export function migratePersistedRightPanelState(persistedState: unknown): {
                       }
                     : {}),
                   ...(validThreadState?.maximized === true ? { maximized: true as const } : {}),
+                  ...migratedFloating(validThreadState?.floating, surfaces),
                 },
               ];
             }),
@@ -1497,12 +1658,15 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
       closeOtherSurfaces: (ref, surfaceId) =>
         set((state) =>
           closeAction(state, scopedThreadKey(ref), (current) => {
-            const surface = current.surfaces.find((entry) => entry.id === surfaceId);
-            if (!surface || current.surfaces.length === 1) return current;
+            const docked = dockedSurfaces(current);
+            const surface = docked.find((entry) => entry.id === surfaceId);
+            if (!surface || docked.length === 1) return current;
             return {
               ...current,
               isOpen: true,
-              surfaces: [surface],
+              surfaces: current.surfaces.filter(
+                (entry) => entry === surface || isFloating(current, entry.id),
+              ),
               activeSurfaceId: surface.id,
             };
           }),
@@ -1510,26 +1674,32 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
       closeSurfacesToRight: (ref, surfaceId) =>
         set((state) =>
           closeAction(state, scopedThreadKey(ref), (current) => {
-            const index = current.surfaces.findIndex((surface) => surface.id === surfaceId);
-            if (index < 0 || index === current.surfaces.length - 1) return current;
-            const surfaces = current.surfaces.slice(0, index + 1);
-            const activeStillExists = surfaces.some(
-              (surface) => surface.id === current.activeSurfaceId,
-            );
+            const docked = dockedSurfaces(current);
+            const index = docked.findIndex((surface) => surface.id === surfaceId);
+            if (index < 0 || index === docked.length - 1) return current;
+            const closing = new Set<string>(docked.slice(index + 1).map((surface) => surface.id));
+            const surfaces = current.surfaces.filter((surface) => !closing.has(surface.id));
             return {
               ...current,
               surfaces,
-              activeSurfaceId: activeStillExists ? current.activeSurfaceId : surfaceId,
+              activeSurfaceId:
+                current.activeSurfaceId !== null && closing.has(current.activeSurfaceId)
+                  ? surfaceId
+                  : current.activeSurfaceId,
             };
           }),
         ),
       closeAllSurfaces: (ref) =>
         set((state) =>
-          closeAction(state, scopedThreadKey(ref), (current) =>
-            current.surfaces.length === 0
-              ? current
-              : { ...current, isOpen: false, surfaces: [], activeSurfaceId: null },
-          ),
+          closeAction(state, scopedThreadKey(ref), (current) => {
+            if (dockedSurfaces(current).length === 0) return current;
+            return {
+              ...current,
+              isOpen: false,
+              surfaces: current.surfaces.filter((surface) => isFloating(current, surface.id)),
+              activeSurfaceId: null,
+            };
+          }),
         ),
       moveSurface: (ref, surfaceId, toIndex) =>
         set((state) =>
@@ -1612,7 +1782,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             surfaces,
             activeSurfaceId: activeStillExists
               ? current.activeSurfaceId
-              : (fallbackBrowser?.id ?? surfaces[0]?.id ?? null),
+              : (fallbackBrowser?.id ?? dockedSurfaces({ ...current, surfaces })[0]?.id ?? null),
           };
         });
         if (next.byThreadKey !== state.byThreadKey) set(next);
@@ -1636,7 +1806,7 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
             surfaces,
             activeSurfaceId: activeStillExists
               ? current.activeSurfaceId
-              : (surfaces.at(-1)?.id ?? null),
+              : (dockedSurfaces({ ...current, surfaces }).at(-1)?.id ?? null),
           };
         });
         if (next.byThreadKey !== state.byThreadKey) set(next);
@@ -1735,6 +1905,94 @@ export const useRightPanelStore = create<RightPanelStoreState>()(
                 : { ...visibility, popoverOpen: !visibility.popoverOpen },
           ),
         })),
+      detachSurface: (ref, surfaceId, frame) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) => {
+            const surface = current.surfaces.find((entry) => entry.id === surfaceId);
+            if (!surface || surface.kind === "terminal" || isFloating(current, surfaceId))
+              return current;
+            const floating = current.floating ?? {};
+            const detached = withFloating(current, {
+              ...floating,
+              [surfaceId]: { ...frame, z: topZ(floating) + 1 },
+            });
+            const docked = dockedSurfaces(detached);
+            if (current.activeSurfaceId !== surfaceId) return detached;
+            const index = dockedSurfaces(current).findIndex((entry) => entry.id === surfaceId);
+            return {
+              ...detached,
+              activeSurfaceId: docked[Math.min(index, docked.length - 1)]?.id ?? null,
+            };
+          }),
+        ),
+      reattachSurface: (ref, surfaceId) =>
+        set((state) =>
+          userAction(state, scopedThreadKey(ref), (current) => {
+            if (!current.floating || !isFloating(current, surfaceId)) return current;
+            const { [surfaceId]: _docked, ...floating } = current.floating;
+            return { ...withFloating(current, floating), isOpen: true, activeSurfaceId: surfaceId };
+          }),
+        ),
+      focusFloating: (ref, id) =>
+        set((state) => updateThread(state, scopedThreadKey(ref), (current) => raised(current, id))),
+      setFloatingFrame: (ref, id, frame) =>
+        set((state) =>
+          updateThread(state, scopedThreadKey(ref), (current) => {
+            const entry = current.floating?.[id];
+            if (!current.floating || !entry) return current;
+            if (
+              entry.x === frame.x &&
+              entry.y === frame.y &&
+              entry.width === frame.width &&
+              entry.height === frame.height
+            )
+              return current;
+            return {
+              ...current,
+              floating: { ...current.floating, [id]: { ...frame, z: entry.z } },
+            };
+          }),
+        ),
+      floatThreadDetails: (ref, frame) =>
+        set((state) => {
+          const threadKey = scopedThreadKey(ref);
+          return {
+            ...updateThread(state, threadKey, (current) => {
+              if (isFloating(current, THREAD_DETAILS_FLOATING_ID)) return current;
+              const floating = current.floating ?? {};
+              return withFloating(current, {
+                ...floating,
+                [THREAD_DETAILS_FLOATING_ID]: { ...frame, z: topZ(floating) + 1 },
+              });
+            }),
+            threadPanelVisibilityByThreadKey: updateThreadPanelVisibilityMap(
+              state.threadPanelVisibilityByThreadKey,
+              threadKey,
+              (visibility) =>
+                visibility.popoverOpen || visibility.inlineOpen
+                  ? { inlineOpen: false, popoverOpen: false }
+                  : visibility,
+            ),
+          };
+        }),
+      closeFloatingThreadDetails: (ref) =>
+        set((state) => {
+          const threadKey = scopedThreadKey(ref);
+          const current = state.byThreadKey[threadKey] ?? EMPTY_THREAD_STATE;
+          if (!isFloating(current, THREAD_DETAILS_FLOATING_ID)) return state;
+          return {
+            ...updateThread(state, threadKey, (thread) => {
+              const { [THREAD_DETAILS_FLOATING_ID]: _closed, ...floating } = thread.floating ?? {};
+              return withFloating(thread, floating);
+            }),
+            threadPanelVisibilityByThreadKey: updateThreadPanelVisibilityMap(
+              state.threadPanelVisibilityByThreadKey,
+              threadKey,
+              (visibility) =>
+                visibility.inlineOpen ? visibility : { ...visibility, inlineOpen: true },
+            ),
+          };
+        }),
       removeThread: (ref) =>
         set((state) => {
           const threadKey = scopedThreadKey(ref);
@@ -1869,7 +2127,7 @@ export function isRightPanelOpen(ref: ScopedThreadRef | null): boolean {
   return selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, ref).isOpen;
 }
 
-function selectThreadPanelVisibility(
+export function selectThreadPanelVisibility(
   byThreadKey: Record<string, ThreadPanelVisibility>,
   ref: ScopedThreadRef | null | undefined,
 ): ThreadPanelVisibility {

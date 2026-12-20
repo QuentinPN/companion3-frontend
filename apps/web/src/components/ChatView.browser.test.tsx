@@ -24,7 +24,11 @@ import { AppRoot } from "~/AppRoot";
 import "~/components/ChatView";
 import { DraftId, readComposerDraftPrompt, useComposerDraftStore } from "~/composerDraftStore";
 import { __setClientSettingsForTests } from "~/hooks/useSettings";
-import { useRightPanelStore } from "~/rightPanelStore";
+import {
+  selectThreadPanelVisibility,
+  selectThreadRightPanelState,
+  useRightPanelStore,
+} from "~/rightPanelStore";
 import { getRouter } from "~/router";
 import { buildAskAboutPullRequestHandoff } from "~/components/pullRequest/pullRequestDetail.logic";
 import { writeHandoffToComposer } from "~/components/pullRequest/usePullRequestActions";
@@ -592,6 +596,120 @@ it("Escape in the empty composer shows Stop as Stopping, like a click", async ()
   await expect
     .element(page.getByRole("button", { name: "Stopping" }), { timeout: 2_000 })
     .toBeDisabled();
+});
+
+it("a floating panel surface renders in its own window and docks back", async () => {
+  await page.viewport(1280, 800);
+  const thread = threadWithHistory("thread-floating-surface", 1);
+  using _environment = installFakeEnvironment([thread]);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
+  const panels = useRightPanelStore.getState();
+  panels.open(threadRef, "diff");
+  panels.openFile(threadRef, "notes.md");
+  panels.detachSurface(threadRef, "file:notes.md", { x: 40, y: 40, width: 480, height: 400 });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+
+  const tab = (name: string) => page.getByRole("button", { name, exact: true });
+  const floatingWindow = page.getByRole("dialog", { name: "notes.md" });
+  await expect.element(floatingWindow).toBeVisible();
+  await expect.element(tab("Diff")).toHaveAttribute("aria-pressed", "true");
+  await expect.element(tab("notes.md")).not.toBeInTheDocument();
+
+  await floatingWindow.getByRole("button", { name: "Dock to panel" }).click();
+  await expect.element(floatingWindow).not.toBeInTheDocument();
+  await expect.element(tab("notes.md")).toHaveAttribute("aria-pressed", "true");
+});
+
+it("closing from a focused floating window closes that window, not the docked tab", async () => {
+  await page.viewport(1280, 800);
+  const thread = threadWithHistory("thread-floating-close", 1);
+  using _environment = installFakeEnvironment([thread]);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
+  const panels = useRightPanelStore.getState();
+  panels.open(threadRef, "diff");
+  panels.openFile(threadRef, "notes.md");
+  panels.detachSurface(threadRef, "file:notes.md", { x: 40, y: 40, width: 480, height: 400 });
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+
+  const floatingWindow = page.getByRole("dialog", { name: "notes.md" });
+  await expect.element(floatingWindow).toBeVisible();
+  await floatingWindow.click({ position: { x: 240, y: 200 } });
+  await userEvent.keyboard("{ControlOrMeta>}w{/ControlOrMeta}");
+  await expect.element(floatingWindow).not.toBeInTheDocument();
+  await expect
+    .element(page.getByRole("button", { name: "Diff", exact: true }))
+    .toHaveAttribute("aria-pressed", "true");
+});
+
+it("thread details float in a window the toggle raises, and dock back inline", async () => {
+  await page.viewport(1280, 800);
+  const thread = threadWithHistory("thread-floating-details", 1);
+  using _environment = installFakeEnvironment([thread]);
+  __setClientSettingsForTests({
+    ...DEFAULT_CLIENT_SETTINGS,
+    onboardingCompletedAt: "2026-01-01T00:00:00.000Z",
+  });
+  const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
+  // Open in whichever mode the canvas picks: inline is the default, the popover covers narrow layouts.
+  useRightPanelStore.getState().setThreadPanelOpen(threadRef, "popover", true);
+  const router = getRouter(
+    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
+  );
+  await router.load();
+  await using _app = await render(<AppRoot router={router} />, {
+    // AppRoot brings its own router.
+    router: false,
+  });
+
+  await page.getByRole("button", { name: "Detach thread details" }).click();
+  const floatingWindow = page.getByRole("dialog", { name: "Thread details" });
+  await expect.element(floatingWindow).toBeVisible();
+  expect(document.querySelectorAll("[data-thread-details-panel]")).toHaveLength(1);
+  expect(
+    document.querySelector("[data-thread-details-panel]")?.closest("[data-floating-window]"),
+  ).not.toBeNull();
+
+  const panel = () =>
+    selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef);
+  useRightPanelStore.getState().open(threadRef, "diff");
+  useRightPanelStore
+    .getState()
+    .detachSurface(threadRef, "diff", { x: 0, y: 0, width: 400, height: 300 });
+  const detailsZ = () => panel().floating?.["thread-details"]?.z ?? 0;
+  expect(detailsZ()).toBeLessThan(panel().floating?.diff?.z ?? 0);
+  await page.getByRole("button", { name: "Toggle thread details panel" }).click();
+  expect(detailsZ()).toBeGreaterThan(panel().floating?.diff?.z ?? 0);
+
+  await floatingWindow.getByRole("button", { name: "Close" }).click();
+  await expect.element(floatingWindow).not.toBeInTheDocument();
+  expect(
+    selectThreadPanelVisibility(
+      useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+      threadRef,
+    ).inlineOpen,
+  ).toBe(true);
 });
 
 it("/side sends the draft's attachments and context, and keeps them when it does not start", async () => {

@@ -104,6 +104,50 @@ function panel(
   return <RightPanelTabs {...props} {...overrides} />;
 }
 
+it("offers Detach for panel tabs except terminals", async () => {
+  const terminal: RightPanelSurface = {
+    id: "terminal:0",
+    kind: "terminal",
+    resourceId: "0",
+    terminalIds: ["0"],
+    activeTerminalId: "0",
+  };
+  const onDetachSurface = vi.fn();
+  showContextMenu.mockReset();
+  await using screen = await render(
+    <RightPanelTabs
+      {...(panel(DIFF_SURFACE).props as RightPanelTabsProps)}
+      surfaces={[DIFF_SURFACE, terminal]}
+      terminalLabelsById={new Map([["0", "Shell"]])}
+      onDetachSurface={onDetachSurface}
+    >
+      {null}
+    </RightPanelTabs>,
+  );
+  const openTabMenu = (name: string) =>
+    act(async () => {
+      screen
+        .getByRole("button", { name, exact: true })
+        .element()
+        .dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    });
+
+  showContextMenu.mockResolvedValueOnce("detach");
+  await openTabMenu("Diff");
+  await vi.waitFor(() => {
+    expect(onDetachSurface).toHaveBeenCalledExactlyOnceWith(DIFF_SURFACE);
+  });
+
+  showContextMenu.mockResolvedValueOnce(null);
+  await openTabMenu("Shell");
+  await vi.waitFor(() => {
+    expect(showContextMenu).toHaveBeenCalledTimes(2);
+  });
+  const terminalItems = showContextMenu.mock.calls[1]?.[0] as Array<{ id: string }>;
+  expect(terminalItems.some((item) => item.id === "close-others")).toBe(true);
+  expect(terminalItems.some((item) => item.id === "detach")).toBe(false);
+});
+
 // Chromium focuses on an uncancelled mousedown and runs history back/forward on an
 // uncancelled button 3/4 mouseup.
 function releaseThumbButton(

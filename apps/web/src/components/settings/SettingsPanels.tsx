@@ -142,6 +142,10 @@ import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentSessionStatesAtom } from "~/state/session";
 import { useCheckProviderUpdates } from "../ProviderUpdatesAction";
 import { canUpdateServer } from "../ServerUpdateAction";
+import {
+  setOpenSideThreadsFloating,
+  useOpenSideThreadsFloating,
+} from "../../fork/floatingSideThreadPref";
 import { confirmAndInstallLocalUpdate, downloadLocalUpdate } from "../sidebar/SidebarUpdatePill";
 import { useUpdateEverythingRun } from "../sidebar/updateEverythingRun";
 import { awaitsTrackSwitch, channelSwitchLabel } from "../sidebar/updateEverything.logic";
@@ -1294,6 +1298,10 @@ export function ChatSettingsPanel() {
   ] as const;
   const settings = useScopedSettings();
   const updateSettings = useUpdateScopedSettings();
+  const openSideThreadsFloating = useOpenSideThreadsFloating();
+  const effectiveSideThreadTarget = openSideThreadsFloating
+    ? "floating"
+    : settings.sideThreadOpenTarget;
   const [resizeImageAttachments, setResizeImageAttachments] = useResizeImageAttachments();
 
   return (
@@ -1477,27 +1485,32 @@ export function ChatSettingsPanel() {
         <SettingsRow
           {...setting("side-thread-open-target")}
           description={
-            settings.sideThreadOpenTarget === "panel"
-              ? gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the main view instead.`
-              : gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the side panel instead.`
+            effectiveSideThreadTarget === "main"
+              ? gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the side panel instead.`
+              : gt`Where a click opens a subagent, a side chat, or a thread on a linked environment. ${{ modifier: modifierLabel }}-click or middle-click opens it in the main view instead.`
           }
           resetAction={
+            openSideThreadsFloating ||
             settings.sideThreadOpenTarget !== DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget ? (
               <SettingResetButton
                 ariaLabel={gt`Reset where subagents and side chats open to default`}
-                onClick={() =>
+                onClick={() => {
+                  setOpenSideThreadsFloating(false);
                   updateSettings({
                     sideThreadOpenTarget: DEFAULT_UNIFIED_SETTINGS.sideThreadOpenTarget,
-                  })
-                }
+                  });
+                }}
               />
             ) : null
           }
           control={
             <Select
-              value={settings.sideThreadOpenTarget}
+              value={effectiveSideThreadTarget}
               onValueChange={(value) => {
-                if (value === "panel" || value === "main") {
+                if (value === "floating") {
+                  setOpenSideThreadsFloating(true);
+                } else if (value === "panel" || value === "main") {
+                  setOpenSideThreadsFloating(false);
                   updateSettings({ sideThreadOpenTarget: value });
                 }
               }}
@@ -1508,7 +1521,11 @@ export function ChatSettingsPanel() {
                 aria-label={gt`Open subagents and side chats in`}
               >
                 <SelectValue>
-                  {settings.sideThreadOpenTarget === "panel" ? gt`Side panel` : gt`Main view`}
+                  {effectiveSideThreadTarget === "panel"
+                    ? gt`Side panel`
+                    : effectiveSideThreadTarget === "floating"
+                      ? gt`Floating window`
+                      : gt`Main view`}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup align="end" alignItemWithTrigger={false}>
@@ -1517,6 +1534,9 @@ export function ChatSettingsPanel() {
                 </SelectItem>
                 <SelectItem value="main">
                   <T>Main view</T>
+                </SelectItem>
+                <SelectItem value="floating">
+                  <T>Floating window</T>
                 </SelectItem>
               </SelectPopup>
             </Select>

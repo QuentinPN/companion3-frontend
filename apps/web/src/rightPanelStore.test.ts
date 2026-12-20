@@ -1,9 +1,11 @@
-import { scopeThreadRef } from "@t3tools/client-runtime/environment";
+import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts";
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 
 import { useClosedViewStore } from "./closedViewStore";
 import {
+  THREAD_DETAILS_FLOATING_ID,
+  dockedSurfaces,
   hostRightPanel,
   isPreviewFileSurface,
   migratePersistedRightPanelState,
@@ -13,6 +15,7 @@ import {
   selectActiveRightPanel,
   selectActiveRightPanelSurface,
   selectThreadPanelOpen,
+  selectThreadPanelVisibility,
   selectThreadRightPanelState,
   useRightPanelStore,
 } from "./rightPanelStore";
@@ -1068,5 +1071,188 @@ describe("rightPanelStore", () => {
       "diff",
       "file:src/next.ts",
     ]);
+  });
+});
+
+describe("floating surfaces", () => {
+  const frame = { x: 10, y: 20, width: 480, height: 560 };
+  const panel = () => selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, refA);
+
+  it("detaching the active tab activates a docked fallback", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.open(refA, "files");
+    store.detachSurface(refA, "files", frame);
+    expect(dockedSurfaces(panel()).map((surface) => surface.id)).toEqual(["diff"]);
+    expect(panel().activeSurfaceId).toBe("diff");
+    expect(panel().isOpen).toBe(true);
+    expect(panel().floating?.files).toEqual({ ...frame, z: 1 });
+    expect(useClosedViewStore.getState().entries).toEqual([]);
+  });
+
+  it("detaching the last docked tab closes the panel but keeps the surface", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.detachSurface(refA, "diff", frame);
+    expect(panel().isOpen).toBe(false);
+    expect(panel().activeSurfaceId).toBeNull();
+    expect(panel().surfaces.map((surface) => surface.id)).toEqual(["diff"]);
+  });
+
+  it("detaching a tab is a user choice proactive panels respect", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    const revision = store.getUserActionRevision(refA);
+    store.detachSurface(refA, "diff", frame);
+    expect(
+      store.openProactive(refA, { id: "pull-requests", kind: "pull-requests" }, revision),
+    ).toBe(false);
+    expect(panel().isOpen).toBe(false);
+  });
+
+  it("the empty panel still opens while a window floats", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.detachSurface(refA, "diff", frame);
+    store.toggleVisibility(refA);
+    expect(panel().isOpen).toBe(true);
+    expect(panel().activeSurfaceId).toBeNull();
+  });
+
+  it("a floating explorer that opens a file keeps the window for the file", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "files");
+    store.detachSurface(refA, "files", frame);
+    store.openFile(refA, "src/app.ts");
+    expect(panel().floating?.files).toBeUndefined();
+    expect(panel().floating?.["file:src/app.ts"]).toMatchObject(frame);
+    expect(panel().isOpen).toBe(false);
+  });
+
+  it("a floating folder that navigates keeps the window for the new folder", () => {
+    const store = useRightPanelStore.getState();
+    store.openFile(refA, "src");
+    store.detachSurface(refA, "file:src", frame);
+    store.navigateFolder(refA, "file:src", "src/lib", "src");
+    expect(panel().floating?.["file:src"]).toBeUndefined();
+    expect(panel().floating?.["file:src/lib"]).toMatchObject(frame);
+    expect(panel().isOpen).toBe(false);
+  });
+
+  it("closing the last terminal does not raise an unrelated window", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "files");
+    store.open(refA, "diff");
+    store.detachSurface(refA, "diff", frame);
+    store.detachSurface(refA, "files", frame);
+    store.openTerminal(refA, "term-1");
+    store.closeTerminal(refA, "terminal:term-1", "term-1");
+    expect(panel().floating?.diff?.z).toBe(1);
+    expect(panel().floating?.files?.z).toBe(2);
+  });
+
+  it("refuses to detach a terminal", () => {
+    const store = useRightPanelStore.getState();
+    store.openTerminal(refA, "term-1");
+    const before = panel();
+    store.detachSurface(refA, "terminal:term-1", frame);
+    expect(panel()).toBe(before);
+  });
+
+  it("opening a floating surface raises its window instead of the panel", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.open(refA, "files");
+    store.detachSurface(refA, "diff", frame);
+    store.detachSurface(refA, "files", frame);
+    expect(panel().isOpen).toBe(false);
+    store.open(refA, "diff");
+    expect(panel().isOpen).toBe(false);
+    expect(panel().activeSurfaceId).toBeNull();
+    expect(panel().floating?.diff?.z).toBeGreaterThan(panel().floating?.files?.z ?? Infinity);
+  });
+
+  it("reattaching docks, activates and opens the panel", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.detachSurface(refA, "diff", frame);
+    store.reattachSurface(refA, "diff");
+    expect(panel().floating?.diff).toBeUndefined();
+    expect(panel().activeSurfaceId).toBe("diff");
+    expect(panel().isOpen).toBe(true);
+  });
+
+  it("closing a floating surface drops its window and remembers it as closed", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.detachSurface(refA, "diff", frame);
+    store.closeSurface(refA, "diff");
+    expect(panel().floating?.diff).toBeUndefined();
+    expect(panel().surfaces).toEqual([]);
+    expect(useClosedViewStore.getState().entries).toMatchObject([
+      { kind: "panel-tab", surface: { id: "diff" } },
+    ]);
+  });
+
+  it("close all leaves floating windows open", () => {
+    const store = useRightPanelStore.getState();
+    store.open(refA, "diff");
+    store.open(refA, "files");
+    store.detachSurface(refA, "diff", frame);
+    store.closeAllSurfaces(refA);
+    expect(panel().surfaces.map((surface) => surface.id)).toEqual(["diff"]);
+    expect(panel().floating?.diff).toBeDefined();
+  });
+
+  it("floating thread details hides its inline card until it docks back", () => {
+    const store = useRightPanelStore.getState();
+    const inlineOpen = () =>
+      selectThreadPanelVisibility(
+        useRightPanelStore.getState().threadPanelVisibilityByThreadKey,
+        refA,
+      ).inlineOpen;
+    expect(inlineOpen()).toBe(true);
+    store.floatThreadDetails(refA, frame);
+    expect(inlineOpen()).toBe(false);
+    store.closeFloatingThreadDetails(refA);
+    expect(inlineOpen()).toBe(true);
+  });
+
+  it("floats thread details and closes its popover", () => {
+    const store = useRightPanelStore.getState();
+    store.setThreadPanelOpen(refA, "popover", true);
+    store.floatThreadDetails(refA, frame);
+    const state = useRightPanelStore.getState();
+    expect(
+      selectThreadPanelVisibility(state.threadPanelVisibilityByThreadKey, refA).popoverOpen,
+    ).toBe(false);
+    expect(panel().floating?.[THREAD_DETAILS_FLOATING_ID]).toEqual({ ...frame, z: 1 });
+    store.setFloatingFrame(refA, THREAD_DETAILS_FLOATING_ID, { ...frame, x: 99 });
+    expect(panel().floating?.[THREAD_DETAILS_FLOATING_ID]?.x).toBe(99);
+    store.closeFloatingThreadDetails(refA);
+    expect(panel().floating).toBeUndefined();
+  });
+
+  it("migration keeps floating entries whose surface exists", () => {
+    const key = scopedThreadKey(refA);
+    const migrated = migratePersistedRightPanelState({
+      byThreadKey: {
+        [key]: {
+          isOpen: false,
+          activeSurfaceId: null,
+          surfaces: [{ id: "diff", kind: "diff" }],
+          floating: {
+            diff: { ...frame, z: 2 },
+            files: { ...frame, z: 1 },
+            [THREAD_DETAILS_FLOATING_ID]: { ...frame, z: 3 },
+            bogus: { x: "no" },
+          },
+        },
+      },
+    });
+    expect(migrated.byThreadKey[key]?.floating).toEqual({
+      diff: { ...frame, z: 2 },
+      [THREAD_DETAILS_FLOATING_ID]: { ...frame, z: 3 },
+    });
   });
 });

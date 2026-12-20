@@ -11,7 +11,15 @@ import type { ScopedThreadRef } from "@t3tools/contracts";
 import { ScrollArea } from "../ui/scroll-area";
 import { cn } from "../../lib/utils";
 import { Popover, PopoverPopup, PopoverCreateHandle } from "../ui/popover";
-import { selectThreadPanelOpen, useRightPanelStore } from "../../rightPanelStore";
+import {
+  THREAD_DETAILS_FLOATING_ID,
+  selectThreadPanelOpen,
+  selectThreadRightPanelState,
+  useRightPanelStore,
+} from "../../rightPanelStore";
+import { PictureInPicture2 } from "lucide-react";
+import { Button } from "../ui/button";
+import { nextFloatingFrame } from "../floating/floatingWindowGeometry";
 import { useChatCanvas } from "./ChatCanvasContext";
 import {
   THREAD_DETAILS_CARD_GAP,
@@ -21,14 +29,7 @@ import { observeResize } from "../../lib/observeResize";
 import { requestWorkspaceFocus } from "../../lib/workspaceFocus";
 import { useOwnerWindow } from "../../lib/ownerWindow";
 
-export function ThreadDetailsCard({
-  threadRef,
-  anchor,
-  handle,
-  contentKey,
-  onContextMenu,
-  children,
-}: {
+interface ThreadDetailsCardProps {
   threadRef: ScopedThreadRef;
   anchor: RefObject<Element | null>;
   handle: ReturnType<typeof PopoverCreateHandle>;
@@ -36,7 +37,36 @@ export function ThreadDetailsCard({
   contentKey: string;
   onContextMenu?: MouseEventHandler<HTMLDivElement>;
   children: (density: "full" | "compact" | "essential") => ReactNode;
-}) {
+  /** Inside a floating window, which owns placement, so the card only scrolls its content. */
+  presentation?: "floating";
+}
+
+export function ThreadDetailsCard(props: ThreadDetailsCardProps) {
+  return props.presentation === "floating" ? (
+    <div
+      className="h-full"
+      onContextMenu={props.onContextMenu}
+      data-density="full"
+      data-thread-details-panel="floating"
+      data-thread-details-card
+    >
+      <ScrollArea scrollFade className="h-full">
+        {props.children("full")}
+      </ScrollArea>
+    </div>
+  ) : (
+    <DockedThreadDetailsCard {...props} />
+  );
+}
+
+function DockedThreadDetailsCard({
+  threadRef,
+  anchor,
+  handle,
+  contentKey,
+  onContextMenu,
+  children,
+}: ThreadDetailsCardProps) {
   const gt = useGT();
   const ownerDocument = useOwnerWindow().document;
   const detailsArea = workspaceAreaProps("details", 3, gt`Thread details`);
@@ -50,6 +80,33 @@ export function ThreadDetailsCard({
   );
   const popoverOpen = useRightPanelStore((state) =>
     selectThreadPanelOpen(state.threadPanelVisibilityByThreadKey, threadRef, "popover"),
+  );
+  const floating = useRightPanelStore(
+    (state) =>
+      selectThreadRightPanelState(state.byThreadKey, threadRef).floating?.[
+        THREAD_DETAILS_FLOATING_ID
+      ] !== undefined,
+  );
+  const detach = () => {
+    const viewport = { width: window.innerWidth, height: window.innerHeight };
+    const open = Object.values(
+      selectThreadRightPanelState(useRightPanelStore.getState().byThreadKey, threadRef).floating ??
+        {},
+    ).toSorted((left, right) => left.z - right.z);
+    useRightPanelStore.getState().floatThreadDetails(threadRef, nextFloatingFrame(open, viewport));
+  };
+  const detachButton = (
+    <span className="absolute -top-2 -right-2 z-10 opacity-0 transition-opacity group-hover/details-card:opacity-100 focus-within:opacity-100">
+      <Button
+        variant="overlay"
+        size="icon-xs"
+        aria-label={gt`Detach thread details`}
+        title={gt`Detach thread details`}
+        onClick={detach}
+      >
+        <PictureInPicture2 />
+      </Button>
+    </span>
   );
   const measurementKey = `${threadRef.environmentId}:${threadRef.threadId}:${preferredPlacement?.width ?? "popup"}:${contentKey}`;
   const [measurements, setMeasurements] = useState({
@@ -138,8 +195,14 @@ export function ThreadDetailsCard({
   return (
     <Popover
       handle={handle}
-      open={mode === "popover" && popoverOpen}
+      open={mode === "popover" && popoverOpen && !floating}
       onOpenChange={(open, details) => {
+        // While floating, the toggle brings the window forward instead of opening the popover.
+        if (open && floating) {
+          details.cancel();
+          useRightPanelStore.getState().focusFloating(threadRef, THREAD_DETAILS_FLOATING_ID);
+          return;
+        }
         // Escape during a block drag cancels the drag, which listens on the document.
         if (
           !open &&
@@ -164,13 +227,13 @@ export function ThreadDetailsCard({
         useRightPanelStore.getState().setThreadPanelOpen(threadRef, "popover", open);
       }}
     >
-      {placement && inlineOpen ? (
+      {placement && inlineOpen && !floating ? (
         <aside
           {...detailsArea}
           data-workspace-focus-key={`details:${threadRef.environmentId}:${threadRef.threadId}`}
           // Skip the return transition to avoid overlapping the rising preview.
           className={cn(
-            "absolute z-20",
+            "group/details-card absolute z-20",
             topInset > 0 && "transition-[top] duration-150 ease-out motion-reduce:transition-none",
           )}
           style={{
@@ -183,6 +246,7 @@ export function ThreadDetailsCard({
           data-thread-details-panel="inline"
         >
           {card}
+          {detachButton}
         </aside>
       ) : null}
       {/* Rendered in both modes: base-ui keeps a popup that unmounts mid-open
@@ -207,8 +271,13 @@ export function ThreadDetailsCard({
         padding="none"
       >
         {mode === "popover" ? (
-          <div data-density={density} data-thread-details-panel="popover">
+          <div
+            className="group/details-card relative"
+            data-density={density}
+            data-thread-details-panel="popover"
+          >
             {card}
+            {detachButton}
           </div>
         ) : null}
       </PopoverPopup>

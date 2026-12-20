@@ -14,7 +14,9 @@ import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
 import type { useNavigate } from "@tanstack/react-router";
 
 import { getClientSettings } from "../hooks/useSettings";
-import { linkedThreadRouteParams } from "../linkedThreadSurface";
+import { detachPanelSurface } from "../components/floating/detachPanelSurface";
+import { getOpenSideThreadsFloating } from "../fork/floatingSideThreadPref";
+import { linkedThreadRouteParams, linkedThreadSurface } from "../linkedThreadSurface";
 import { isElementOfAnyWindow } from "./ownerWindow";
 import { rightPanelHostRef, useRightPanelStore } from "../rightPanelStore";
 import { isThreadPoppedOut } from "../threadPopoutStore";
@@ -75,6 +77,23 @@ function canOpenThreadInPanel(
   );
 }
 
+function resolveSideThreadTarget(
+  intent: SideThreadOpenIntent,
+  panelAvailable: boolean,
+): SideThreadOpenTarget | "floating" {
+  if (getOpenSideThreadsFloating()) {
+    if (!panelAvailable) return "main";
+    if (intent === "primary") return "floating";
+    if (intent === "alternate") return "main";
+    return intent;
+  }
+  return resolveSideThreadOpenTarget({
+    preference: getClientSettings().sideThreadOpenTarget,
+    intent,
+    panelAvailable,
+  });
+}
+
 /**
  * Opens a side chat or subagent where the click asked: as a tab beside `panelRef`, the thread the
  * click happened in, or on the main screen through `navigate`. Returns where it went.
@@ -84,15 +103,18 @@ export function openSideThread(input: {
   readonly panelRef: ScopedThreadRef | null;
   readonly intent: SideThreadOpenIntent;
   readonly navigate: (threadRef: ScopedThreadRef) => void;
-}): SideThreadOpenTarget {
+}): SideThreadOpenTarget | "floating" {
   const { threadRef, panelRef } = input;
-  const target = resolveSideThreadOpenTarget({
-    preference: getClientSettings().sideThreadOpenTarget,
-    intent: input.intent,
-    panelAvailable: canOpenThreadInPanel(threadRef, panelRef),
-  });
-  if (target === "panel" && panelRef !== null) {
+  const target = resolveSideThreadTarget(input.intent, canOpenThreadInPanel(threadRef, panelRef));
+  if (target !== "main" && panelRef !== null) {
     useRightPanelStore.getState().openThread(panelRef, threadRef.threadId);
+    if (target === "floating") {
+      detachPanelSurface(panelRef, {
+        id: `thread:${threadRef.threadId}`,
+        kind: "thread",
+        threadId: threadRef.threadId,
+      });
+    }
   } else {
     input.navigate(threadRef);
   }
@@ -110,13 +132,13 @@ export function openLinkedThreadRead(input: {
   readonly navigate: ReturnType<typeof useNavigate>;
 }) {
   const { panelRef, target } = input;
-  const place = resolveSideThreadOpenTarget({
-    preference: getClientSettings().sideThreadOpenTarget,
-    intent: input.intent,
-    panelAvailable: panelRef !== null && !isThreadPoppedOut(rightPanelHostRef(panelRef)),
-  });
-  if (place === "panel" && panelRef !== null) {
+  const place = resolveSideThreadTarget(
+    input.intent,
+    panelRef !== null && !isThreadPoppedOut(rightPanelHostRef(panelRef)),
+  );
+  if (place !== "main" && panelRef !== null) {
     useRightPanelStore.getState().openLinkedThread(panelRef, target);
+    if (place === "floating") detachPanelSurface(panelRef, linkedThreadSurface(target));
     return;
   }
   void input.navigate({
