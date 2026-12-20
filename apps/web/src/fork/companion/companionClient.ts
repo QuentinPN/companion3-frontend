@@ -89,12 +89,6 @@ export interface CompanionT3Status {
   servers?: CompanionServerStatus[];
 }
 
-export interface CompanionHealthResponse {
-  ok: boolean;
-  version: string;
-  t3: CompanionT3Status;
-}
-
 export interface CompanionMemoryRecord {
   id: string;
   scope: "main" | "project" | "personal";
@@ -164,9 +158,9 @@ export interface CompanionRoutingStatus {
 
 const URL_STORAGE_KEY = "companion3:url:v1";
 const TOKEN_STORAGE_KEY = "companion3:token:v1";
-export const DEFAULT_COMPANION_URL = "http://127.0.0.1:47831";
+const DEFAULT_COMPANION_URL = "http://127.0.0.1:47831";
 
-export function getCompanionUrl(): string {
+function getCompanionUrl(): string {
   const value = readLocalStorageValue(URL_STORAGE_KEY, DEFAULT_COMPANION_URL, Schema.String);
   return value.trim().replace(/\/+$/, "") || DEFAULT_COMPANION_URL;
 }
@@ -184,7 +178,7 @@ export function useCompanionUrl(): string {
   );
 }
 
-export function getCompanionToken(): string {
+function getCompanionToken(): string {
   return readLocalStorageValue(TOKEN_STORAGE_KEY, "", Schema.String).trim();
 }
 
@@ -227,13 +221,6 @@ async function companionFetch<T>(
     throw new Error(message);
   }
   return body as T;
-}
-
-export function fetchCompanionHealth(
-  baseUrl: string,
-  token?: string,
-): Promise<CompanionHealthResponse> {
-  return companionFetch(baseUrl, "/health", undefined, token);
 }
 
 export function fetchCompanionConfig(

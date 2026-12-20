@@ -95,9 +95,8 @@ export function CompanionSettingsPanel() {
       setOnline(false);
       setConfig(null);
       setError(cause instanceof Error ? cause.message : String(cause));
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetch Companion3 daemon state when the configured URL or token changes
