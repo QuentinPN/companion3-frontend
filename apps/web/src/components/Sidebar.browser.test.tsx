@@ -36,6 +36,7 @@ import { useState } from "react";
 import { act, fakeTimers, render, stubGlobal } from "../../test/render";
 import { openCommandPalette } from "../commandPaletteBus";
 import { DraftId, useComposerDraftStore } from "../composerDraftStore";
+import { setForkExtensionEnabled } from "../fork/extensions";
 import { makeThreadFixture } from "../test-fixtures";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useNowMinute } from "../hooks/useNowMinute";
@@ -96,6 +97,7 @@ vi.mock("../commandPaletteBus", () => ({
 vi.mock("./sidebar/SidebarChrome", () => ({
   SidebarChromeHeader: () => null,
   SidebarChromeFooter: () => null,
+  SidebarRailUtilityMenu: () => null,
 }));
 
 function project(id: string): Project {
@@ -516,6 +518,133 @@ describe("sidebar render isolation", () => {
       ]),
     );
     await expect.element(reopenedSearch).toBeVisible();
+  });
+
+  it("scopes threads from the project rail and defers offscreen rail favicons", async () => {
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarProjectSortOrder: "manual" });
+
+    setForkExtensionEnabled("project-rail-sidebar", true);
+    stack.defer(() => setForkExtensionEnabled("project-rail-sidebar", false));
+
+    const previousScopeKeys = useUiStateStore.getState().sidebarProjectScopeKeys;
+    useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+    stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScopeKeys));
+
+    const projects = Array.from({ length: 120 }, (_, index) =>
+      project(`project-${String(index).padStart(3, "0")}`),
+    );
+    const threads = Array.from({ length: 4 }, (_, index) => threadShell(projects[0]!.id, index));
+
+    vi.mocked(useNowMinute).mockReturnValue("2026-01-01T00:00");
+    vi.mocked(useProjects).mockReturnValue(projects);
+    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: {
+        environmentId: projects[0]!.environmentId,
+        projectId: projects[0]!.id,
+      },
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+    vi.mocked(projectFaviconUrlAtom).mockClear();
+    stack.defer(() => {
+      vi.mocked(useNowMinute).mockReset();
+      vi.mocked(useProjects).mockReset();
+      vi.mocked(useQuietThreadShells).mockReset();
+      vi.mocked(useThreadRouteTarget).mockReset();
+      vi.mocked(useHandleNewThread).mockReset();
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <div className="flex h-[640px] w-[19.5rem] min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
+      </SidebarProvider>,
+    );
+    await expect.element(screen.getByTestId("sidebar-project-rail")).toBeVisible();
+    await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
+
+    const requestedRailProjectCwds = () =>
+      new Set(
+        vi
+          .mocked(projectFaviconUrlAtom)
+          .mock.calls.map(([target]) => target.cwd)
+          .filter((cwd) => cwd !== projects[0]!.workspaceRoot),
+      );
+    let railCalls = -1;
+    await vi.waitFor(
+      () => {
+        const calls = vi.mocked(projectFaviconUrlAtom).mock.calls.length;
+        const settled = calls === railCalls && requestedRailProjectCwds().size > 0;
+        railCalls = calls;
+        expect(settled).toBe(true);
+      },
+      { interval: 100 },
+    );
+    expect(requestedRailProjectCwds().size, "rail looked up offscreen favicons").toBeLessThan(30);
+
+    const railLocator = screen.getByTestId("sidebar-project-rail");
+    const rail = railLocator.element();
+    const allButton = railLocator.getByRole("button", { name: "All projects" });
+    const firstTile = rail.querySelector<HTMLButtonElement>(
+      '[data-project-rail-item="local:/projects/project-001"]',
+    )!;
+    const secondTile = rail.querySelector<HTMLButtonElement>(
+      '[data-project-rail-item="local:/projects/project-002"]',
+    )!;
+    await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
+    expect(firstTile.getAttribute("aria-pressed")).toBe("false");
+
+    await userEvent.click(firstTile);
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
+      "local:/projects/project-001",
+    ]);
+    await expect.element(allButton).toHaveAttribute("aria-pressed", "false");
+    expect(firstTile.getAttribute("aria-pressed")).toBe("true");
+    await expect.element(screen.getByRole("heading", { name: "project-001" })).toBeVisible();
+    await expect.element(screen.getByText("Thread 3")).not.toBeInTheDocument();
+
+    await userEvent.click(firstTile);
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
+    await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
+    expect(firstTile.getAttribute("aria-pressed")).toBe("false");
+    await expect.element(screen.getByRole("heading", { name: "All projects" })).toBeVisible();
+    await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
+
+    await userEvent.click(firstTile);
+    await userEvent.keyboard("{Shift>}");
+    await userEvent.click(secondTile);
+    await userEvent.keyboard("{/Shift}");
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
+      "local:/projects/project-001",
+      "local:/projects/project-002",
+    ]);
+    expect(firstTile.getAttribute("aria-pressed")).toBe("true");
+    expect(secondTile.getAttribute("aria-pressed")).toBe("true");
+    await expect.element(screen.getByRole("heading", { name: "2 projects" })).toBeVisible();
+
+    await userEvent.click(allButton);
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
+    await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
+    await expect.element(screen.getByRole("heading", { name: "All projects" })).toBeVisible();
+
+    vi.mocked(openCommandPalette).mockClear();
+    await userEvent.click(railLocator.getByRole("button", { name: "Add project" }));
+    expect(openCommandPalette).toHaveBeenCalledWith({ open: "add-project" });
   });
 
   it("only re-renders affected thread rows when switching threads", async () => {
@@ -950,6 +1079,7 @@ describe("sidebar thread card layout", () => {
   const RUNNING_TERMINALS = ["term-1"];
   // Heights per thread state, in the order above, including the li's py-0.5.
   it.each([
+    { name: "project rail default", layout: {}, projectRail: true, heights: [40, 40, 40, 40, 40] },
     { name: "default", layout: {}, heights: [82, 82, 82, 82, 82] },
     // Heights are measured back at the 16px default, so the card must scale with its contents.
     {
@@ -1131,10 +1261,18 @@ describe("sidebar thread card layout", () => {
     },
   ])("$name: every card fits the height it reserves", async (row) => {
     const { layout, heights } = row;
+    const projectRail = "projectRail" in row && row.projectRail;
+    const effectiveLayout = resolveSidebarRowLayout(layout, projectRail);
+    const layoutPlaces = (line: "top" | "middle" | "bottom", id: string) =>
+      effectiveLayout[line].some((token) => token.id === id);
     const environments = "environments" in row ? row.environments : 1;
     const scale = ("fontSize" in row ? row.fontSize : 16) / 16;
     await using _viewport = await useDesktopViewport();
     using stack = new DisposableStack();
+    if (projectRail) {
+      setForkExtensionEnabled("project-rail-sidebar", true);
+      stack.defer(() => setForkExtensionEnabled("project-rail-sidebar", false));
+    }
     const root = document.documentElement;
     const previousFontSize = root.style.fontSize;
     root.style.fontSize = `${16 * scale}px`;
@@ -1247,7 +1385,13 @@ describe("sidebar thread card layout", () => {
     await using screen = await render(
       <SidebarProvider>
         {/* The app sidebar's width, so crowded lines have to fit it. */}
-        <div className="flex w-64 min-w-0 flex-col overflow-hidden">
+        <div
+          className={
+            projectRail
+              ? "flex w-[19.5rem] min-w-0 flex-col overflow-hidden"
+              : "flex w-64 min-w-0 flex-col overflow-hidden"
+          }
+        >
           <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
         </div>
       </SidebarProvider>,
@@ -1257,7 +1401,7 @@ describe("sidebar thread card layout", () => {
     for (const state of states) {
       await expect.element(screen.getByText(thread(state).title).first()).toBeVisible();
     }
-    if (!("hidden" in layout && layout.hidden.includes("pullRequest"))) {
+    if (!effectiveLayout.hidden.some((token) => token.id === "pullRequest")) {
       await expect.element(screen.getByRole("link", { name: /PR #4242/ })).toBeInTheDocument();
     }
     for (const [index, state] of states.entries()) {
@@ -1300,17 +1444,14 @@ describe("sidebar thread card layout", () => {
           );
         }
       }
-      if ("top" in layout && layout.top.at(-1) === "time") {
+      if (effectiveLayout.top.at(-1)?.id === "time") {
         const inlineTime = card.querySelector(":scope > div:first-child > .tabular-nums");
         expect(inlineTime, `${state}: time outside the status slot`).toBeNull();
       }
       if (state === "working") {
         // The status takes the time's place: on its line, or the top line when the time is hidden.
         const timeLine =
-          (["middle", "bottom"] as const).find(
-            (line) =>
-              line in layout && (layout as Record<string, string[]>)[line]!.includes("time"),
-          ) ?? "top";
+          (["middle", "bottom"] as const).find((line) => layoutPlaces(line, "time")) ?? "top";
         const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
         let working: Node | null = null;
         while (working === null && walker.nextNode()) {
@@ -1323,9 +1464,8 @@ describe("sidebar thread card layout", () => {
         );
       }
       // The environment shows wherever the layout places it, as on main, even with one machine.
-      const resolved = resolveSidebarRowLayout(layout);
       const placesEnvironment = (["top", "middle", "bottom"] as const).some((line) =>
-        resolved[line].some((token) => token.id === "environment"),
+        layoutPlaces(line, "environment"),
       );
       const environmentLabel = state === "long" && environments === 2 ? remoteLabel : "This Mac";
       const showsEnvironment =

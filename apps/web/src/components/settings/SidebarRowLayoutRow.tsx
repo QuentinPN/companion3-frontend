@@ -41,9 +41,10 @@ import { getLocalStorageItem } from "../../hooks/useLocalStorage";
 import { useSupportsMultiplePullRequests } from "../../hooks/useSupportsMultiplePullRequests";
 import { useSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
 import {
-  resolveInitialThreadSidebarWidth,
-  THREAD_SIDEBAR_WIDTH_STORAGE_KEY,
+  resolveThreadColumnPreviewWidth,
+  threadSidebarWidthStorageKey,
 } from "../threadSidebarWidth";
+import { useForkExtensionEnabled } from "../../fork/extensions";
 import {
   useEnvironmentIdentities,
   useEnvironmentMachines,
@@ -64,13 +65,13 @@ import { updateClientSettings, useClientSettings } from "../../hooks/useSettings
 import { IssueGlyph } from "../issue/issuePresentation";
 import { PullRequestGlyph } from "../pullRequest/pullRequestIcons";
 import {
-  DEFAULT_SIDEBAR_ROW_LAYOUT,
   SIDEBAR_ROW_ITEMS,
   type SidebarRowItemForm,
   type SidebarRowItemId,
   type SidebarRowLayout,
   type SidebarRowLine,
   type SidebarRowToken,
+  defaultSidebarRowLayout,
   findSidebarRowToken,
   insertSidebarRowSpacer,
   isDefaultSidebarRowLayout,
@@ -108,9 +109,9 @@ import {
 import { SettingResetButton, SettingsRow } from "./settingsLayout";
 import { useSearchableSetting } from "./settingsSearch";
 
-function saveLayout(layout: SidebarRowLayout) {
+function saveLayout(layout: SidebarRowLayout, projectRailEnabled: boolean) {
   updateClientSettings({
-    sidebarRowLayout: storedSidebarRowLayout(layout),
+    sidebarRowLayout: storedSidebarRowLayout(layout, projectRailEnabled),
     sidebarRowLayoutSetAt: localSidebarRowLayoutSetAt(),
   });
 }
@@ -124,10 +125,15 @@ function useItemLabel() {
 export function SidebarRowLayoutRow() {
   const gt = useGT();
   const searchableSetting = useSearchableSetting();
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   const isDefault = isDefaultSidebarRowLayout(
-    resolveSidebarRowLayout(useClientSettings((settings) => settings.sidebarRowLayout)),
+    resolveSidebarRowLayout(
+      useClientSettings((settings) => settings.sidebarRowLayout),
+      projectRailEnabled,
+    ),
+    projectRailEnabled,
   );
-  const reset = () => saveLayout(DEFAULT_SIDEBAR_ROW_LAYOUT);
+  const reset = () => saveLayout(defaultSidebarRowLayout(projectRailEnabled), projectRailEnabled);
   const doneRef = useRef<HTMLButtonElement>(null);
   const sensorRef = useRef<SidebarPointerSensor | null>(null);
   return (
@@ -199,8 +205,10 @@ function SidebarRowLayoutEditor({
 }) {
   const gt = useGT();
   const label = useItemLabel();
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   const layout = resolveSidebarRowLayout(
     useClientSettings((settings) => settings.sidebarRowLayout),
+    projectRailEnabled,
   );
   // Nothing moves while dragging: an insertion mark shows the drop spot, and the layout changes once
   // on drop. Positions are measured when the drag starts so the mark cannot shift its own target.
@@ -288,7 +296,10 @@ function SidebarRowLayoutEditor({
     const release = releaseRef.current;
     const target = current && release ? targetAt(current.key, release) : current?.target;
     if (current && target)
-      saveLayout(moveSidebarRowToken(layout, current.key, target.line, target.index));
+      saveLayout(
+        moveSidebarRowToken(layout, current.key, target.line, target.index),
+        projectRailEnabled,
+      );
     endDrag();
   };
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- A moved item remounts in its new line; refocus it before workspace focus recovery scrolls to an older control.
@@ -329,19 +340,25 @@ function SidebarRowLayoutEditor({
     const item = label(found.token.id);
     if (findSidebarRowToken(next, key) === null) {
       // A spacer moved to Hidden is removed, so focus goes to what now sits in its place.
-      const saved = resolveSidebarRowLayout(storedSidebarRowLayout(next))[found.line];
+      const saved = resolveSidebarRowLayout(
+        storedSidebarRowLayout(next, projectRailEnabled),
+        projectRailEnabled,
+      )[found.line];
       focusKeyRef.current = (saved[found.index] ?? saved[found.index - 1])?.key ?? null;
       setAnnouncement(gt`Removed ${{ item }}.`);
     } else {
       // Saving renumbers spacers by position, so focus the token now at the moved one's place.
       const moved = findSidebarRowToken(next, key)!;
       focusKeyRef.current =
-        resolveSidebarRowLayout(storedSidebarRowLayout(next))[moved.line][moved.index]?.key ?? key;
+        resolveSidebarRowLayout(
+          storedSidebarRowLayout(next, projectRailEnabled),
+          projectRailEnabled,
+        )[moved.line][moved.index]?.key ?? key;
       setAnnouncement(
         gt`${{ item }} moved to ${{ line: lineLabels[target.line] }}, position ${{ position: (findSidebarRowToken(next, key)?.index ?? 0) + 1 }} of ${{ count: next[target.line].length }}.`,
       );
     }
-    saveLayout(next);
+    saveLayout(next, projectRailEnabled);
   };
   const draggedToken = drag ? findSidebarRowToken(layout, drag.key)?.token : undefined;
   const lineLabels: Record<SidebarRowLine, string> = {
@@ -397,6 +414,7 @@ function SidebarRowLayoutEditor({
               onClick={() =>
                 saveLayout(
                   insertSidebarRowSpacer(layout, "bottom", Number.POSITIVE_INFINITY).layout,
+                  projectRailEnabled,
                 )
               }
             >
@@ -565,6 +583,7 @@ function useFormLabel() {
 function ItemFormMenu(props: { layout: SidebarRowLayout; token: SidebarRowToken; name: string }) {
   const gt = useGT();
   const formLabel = useFormLabel();
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   return (
     <Menu>
       <MenuTrigger
@@ -585,7 +604,10 @@ function ItemFormMenu(props: { layout: SidebarRowLayout; token: SidebarRowToken;
           <MenuRadioGroup
             value={props.token.form}
             onValueChange={(form: SidebarRowItemForm) =>
-              saveLayout(setSidebarRowTokenForm(props.layout, props.token.key, form))
+              saveLayout(
+                setSidebarRowTokenForm(props.layout, props.token.key, form),
+                projectRailEnabled,
+              )
             }
           >
             {sidebarRowItemForms(props.token.id).map((form) => (
@@ -636,13 +658,15 @@ const EMPTY_PROVIDER_ENTRIES = new Map<string, never>();
 
 const PREVIEW_MIN_WIDTH = 13 * 16;
 
-function readSidebarWidth() {
+function readSidebarWidth(projectRailEnabled: boolean, interfaceFontSize: number) {
   try {
-    return resolveInitialThreadSidebarWidth(
-      getLocalStorageItem(THREAD_SIDEBAR_WIDTH_STORAGE_KEY, Schema.Finite),
+    return resolveThreadColumnPreviewWidth(
+      getLocalStorageItem(threadSidebarWidthStorageKey(projectRailEnabled), Schema.Finite),
+      projectRailEnabled,
+      interfaceFontSize,
     );
   } catch {
-    return resolveInitialThreadSidebarWidth(null);
+    return resolveThreadColumnPreviewWidth(null, projectRailEnabled, interfaceFontSize);
   }
 }
 
@@ -704,11 +728,13 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
   const providerEntries = useAtomValue(sidebarProviderEntriesAtom);
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
   const spansEnvironments = projectGroupsSpanEnvironments(useSidebarProjectGroups());
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
+  const interfaceFontSize = useClientSettings((settings) => settings.fontSizeInterface);
   const [several, setSeveral] = useState<boolean | null>(null);
   const [seed, setSeed] = useState<number | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Starts at the sidebar's own width, so the preview wraps and truncates where the sidebar does.
-  const [width, setWidth] = useState(readSidebarWidth);
+  const [width, setWidth] = useState(() => readSidebarWidth(projectRailEnabled, interfaceFontSize));
   const [now] = useState(() => Date.now());
   if (environmentId === null) return null;
   const entries = providerEntries.get(environmentId) ?? EMPTY_PROVIDER_ENTRIES;
@@ -839,7 +865,7 @@ function PreviewSidebar(props: { layout: SidebarRowLayout }) {
           <PreviewWidthHandle
             width={width}
             onWidthChange={(next) => setWidth(Math.max(PREVIEW_MIN_WIDTH, Math.round(next)))}
-            onReset={() => setWidth(readSidebarWidth())}
+            onReset={() => setWidth(readSidebarWidth(projectRailEnabled, interfaceFontSize))}
           />
         </div>
       </div>
@@ -880,10 +906,12 @@ function ItemFace(props: { token: SidebarRowToken }) {
 /** Two sketched choices: rows that fold empty lines, or rows that all keep every line. */
 function RowHeightChoice(props: { layout: SidebarRowLayout }) {
   const gt = useGT();
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   const fixed = props.layout.keepLines.length > 0;
   const setFixed = (kept: boolean) =>
     saveLayout(
       setSidebarRowLineKept(setSidebarRowLineKept(props.layout, "middle", kept), "bottom", kept),
+      projectRailEnabled,
     );
   return (
     <section className="flex flex-col gap-2">

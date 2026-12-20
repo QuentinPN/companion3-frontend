@@ -7572,6 +7572,7 @@
   "5e26a7ec14a66804": ["スレッド「", ["title"], "」を削除しますか？"],
   "58be89b53188dea6": "このスレッドの会話履歴が完全に消去されます。",
   "2713f967f437f01d": "スレッドを削除できませんでした",
+  "c1231b32f9415bee": [["count"], " 件のプロジェクト"],
   "2a75a0477e58f02c": ["プロジェクト: ", ["projects"]],
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "プロジェクトを検索",
@@ -8335,6 +8336,8 @@
   "8148b4b1d857c7d0": "Board のみ表示",
   "a92de5cbda2b65cd": "Custom frontend update notice",
   "8e584dc82a7c2ca8": "Show a notice when official T3 Code updates past this custom frontend build, with a button to rebase and rebuild it.",
+  "c1f58595167fac07": "プロジェクトレール付きサイドバー",
+  "133ef446ff6aba47": "サイドバーを2列に分割します。大きなプロジェクトモノグラムのレールが隣のスレッド列を絞り込み、各行はタイトルと時刻またはステータスだけを表示します。フッターアイコンはレールの下部に移動します。モノクロ仕様のため、どのテーマでも配色されます。",
   "519fc73e59a93300": "Could not start custom frontend update",
   "fc37d0dc21caa8aa": [
     [
@@ -20466,7 +20469,7 @@
   "c5fe746ec731243f": "アクセシビリティ a11y スクリーンリーダー NVDA JAWS VoiceOver Orca ナレーター 音声 読み上げ メッセージ アクティビティ ステップ accessibility",
   "6a6e92b79568d715": "アクセシビリティ a11y スクリーンリーダー NVDA JAWS VoiceOver Orca ナレーター ウィンドウタイトル タブタイトル Alt+Tab タスクバー スレッド ステータス 順序 作業中 承認 accessibility",
   "88a0f175a2ee5030": "ベータ 共有 ゲスト 招待 リンク チームメイト 閲覧 T3 Connect トンネル beta share guest",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles サイドバー プロフィール usage rings limits quota 使用量 リング 上限 クォータ update rebase",
+  "7665707a3b37bb53": "fork 画像チップ非表示 停止確認 キャッシュタイマー フォルダを開く ボード カンバン サイドバープロファイル 使用量リング 上限 クォータ 更新 リベース プロジェクトレール モノグラム",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "ベータ ワークフロー 永続 実行 自動化 ステップ スケジュール webhook フォルダー beta workflow",
   "ad9c3407cab83d7a": "ワークフロー 履歴 保持 削除 古い スキップ 実行 webhook workflow history retention skipped runs",
@@ -22182,6 +22185,10 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "a83a8f439d47df08": "、対応待ち",
+  "8406a254265399f2": "、失敗",
+  "4e8e49176ee0f1dd": "、完了",
+  "5a8aed24a1b67eb2": "、作業中",
   "0a39a2f3a59e789d": "ダブルクリックまたは右クリックで編集",
   "4f94fdfb0f0fb1aa": ["プロフィール ", ["number"]],
   "eb61a3b5f74c6a29": [

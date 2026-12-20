@@ -66,4 +66,16 @@ describe("fork extensions store", () => {
 
     expect(isForkExtensionEnabled("hide-image-chip")).toBe(true);
   });
+
+  it("keeps opt-in extensions disabled until turned on and after corrupt storage", async () => {
+    const { isForkExtensionEnabled, setForkExtensionEnabled } = await import("./extensions");
+
+    expect(isForkExtensionEnabled("project-rail-sidebar")).toBe(false);
+    setForkExtensionEnabled("project-rail-sidebar", true);
+    expect(isForkExtensionEnabled("project-rail-sidebar")).toBe(true);
+
+    storage.setItem(STORAGE_KEY, "not json");
+    target.dispatchEvent(Object.assign(new Event("storage"), { key: STORAGE_KEY }));
+    expect(isForkExtensionEnabled("project-rail-sidebar")).toBe(false);
+  });
 });

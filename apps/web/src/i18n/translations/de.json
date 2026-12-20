@@ -8015,6 +8015,7 @@
   "5e26a7ec14a66804": ["Thread „", ["title"], "“ löschen?"],
   "58be89b53188dea6": "Dadurch wird der Gesprächsverlauf dieses Threads dauerhaft gelöscht.",
   "2713f967f437f01d": "Thread konnte nicht gelöscht werden",
+  "c1231b32f9415bee": [["count"], " Projekte"],
   "2a75a0477e58f02c": ["Projekte: ", ["projects"]],
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Projekte durchsuchen",
@@ -8883,6 +8884,8 @@
   "8148b4b1d857c7d0": "Nur Board anzeigen",
   "a92de5cbda2b65cd": "Custom frontend update notice",
   "8e584dc82a7c2ca8": "Show a notice when official T3 Code updates past this custom frontend build, with a button to rebase and rebuild it.",
+  "c1f58595167fac07": "Projekt-Leiste in der Seitenleiste",
+  "133ef446ff6aba47": "Teilt die Seitenleiste auf: Eine Leiste aus großen Projekt-Monogrammen filtert die Thread-Spalte daneben, deren Zeilen nur Titel und Zeit oder Status zeigen. Die Footer-Symbole wandern an das untere Ende der Leiste. Monochrom, sodass jedes Theme sie einfärbt.",
   "519fc73e59a93300": "Could not start custom frontend update",
   "fc37d0dc21caa8aa": [
     [
@@ -21449,7 +21452,7 @@
   "c5fe746ec731243f": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe ansagen vorlesen nachrichten aktivität schritte",
   "6a6e92b79568d715": "barrierefreiheit a11y screenreader nvda jaws voiceover orca sprachausgabe fenstertitel tab-titel alt tab taskleiste thread status reihenfolge arbeitet genehmigung",
   "88a0f175a2ee5030": "beta teilen gast einladen link teammitglied zuschauen t3 connect tunnel",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles seitenleisten profile usage rings limits quota nutzungsringe limits kontingent update rebase",
+  "7665707a3b37bb53": "fork bild chip ausblenden stoppen bestätigen cache timer ordner öffnen board kanban seitenleiste profile nutzungsringe limits kontingent update rebase projekt leiste monogramme",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta workflow dauerhafte läufe automatisierung schritte zeitplan webhook ordner",
   "ad9c3407cab83d7a": "workflow verlauf aufbewahrung löschen alte übersprungene läufe webhook history retention skipped runs",
@@ -23265,6 +23268,10 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "a83a8f439d47df08": ", braucht dich",
+  "8406a254265399f2": ", fehlgeschlagen",
+  "4e8e49176ee0f1dd": ", fertig",
+  "5a8aed24a1b67eb2": ", arbeitet",
   "0a39a2f3a59e789d": "Zum Bearbeiten doppelklicken oder rechtsklicken",
   "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
   "eb61a3b5f74c6a29": [

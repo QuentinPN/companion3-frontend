@@ -270,6 +270,7 @@ import {
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { InboxSidebarRow } from "../fork/inbox/InboxSidebarRow";
+import { SidebarProjectRail } from "../fork/projectRail/SidebarProjectRail";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
@@ -1120,6 +1121,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const folderRowsMultiline = useClientSettings((settings) => settings.boringSidebarMultilineRows);
   const groupTintEnabled = useClientSettings((settings) => settings.sidebarThreadGroupTint);
   const storedRowLayout = useClientSettings((settings) => settings.sidebarRowLayout);
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   const newThreadContext = useHandleNewThread();
   // Row callbacks capture only the handler; the rest of the context changes with the route.
   const { handleNewThread } = newThreadContext;
@@ -1368,7 +1370,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const stayOnRouteThread = (threadKey: string) =>
     setDepartingThreadKey((current) => (current === threadKey ? null : current));
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
-  const rowLayout = resolveSidebarRowLayout(storedRowLayout);
+  const rowLayout = resolveSidebarRowLayout(storedRowLayout, projectRailEnabled);
   const scopedProjectGroups = revealWidensScope ? [] : chosenProjectGroups;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
   const emptyProfile =
@@ -3773,9 +3775,41 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     shortcutLabelForCommand(keybindings, "chat.new") ??
     (canReuseCurrentProject ? shortcutLabelForCommand(keybindings, "chat.newLocal") : undefined);
   const newThreadInProjectShortcutLabel = shortcutLabelForCommand(keybindings, "chat.newLocal");
+  const showSidebarProfileBar = sidebarProfilesEnabled && projectGroups.length > 0;
+  const [onlyScopedProject] = scopedProjectGroups;
+  const scopeHeading =
+    activeProfile?.name ??
+    (scopedProjectGroups.length > 1
+      ? gt`${{ count: scopedProjectGroups.length }} projects`
+      : (onlyScopedProject?.displayName ?? gt`All projects`));
   return (
-    <SidebarFolderDrop>
+    <SidebarFolderDrop
+      className={
+        projectRailEnabled
+          ? showSidebarProfileBar
+            ? "grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] [&>*]:col-start-2 [&>*:first-child]:col-span-2 [&>*:first-child]:col-start-1"
+            : "grid grid-cols-[auto_minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto] [&>*]:col-start-2 [&>*:first-child]:col-span-2 [&>*:first-child]:col-start-1"
+          : undefined
+      }
+    >
       <SidebarChromeHeader isElectron={isElectron} />
+      {projectRailEnabled ? (
+        <SidebarProjectRail
+          className={
+            showSidebarProfileBar
+              ? "col-start-1! col-span-1! row-span-4"
+              : "col-start-1! col-span-1! row-span-3"
+          }
+          isElectron={isElectron}
+          groups={scopeGroups}
+          scopeKeys={projectScopeKeys}
+          threads={threads}
+          onSetScopeKeys={setProjectScopeKeys}
+          onToggleScopeKey={toggleProjectScopeKey}
+          onAddProject={openAddProjectCommandPalette}
+          onContextMenu={handleProjectFolderContextMenu}
+        />
+      ) : null}
       <SidebarContent
         ref={sidebarContentRef}
         className={cn(
@@ -3803,6 +3837,19 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               if (showRecentSearches) setSearchHighlightKey(null);
             }}
           >
+            {projectRailEnabled ? (
+              <div className="flex h-8 min-w-0 items-baseline gap-2 px-2 pt-1">
+                <h2
+                  className="min-w-0 truncate text-sm font-semibold tracking-tight text-sidebar-foreground"
+                  dir={textDirection(scopeHeading)}
+                >
+                  {scopeHeading}
+                </h2>
+                <span className="shrink-0 text-xs tabular-nums text-sidebar-muted-foreground">
+                  {pinnedThreads.length + activeThreads.length + workingThreads.length}
+                </span>
+              </div>
+            ) : null}
             <SidebarThreadHeader
               hasProjects={projects.length > 0 || excludedIds.length > 0}
               projectScope={
@@ -4548,7 +4595,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ) : null}
         </SidebarGroup>
       </SidebarContent>
-      {sidebarProfilesEnabled && projectGroups.length > 0 ? (
+      {showSidebarProfileBar ? (
         <SidebarProfileBar
           scopeGroups={scopeGroups}
           badges={

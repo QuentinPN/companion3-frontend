@@ -7953,6 +7953,7 @@
   "5e26a7ec14a66804": ["¿Eliminar el hilo \"", ["title"], "\"?"],
   "58be89b53188dea6": "Esto borra de forma permanente el historial de conversación de este hilo.",
   "2713f967f437f01d": "No se pudo eliminar el hilo",
+  "c1231b32f9415bee": [["count"], " proyectos"],
   "2a75a0477e58f02c": ["Proyectos: ", ["projects"]],
   "055d31a92a3431ab": [["projects"], " · ", ["environments"]],
   "985e9f1dac7c604e": "Buscar proyectos",
@@ -8818,6 +8819,8 @@
   "8148b4b1d857c7d0": "Mostrar solo el Board",
   "a92de5cbda2b65cd": "Custom frontend update notice",
   "8e584dc82a7c2ca8": "Show a notice when official T3 Code updates past this custom frontend build, with a button to rebase and rebuild it.",
+  "c1f58595167fac07": "Barra lateral con rail de proyectos",
+  "133ef446ff6aba47": "La barra lateral dividida en dos: un rail de monogramas grandes de proyecto filtra la columna de hilos contigua, cuyas filas conservan solo el título y la hora o el estado. Los iconos del pie pasan al fondo del rail. Monocromático, para que cualquier tema le dé color.",
   "519fc73e59a93300": "Could not start custom frontend update",
   "fc37d0dc21caa8aa": [
     [
@@ -21364,7 +21367,7 @@
   "c5fe746ec731243f": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "6a6e92b79568d715": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador título de ventana título de pestaña alt tab barra de tareas estado del hilo orden en curso aprobación",
   "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfiles barra lateral usage rings limits quota anillos de uso límites cuota update rebase",
+  "7665707a3b37bb53": "fork ocultar chip imagen confirmar detener cache temporizador abrir carpeta tablero kanban perfiles barra lateral anillos uso límites cuota actualizar rebase rail proyectos monogramas",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
   "ad9c3407cab83d7a": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
@@ -23186,6 +23189,10 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "a83a8f439d47df08": ", te necesita",
+  "8406a254265399f2": ", falló",
+  "4e8e49176ee0f1dd": ", listo",
+  "5a8aed24a1b67eb2": ", trabajando",
   "0a39a2f3a59e789d": "Haz doble clic o clic derecho para editar",
   "4f94fdfb0f0fb1aa": ["Perfil ", ["number"]],
   "eb61a3b5f74c6a29": [

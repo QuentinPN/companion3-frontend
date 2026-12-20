@@ -61,9 +61,21 @@ export const FORK_EXTENSIONS = [
       "Show a notice when official T3 Code updates past this custom frontend build, with a button to rebase and rebuild it.",
     ),
   },
+  {
+    id: "project-rail-sidebar",
+    name: msg("Project rail sidebar"),
+    description: msg(
+      "The sidebar split in two: a rail of large project monograms filters the thread column beside it, whose rows keep only the title and the time or status. The footer icons move to the foot of the rail. Monochrome, so any theme colors it.",
+    ),
+    defaultEnabled: false,
+  },
 ] as const;
 
 export type ForkExtensionId = (typeof FORK_EXTENSIONS)[number]["id"];
+
+const DEFAULT_ENABLED_BY_ID: Readonly<Record<ForkExtensionId, boolean>> = Object.fromEntries(
+  FORK_EXTENSIONS.map((ext) => [ext.id, "defaultEnabled" in ext ? ext.defaultEnabled : true]),
+) as Record<ForkExtensionId, boolean>;
 
 const STORAGE_KEY = "t3code:fork-extensions:v1";
 
@@ -96,7 +108,7 @@ function readState() {
 }
 
 export function isForkExtensionEnabled(id: ForkExtensionId) {
-  return readState().enabled[id] ?? true;
+  return readState().enabled[id] ?? DEFAULT_ENABLED_BY_ID[id];
 }
 
 export function setForkExtensionEnabled(id: ForkExtensionId, enabled: boolean) {
