@@ -126,6 +126,7 @@ export function SidebarProjectRail(props: {
   isElectron: boolean;
   groups: readonly SidebarProjectSnapshot[];
   scopeKeys: readonly string[];
+  allLabel?: string | undefined;
   threads: readonly EnvironmentThreadShell[];
   onSetScopeKeys: (keys: readonly string[]) => void;
   onToggleScopeKey: (key: string) => void;
@@ -167,7 +168,7 @@ export function SidebarProjectRail(props: {
     );
   };
   const showsAll = props.scopeKeys.length === 0;
-  const allLabel = gt`All projects`;
+  const allLabel = props.allLabel ?? gt`All projects`;
 
   return (
     <nav

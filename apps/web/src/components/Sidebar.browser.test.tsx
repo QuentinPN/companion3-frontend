@@ -37,6 +37,7 @@ import { act, fakeTimers, render, stubGlobal } from "../../test/render";
 import { openCommandPalette } from "../commandPaletteBus";
 import { DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { setForkExtensionEnabled } from "../fork/extensions";
+import { useSidebarProfilesStore } from "../fork/sidebarProfiles/sidebarProfilesStore";
 import { makeThreadFixture } from "../test-fixtures";
 import { useHandleNewThread } from "../hooks/useHandleNewThread";
 import { useNowMinute } from "../hooks/useNowMinute";
@@ -645,6 +646,156 @@ describe("sidebar render isolation", () => {
     vi.mocked(openCommandPalette).mockClear();
     await userEvent.click(railLocator.getByRole("button", { name: "Add project" }));
     expect(openCommandPalette).toHaveBeenCalledWith({ open: "add-project" });
+  });
+
+  it("shows only profile projects in the project rail without side selection bars", async () => {
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarProjectSortOrder: "manual" });
+
+    setForkExtensionEnabled("project-rail-sidebar", true);
+    setForkExtensionEnabled("sidebar-profiles", true);
+    stack.defer(() => {
+      setForkExtensionEnabled("project-rail-sidebar", false);
+      setForkExtensionEnabled("sidebar-profiles", false);
+    });
+
+    const previousScopeKeys = useUiStateStore.getState().sidebarProjectScopeKeys;
+    useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+    stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScopeKeys));
+
+    const previousProfiles = useSidebarProfilesStore.getState();
+    useSidebarProfilesStore.setState({
+      profiles: [
+        {
+          id: "profile-work",
+          name: "Work",
+          color: "blue",
+          projectKeys: ["local:/projects/p1", "local:/projects/p2"],
+        },
+      ],
+      activeProfileId: null,
+    });
+    stack.defer(() =>
+      useSidebarProfilesStore.setState({
+        profiles: previousProfiles.profiles,
+        activeProfileId: previousProfiles.activeProfileId,
+      }),
+    );
+
+    const p1 = project("p1");
+    const p2 = project("p2");
+    const p3 = project("p3");
+    vi.mocked(useNowMinute).mockReturnValue("2026-01-01T00:00");
+    vi.mocked(useProjects).mockReturnValue([p1, p2, p3]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([
+      threadShell(p1.id, 1),
+      threadShell(p2.id, 2),
+      threadShell(p3.id, 3),
+    ]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: { environmentId: p1.environmentId, projectId: p1.id },
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+    stack.defer(() => {
+      vi.mocked(useNowMinute).mockReset();
+      vi.mocked(useProjects).mockReset();
+      vi.mocked(useQuietThreadShells).mockReset();
+      vi.mocked(useThreadRouteTarget).mockReset();
+      vi.mocked(useHandleNewThread).mockReset();
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <div className="flex h-[640px] w-[19.5rem] min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
+      </SidebarProvider>,
+    );
+
+    const railLocator = screen.getByTestId("sidebar-project-rail");
+    await expect.element(railLocator).toBeVisible();
+    const rail = railLocator.element();
+    const tile = (key: string) =>
+      rail.querySelector<HTMLButtonElement>(`[data-project-rail-item="${key}"]`);
+    const profileChip = (label: string) =>
+      screen.container.querySelector<HTMLButtonElement>(
+        `[data-sidebar-profile-bar] button[aria-label="${label}"]`,
+      )!;
+
+    await expect
+      .element(railLocator.getByRole("button", { name: "All projects" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p3")?.getAttribute("aria-pressed")).toBe("false");
+
+    await userEvent.click(profileChip("Work"));
+    await expect.element(screen.getByRole("heading", { name: "Work" })).toBeVisible();
+    await expect
+      .element(railLocator.getByRole("button", { name: "Work" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p3")).toBeNull();
+    await expect.element(screen.getByText("Thread 1").first()).toBeInTheDocument();
+    await expect.element(screen.getByText("Thread 2").first()).toBeInTheDocument();
+    await expect.element(screen.getByText("Thread 3")).not.toBeInTheDocument();
+
+    await userEvent.click(tile("local:/projects/p1")!);
+    await expect.element(screen.getByRole("heading", { name: "p1" })).toBeVisible();
+    await expect
+      .element(railLocator.getByRole("button", { name: "Work" }))
+      .toHaveAttribute("aria-pressed", "false");
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("true");
+    expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
+    await expect.element(screen.getByText("Thread 1").first()).toBeInTheDocument();
+    await expect.element(screen.getByText("Thread 2")).not.toBeInTheDocument();
+    expect(useSidebarProfilesStore.getState().profiles[0]?.projectKeys).toEqual([
+      "local:/projects/p1",
+      "local:/projects/p2",
+    ]);
+
+    await userEvent.click(tile("local:/projects/p1")!);
+    await expect.element(screen.getByRole("heading", { name: "Work" })).toBeVisible();
+    await expect
+      .element(railLocator.getByRole("button", { name: "Work" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
+    await expect.element(screen.getByText("Thread 2").first()).toBeInTheDocument();
+
+    await userEvent.click(tile("local:/projects/p1")!);
+    await expect.element(screen.getByRole("heading", { name: "p1" })).toBeVisible();
+    await userEvent.click(profileChip("Work"));
+    await expect.element(screen.getByRole("heading", { name: "Work" })).toBeVisible();
+    await expect
+      .element(railLocator.getByRole("button", { name: "Work" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
+
+    await userEvent.click(profileChip("All projects"));
+    await expect.element(screen.getByRole("heading", { name: "All projects" })).toBeVisible();
+    await expect
+      .element(railLocator.getByRole("button", { name: "All projects" }))
+      .toHaveAttribute("aria-pressed", "true");
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
+    expect(tile("local:/projects/p3")?.getAttribute("aria-pressed")).toBe("false");
+    await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
   });
 
   it("only re-renders affected thread rows when switching threads", async () => {
