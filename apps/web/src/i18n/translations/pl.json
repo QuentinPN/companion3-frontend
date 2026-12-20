@@ -14289,7 +14289,6 @@
   "64ae075b900c347b": "Kliknij prawym przyciskiem jego ikonę poniżej, aby dodać",
   "6f39d95a6c0b8a1a": "Profile paska bocznego",
   "8c81db8b215559c0": "Pasek profili w stylu przeglądarki u dołu paska bocznego do grupowania i przełączania zakresów projektów.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profile paska bocznego update rebase",
   "0a39a2f3a59e789d": "Kliknij dwukrotnie lub prawym przyciskiem, aby edytować",
   "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -14307,5 +14306,8 @@
   "970b485c0df86bbd": "Nazwa profilu",
   "08743794f3ed21ca": "Kolor profilu",
   "4fa6fc3f5dc00dd9": "Projekty (jeszcze brak)",
-  "dda0b75fc5854fda": "Usuń"
+  "dda0b75fc5854fda": "Usuń",
+  "c2fce7ef099d906d": "Pierścienie użycia",
+  "a4842f7c61caf318": "Pokazuj pierścienie limitów użycia każdego dostawcy pod tytułem wątku.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profile paska bocznego usage rings limits quota pierścienie użycia limity kwota update rebase"
 }

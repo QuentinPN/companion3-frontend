@@ -12952,7 +12952,6 @@
   "64ae075b900c347b": "Right-click its icon below to add some",
   "6f39d95a6c0b8a1a": "Sidebar profiles",
   "8c81db8b215559c0": "Browser-style profile bar at the bottom of the sidebar to group and switch project scopes.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles update rebase",
   "0a39a2f3a59e789d": "Double-click or right-click to edit",
   "4f94fdfb0f0fb1aa": ["Profile ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -12968,5 +12967,8 @@
   "970b485c0df86bbd": "Profile name",
   "08743794f3ed21ca": "Profile color",
   "4fa6fc3f5dc00dd9": "Projects (none yet)",
-  "dda0b75fc5854fda": "Delete"
+  "dda0b75fc5854fda": "Delete",
+  "c2fce7ef099d906d": "Usage rings",
+  "a4842f7c61caf318": "Show every provider's usage limit rings under the thread title.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles usage rings limits quota update rebase"
 }

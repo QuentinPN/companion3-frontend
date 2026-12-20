@@ -12759,7 +12759,6 @@
   "64ae075b900c347b": "아래 아이콘을 마우스 오른쪽 버튼으로 클릭하여 추가하세요",
   "6f39d95a6c0b8a1a": "사이드바 프로필",
   "8c81db8b215559c0": "사이드바 하단에 브라우저 스타일의 프로필 바를 표시하여 프로젝트 범위를 그룹화하고 전환합니다.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 사이드바 프로필 update rebase",
   "0a39a2f3a59e789d": "두 번 클릭하거나 마우스 오른쪽 버튼으로 클릭하여 편집",
   "4f94fdfb0f0fb1aa": ["프로필 ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -12774,5 +12773,8 @@
   "970b485c0df86bbd": "프로필 이름",
   "08743794f3ed21ca": "프로필 색상",
   "4fa6fc3f5dc00dd9": "프로젝트(아직 없음)",
-  "dda0b75fc5854fda": "삭제"
+  "dda0b75fc5854fda": "삭제",
+  "c2fce7ef099d906d": "사용량 링",
+  "a4842f7c61caf318": "스레드 제목 아래에 모든 공급자의 사용량 한도 링을 표시합니다.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 사이드바 프로필 usage rings limits quota 사용량 링 한도 할당량 update rebase"
 }

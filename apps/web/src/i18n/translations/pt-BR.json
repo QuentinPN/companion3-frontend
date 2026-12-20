@@ -13444,7 +13444,6 @@
   "64ae075b900c347b": "Clique com o botão direito no ícone abaixo para adicionar",
   "6f39d95a6c0b8a1a": "Perfis da barra lateral",
   "8c81db8b215559c0": "Barra de perfis no estilo de navegador na parte inferior da barra lateral para agrupar e alternar escopos de projeto.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfis barra lateral update rebase",
   "0a39a2f3a59e789d": "Clique duas vezes ou com o botão direito para editar",
   "4f94fdfb0f0fb1aa": ["Perfil ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -13460,5 +13459,8 @@
   "970b485c0df86bbd": "Nome do perfil",
   "08743794f3ed21ca": "Cor do perfil",
   "4fa6fc3f5dc00dd9": "Projetos (nenhum ainda)",
-  "dda0b75fc5854fda": "Excluir"
+  "dda0b75fc5854fda": "Excluir",
+  "c2fce7ef099d906d": "Anéis de uso",
+  "a4842f7c61caf318": "Mostra os anéis de limite de uso de cada provedor abaixo do título da thread.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfis barra lateral usage rings limits quota anéis de uso limites cota update rebase"
 }

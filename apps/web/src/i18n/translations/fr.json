@@ -13543,7 +13543,6 @@
   "64ae075b900c347b": "Clic droit sur son icône ci-dessous pour en ajouter",
   "6f39d95a6c0b8a1a": "Profils de la barre latérale",
   "8c81db8b215559c0": "Barre de profils façon navigateur en bas de la barre latérale pour regrouper et changer de projets.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profils barre latérale update rebase",
   "0a39a2f3a59e789d": "Double-clic ou clic droit pour modifier",
   "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -13559,5 +13558,8 @@
   "970b485c0df86bbd": "Nom du profil",
   "08743794f3ed21ca": "Couleur du profil",
   "4fa6fc3f5dc00dd9": "Projets (aucun pour l'instant)",
-  "dda0b75fc5854fda": "Supprimer"
+  "dda0b75fc5854fda": "Supprimer",
+  "c2fce7ef099d906d": "Anneaux d’utilisation",
+  "a4842f7c61caf318": "Affiche les anneaux de limite d’utilisation de chaque fournisseur sous le titre du fil.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profils barre latérale usage rings limits quota anneaux utilisation limites update rebase"
 }

@@ -13484,7 +13484,6 @@
   "64ae075b900c347b": "Haz clic derecho en su icono abajo para añadir algunos",
   "6f39d95a6c0b8a1a": "Perfiles de la barra lateral",
   "8c81db8b215559c0": "Barra de perfiles estilo navegador en la parte inferior de la barra lateral para agrupar y cambiar ámbitos de proyecto.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfiles barra lateral update rebase",
   "0a39a2f3a59e789d": "Haz doble clic o clic derecho para editar",
   "4f94fdfb0f0fb1aa": ["Perfil ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -13500,5 +13499,8 @@
   "970b485c0df86bbd": "Nombre del perfil",
   "08743794f3ed21ca": "Color del perfil",
   "4fa6fc3f5dc00dd9": "Proyectos (ninguno aún)",
-  "dda0b75fc5854fda": "Eliminar"
+  "dda0b75fc5854fda": "Eliminar",
+  "c2fce7ef099d906d": "Anillos de uso",
+  "a4842f7c61caf318": "Muestra los anillos de límite de uso de cada proveedor debajo del título del hilo.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfiles barra lateral usage rings limits quota anillos de uso límites cuota update rebase"
 }

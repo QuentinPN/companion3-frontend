@@ -12566,7 +12566,6 @@
   "64ae075b900c347b": "右键单击下方图标即可添加",
   "6f39d95a6c0b8a1a": "侧边栏配置文件",
   "8c81db8b215559c0": "在侧边栏底部显示浏览器风格的配置文件栏，用于分组和切换项目范围。",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 侧边栏 配置文件 update rebase",
   "0a39a2f3a59e789d": "双击或右键单击以编辑",
   "4f94fdfb0f0fb1aa": ["配置文件 ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -12581,5 +12580,8 @@
   "970b485c0df86bbd": "配置文件名称",
   "08743794f3ed21ca": "配置文件颜色",
   "4fa6fc3f5dc00dd9": "项目（暂无）",
-  "dda0b75fc5854fda": "删除"
+  "dda0b75fc5854fda": "删除",
+  "c2fce7ef099d906d": "用量环",
+  "a4842f7c61caf318": "在对话标题下方显示每个提供商的用量上限环。",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 侧边栏 配置文件 usage rings limits quota 用量环 上限 配额 update rebase"
 }

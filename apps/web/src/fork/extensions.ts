@@ -50,6 +50,11 @@ export const FORK_EXTENSIONS = [
     ),
   },
   {
+    id: "usage-rings",
+    name: msg("Usage rings"),
+    description: msg("Show every provider's usage limit rings under the thread title."),
+  },
+  {
     id: "frontend-updates",
     name: msg("Custom frontend update notice"),
     description: msg(

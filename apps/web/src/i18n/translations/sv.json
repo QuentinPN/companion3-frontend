@@ -13224,7 +13224,6 @@
   "64ae075b900c347b": "Högerklicka på ikonen nedan för att lägga till",
   "6f39d95a6c0b8a1a": "Sidopanelprofiler",
   "8c81db8b215559c0": "Webbläsarliknande profilrad längst ned i sidopanelen för att gruppera och växla projektomfång.",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles sidopanel profiler update rebase",
   "0a39a2f3a59e789d": "Dubbelklicka eller högerklicka för att redigera",
   "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -13240,5 +13239,8 @@
   "970b485c0df86bbd": "Profilnamn",
   "08743794f3ed21ca": "Profilfärg",
   "4fa6fc3f5dc00dd9": "Projekt (inga ännu)",
-  "dda0b75fc5854fda": "Ta bort"
+  "dda0b75fc5854fda": "Ta bort",
+  "c2fce7ef099d906d": "Användningsringar",
+  "a4842f7c61caf318": "Visa varje leverantörs användningsgränsringar under trådtiteln.",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles sidopanel profiler usage rings limits quota användningsringar gränser kvot update rebase"
 }

@@ -13570,7 +13570,6 @@
   "64ae075b900c347b": "下のアイコンを右クリックして追加してください",
   "6f39d95a6c0b8a1a": "サイドバープロフィール",
   "8c81db8b215559c0": "サイドバー下部にブラウザ風のプロフィールバーを表示し、プロジェクト範囲をまとめて切り替えます。",
-  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles サイドバー プロフィール update rebase",
   "0a39a2f3a59e789d": "ダブルクリックまたは右クリックで編集",
   "4f94fdfb0f0fb1aa": ["プロフィール ", ["number"]],
   "eb61a3b5f74c6a29": [
@@ -13585,5 +13584,8 @@
   "970b485c0df86bbd": "プロフィール名",
   "08743794f3ed21ca": "プロフィールの色",
   "4fa6fc3f5dc00dd9": "プロジェクト（まだなし）",
-  "dda0b75fc5854fda": "削除"
+  "dda0b75fc5854fda": "削除",
+  "c2fce7ef099d906d": "使用量リング",
+  "a4842f7c61caf318": "スレッドタイトルの下に各プロバイダーの使用上限リングを表示します。",
+  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles サイドバー プロフィール usage rings limits quota 使用量 リング 上限 クォータ update rebase"
 }
