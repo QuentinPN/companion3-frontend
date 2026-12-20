@@ -1,5 +1,7 @@
 import { type M, msg, useGT, useMessages } from "gt-react";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
+import { requestConfirmDialog } from "~/confirmDialog";
+import { isForkExtensionEnabled } from "~/fork/extensions";
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import { threadRuntimeCanArchive } from "@t3tools/client-runtime/state/models";
@@ -457,6 +459,16 @@ export function useThreadLifecycle(input: ThreadLifecycleInput) {
       !readEnvironmentScope(environmentId, AuthOrchestrationOperateScope)
     )
       return;
+    // Stopping ends all of this work at once and can't be undone. No host: stop as before.
+    const confirmation = isForkExtensionEnabled("confirm-stop")
+      ? requestConfirmDialog(
+          messages(msg("Stop all background work?\nEverything stops at once.")),
+          {
+            variant: "destructive",
+          },
+        )
+      : undefined;
+    if (confirmation && !(await confirmation)) return;
     const request: BackgroundWorkStopRequest = {
       threadKey: `${environmentId}:${activeThread.id}`,
       taskIds: pendingBackgroundTasks.map((task) => task.taskId),

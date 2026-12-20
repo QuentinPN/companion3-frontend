@@ -27,6 +27,7 @@ import type { MessageResolver } from "../i18n/messages";
 import { ComposerContextActionsContext } from "./composerContextActions";
 
 import type { ComposerFileAttachment, ComposerImageAttachment } from "~/composerDraftStore";
+import { HiddenByExtension } from "~/fork/HiddenByExtension";
 import { composerFileNeedsReattach } from "~/composerDraftStore";
 import {
   attachmentUploadFailureText,
@@ -622,7 +623,9 @@ const composerContextPresentationRegistry = createContextPresentationRegistry<
       canRender: (entry) => entry.kind === "image",
       render: (entry, context) =>
         entry.kind === "image" ? (
-          <ImageContextChip record={entry.record} upload={entry.upload} />
+          <HiddenByExtension id="hide-image-chip">
+            <ImageContextChip record={entry.record} upload={entry.upload} />
+          </HiddenByExtension>
         ) : (
           <UnresolvedContextChip label={context.label} />
         ),

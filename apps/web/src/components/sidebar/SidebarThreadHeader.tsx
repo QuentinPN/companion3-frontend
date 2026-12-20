@@ -9,6 +9,7 @@ import {
 } from "react";
 
 import { cn } from "~/lib/utils";
+import { BoardSidebarButton } from "../../fork/kanban/BoardSidebarButton";
 import { Button } from "../ui/button";
 import { SidebarInput, SidebarMenuButton } from "../ui/sidebar";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
@@ -104,6 +105,7 @@ export function SidebarThreadHeader({
       </div>
       <div className="flex shrink-0 items-center">
         {hasProjects ? projectScope : null}
+        <BoardSidebarButton />
         <SidebarHeaderIconButton
           label={gt`New thread`}
           tooltip={

@@ -1,6 +1,7 @@
 import { getFiletypeFromFileName } from "@pierre/diffs/utils/getFiletypeFromFileName";
 import { msg, T, useGT, useMessages } from "gt-react";
 import type { MessageResolver } from "~/i18n/messages";
+import { HiddenByExtension } from "~/fork/HiddenByExtension";
 import { useNativeFileDrag } from "../../useNativeFileDrag";
 import { resolvePathLinkTarget } from "@t3tools/shared/fileLinks";
 import { documentChipKindForFileName } from "~/pierre-icons";
@@ -454,12 +455,14 @@ const userMessageContextPresentationRegistry = createContextPresentationRegistry
         }
         const attachment = context.attachment;
         return (
-          <ImageChipButton
-            name={record.name}
-            size={formatAttachmentSize(record.sizeBytes, context.m, context.locale)}
-            data-markdown-copy={context.copyMarkdown}
-            onClick={() => context.onExpandImage(attachment)}
-          />
+          <HiddenByExtension id="hide-image-chip">
+            <ImageChipButton
+              name={record.name}
+              size={formatAttachmentSize(record.sizeBytes, context.m, context.locale)}
+              data-markdown-copy={context.copyMarkdown}
+              onClick={() => context.onExpandImage(attachment)}
+            />
+          </HiddenByExtension>
         );
       },
     },
