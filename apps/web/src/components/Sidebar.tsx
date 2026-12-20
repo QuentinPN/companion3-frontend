@@ -4739,14 +4739,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               : resolveProfileBadges({
                   profiles: sidebarProfiles,
                   projectGroups,
-                  threads,
-                  // Subagent threads report through their parent row.
-                  isListed: (thread) => !delegatedUnderParent.has(threadShellKey(thread)),
+                  threads: listedThreads,
+                  delegatedUnderParent,
                   lastVisitedAt: (thread) =>
                     resolveThreadLastVisitedAt(
                       thread.lastVisitedAt,
                       threadLastVisitedAtById[threadShellKey(thread)],
                     ),
+                  now: snoozeNow,
                 })
           }
           projectScopeKeys={projectScopeKeys}

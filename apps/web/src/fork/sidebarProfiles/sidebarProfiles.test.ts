@@ -1,3 +1,4 @@
+import { threadKey } from "@t3tools/client-runtime/state/entities";
 import { EnvironmentId, ProjectId, ProviderInstanceId, RunId, ThreadId } from "@t3tools/contracts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 
@@ -22,6 +23,7 @@ const STORAGE_KEY = "t3code:sidebar-profiles:v1";
 const environmentId = EnvironmentId.make("environment-test");
 const projectAId = ProjectId.make("project-a");
 const projectBId = ProjectId.make("project-b");
+const NOW = "2026-12-03T12:00:00.000Z";
 
 const runningRuntime = {
   status: "running",
@@ -292,7 +294,7 @@ describe("useSidebarProfilesStore", () => {
 });
 
 describe("resolveProfileBadges", () => {
-  it("rolls up status urgency including Needs you and excludes archived, snoozed, and unlisted threads", async () => {
+  it("rolls up status urgency including Needs you and excludes archived, settled, snoozed, and hidden threads", async () => {
     const { resolveProfileBadges } = await import("./SidebarProfileBar");
 
     const projectGroups = [
@@ -304,6 +306,26 @@ describe("resolveProfileBadges", () => {
       { id: "p-b", name: "B", color: "green", projectKeys: ["group-b"] },
       { id: "p-all", name: "Both", color: "amber", projectKeys: ["group-a", "group-b"] },
     ] as const;
+
+    const unseenCompleted = {
+      latestRun: {
+        runId: RunId.make("run-done"),
+        status: "completed" as const,
+        requestedAt: null,
+        startedAt: "2026-12-03T10:00:00.000Z",
+        completedAt: "2026-12-03T10:05:00.000Z",
+        assistantMessageId: null,
+      },
+      lastVisitedAt: "2026-12-03T09:00:00.000Z",
+    };
+
+    const doneThread = makeThread("done", projectBId, {
+      runtime: completedRuntime,
+      ...unseenCompleted,
+    });
+    const delegated = makeThread("delegated", projectAId, {
+      hasPendingApprovals: true,
+    });
 
     const threads = [
       makeThread("needs-you", projectAId, {
@@ -333,18 +355,7 @@ describe("resolveProfileBadges", () => {
         },
         lastVisitedAt: "2026-12-03T09:00:00.000Z",
       }),
-      makeThread("done", projectBId, {
-        runtime: completedRuntime,
-        latestRun: {
-          runId: RunId.make("run-done"),
-          status: "completed",
-          requestedAt: null,
-          startedAt: "2026-12-03T10:00:00.000Z",
-          completedAt: "2026-12-03T10:05:00.000Z",
-          assistantMessageId: null,
-        },
-        lastVisitedAt: "2026-12-03T09:00:00.000Z",
-      }),
+      doneThread,
       makeThread("working", projectBId, {
         runtime: runningRuntime,
       }),
@@ -352,12 +363,41 @@ describe("resolveProfileBadges", () => {
         archivedAt: "2026-12-03T10:00:00.000Z",
         hasPendingApprovals: true,
       }),
+      makeThread("settled", projectAId, {
+        settledOverride: "settled",
+        ...unseenCompleted,
+      }),
       makeThread("snoozed", projectAId, {
         snoozedUntil: "2999-01-01T00:00:00.000Z",
         runtime: runningRuntime,
       }),
-      makeThread("unlisted", projectAId, {
-        hasPendingApprovals: true,
+      makeThread("subagent", projectAId, {
+        lineage: {
+          parentThreadId: doneThread.id,
+          relationshipToParent: "subagent",
+          rootThreadId: doneThread.id,
+        },
+        ...unseenCompleted,
+      }),
+      makeThread("side-chat", projectAId, {
+        lineage: {
+          parentThreadId: doneThread.id,
+          relationshipToParent: "fork",
+          rootThreadId: doneThread.id,
+          sideChat: true,
+        },
+        ...unseenCompleted,
+      }),
+      delegated,
+      makeThread("departed-handoff", projectAId, {
+        handoff: {
+          handoffId: "h-1",
+          state: "departed",
+          environmentId,
+          label: "Local",
+          threadId: doneThread.id,
+        },
+        ...unseenCompleted,
       }),
     ];
 
@@ -365,8 +405,9 @@ describe("resolveProfileBadges", () => {
       profiles,
       projectGroups,
       threads,
-      isListed: (thread) => thread.id !== ThreadId.make("unlisted"),
+      delegatedUnderParent: new Set([threadKey({ environmentId, threadId: delegated.id })]),
       lastVisitedAt: (thread) => thread.lastVisitedAt,
+      now: NOW,
     });
 
     expect(badges.get(null)).toMatchObject({
@@ -423,8 +464,9 @@ describe("resolveProfileBadges", () => {
         }),
         makeThread("working", projectAId, { runtime: runningRuntime }),
       ],
-      isListed: () => true,
+      delegatedUnderParent: new Set(),
       lastVisitedAt: (thread) => thread.lastVisitedAt,
+      now: NOW,
     });
     expect(failedOnly.get("p-a")).toMatchObject({
       attention: 0,
@@ -439,8 +481,9 @@ describe("resolveProfileBadges", () => {
       profiles,
       projectGroups,
       threads: [makeThread("working", projectAId, { runtime: runningRuntime })],
-      isListed: () => true,
+      delegatedUnderParent: new Set(),
       lastVisitedAt: (thread) => thread.lastVisitedAt,
+      now: NOW,
     });
     expect(workingOnly.get("p-a")).toMatchObject({
       attention: 0,
