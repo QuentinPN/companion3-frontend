@@ -6657,6 +6657,7 @@
   "646a8bc95b317f8c": "Kopiera tråd",
   "a9d175e987c826db": "Länka pull request till tråd",
   "521642b9445bb6f1": "Visa länkade objekt",
+  "006e3e913e240b55": "Detach active panel tab",
   "ee6c5844f9bfa854": "Dela med gäst",
   "2d3d7b18b952105e": "Starta om agentsessionen",
   "9f8126ae246984b2": "Agentsessionen startas om",
@@ -6669,6 +6670,7 @@
   "c239ef746faef305": "Använd T3 Code i en annan app (MCP)",
   "c4a57796810f295b": "Öppna arbetsflöden",
   "cb786d50180baabf": "Öppna användning",
+  "bb7c93b7fcc76e3e": "Open inbox",
   "43bf8f748f083289": "Fokusera nästa område i arbetsytan",
   "b67bb846c01caafa": "Fokusera föregående område i arbetsytan",
   "534ca1f3a56c84db": "Öppna inställningar",
@@ -7701,6 +7703,7 @@
   "95a2c55a4faf398d": ["Stäng av ljudet för ", ["title"]],
   "875970433cb2726c": "Namn på enhetsflik",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
+  "0c7e161ff15a9cbb": "Detach",
   "21eea487049664c8": "Öppna i huvudvyn",
   "5ecf4ad2b003c0c6": "Håll öppen",
   "c8f1a564df775b96": "Byt namn",
@@ -7716,10 +7719,12 @@
   "eb2279b8e7b7659f": "Rulla panelflikar",
   "0a4d897ac2f3206b": "Rulla flikar åt vänster",
   "325de97987514769": "Rulla flikar åt höger",
+  "0f91074ca3220743": "Detach tab",
   "a8efad3dd1cdad73": "Enhetsvärd",
   "f8eb9982a2ef2897": "Öppna en yta",
   "15c3625e1fb38d6f": "Rulla flikar åt vänster",
   "9d797b98df95cd23": "Rulla flikar åt höger",
+  "34f77e09aca39459": "Detach tab",
   "cf0a17d6b4b901cd": [
     [
       "list",
@@ -8340,7 +8345,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäran", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "ändringsbegäran",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8349,7 +8358,11 @@
           [
             "term",
             "select",
-            { "cr": "ändringsbegäranden", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "ändringsbegäranden",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8716,6 +8729,33 @@
   "95f022c48452dc26": "Okänt borttagningsfel i IndexedDB",
   "209af684ae725118": "Okänt markörfel i IndexedDB",
   "3d972ff4e82a7a4a": "Skrivbordsappens säkra lagring är inte tillgänglig i den här systemkontexten.",
+  "7d5e182467672d61": "Extensions",
+  "85c0c1d1d573d5bc": "Version comparison",
+  "e45a74f328df7a7e": [
+    "Server v",
+    ["server"],
+    " is newer than this custom frontend (v",
+    ["client"],
+    ")."
+  ],
+  "08787d5bcf8f8ea3": ["Up to date with server v", ["server"], " (frontend v", ["client"], ")."],
+  "19229e3bd4027d9a": ["Custom frontend build v", ["client"], "."],
+  "0c47c676b44cc61f": "Project that runs the update",
+  "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
+  "55baa04b7868bb37": "Update project",
+  "7f06e4b09925feb0": "Hide image chip",
+  "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
+  "1b8fb1dcfda64b7a": "Confirm before stopping",
+  "203b86369b7e9191": "Ask for confirmation before stopping all background work.",
+  "6292d65c312faec8": "Prompt cache timer",
+  "e8e48029514642ea": "Show the Claude prompt cache countdown above the composer, and a dot on sidebar threads whose cache expired.",
+  "4a2bad8c7cc9ecbd": "Open folder",
+  "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
+  "8bd7c4a230951341": "Board",
+  "94c59eb57af7fe36": "A full-window board of your threads in columns: needs you, working, in review, ready, failed. Opens with Ctrl+Shift+Y or the button beside the sidebar's project filter.",
+  "a92de5cbda2b65cd": "Custom frontend update notice",
+  "8e584dc82a7c2ca8": "Show a notice when official T3 Code updates past this custom frontend build, with a button to rebase and rebuild it.",
+  "519fc73e59a93300": "Could not start custom frontend update",
   "fc37d0dc21caa8aa": [
     "Markerade ",
     [
@@ -8882,6 +8922,8 @@
     " i en terminal på den datorn i stället."
   ],
   "540d71acaee1e158": "T3 Code kunde inte öppna en ny tråd.",
+  "a44ad923434e914d": "Send or clear your current draft in this project first.",
+  "0223ae89331fa996": ["Update custom frontend to v", ["version"]],
   "6e01e12de3f3f856": "Den här datorn kan inte starta trådar utan ett projekt.",
   "2154e532c4f5d9e7": "Startar felsökning…",
   "73a5d7d37a9886ae": "Trådåtgärder är inte tillgängliga",
@@ -9086,6 +9128,9 @@
   "32f0bf2767460473": "Läs in appen igen",
   "636ff2633ab8e813": "Använd det medföljande gränssnittet",
   "e1ee7933d7e81c9e": "Felrapport",
+  "d7fd5405856262ab": "Inbox",
+  "f2a954acf9396664": "All caught up.",
+  "c5fe18909514cb76": "No decisions need your attention.",
   "dc51ec5b41e61ba0": "Hem",
   "a1c2e064ead9e88d": "Kunde inte starta en ny tråd",
   "c9f0735ef91f895b": "Projektet är fortfarande tillgängligt. Försök öppna utkastet igen.",
@@ -9781,6 +9826,13 @@
   "6df4c22a9ae17336": "Hantera användning",
   "afdcf9a76edcdcff": [["additions"], " tillägg, ", ["deletions"], " borttagningar"],
   "4c363d865e9f082e": "Välj ett projekt",
+  "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
+  "cc1af9ee671f981c": [
+    "T3 Code v",
+    ["version"],
+    " is running. Choose a project to update this custom frontend."
+  ],
+  "e336c24c1c3b167b": "Update frontend",
   "348af08b0abfeedd": "Lägg till ett projekt",
   "1bbfd30a652f7e0f": "eller starta utan projekt",
   "f003a9f95602d5f5": [
@@ -10502,6 +10554,7 @@
   "0e88ab9f5175886c": [["item"], " släpptes vid ", ["target"], "."],
   "01c4c228140e4c4d": ["Flytta ", ["name"]],
   "3ed9c97f8d57c3ee": "Tråddetaljer",
+  "9046d2b433deb5f1": "Detach thread details",
   "43c5fbd02c6f330a": "Visa mindre",
   "28d123ab4d64cf98": [
     "Visa ",
@@ -11671,6 +11724,7 @@
   "9d743826a077a1dd": "Koppla från server",
   "ae38902a1e844e8a": "Det gick inte att byta utcheckning",
   "47858a23ae75e538": "Utcheckningen byttes, men tråden kunde inte uppdateras",
+  "a55596f7542029ac": "Stop all background work?\nEverything stops at once.",
   "61538f025c25d18f": "Det gick inte att stoppa bakgrundsarbetet.",
   "7675677d0e0f3d4d": "Den här tråden är inte längre tillgänglig",
   "28b9ab2fb372233a": ["Snoozad, ", ["remaining"], " kvar"],
@@ -12689,6 +12743,7 @@
   "ba30c99f384b47e2": ["'", ["path"], "' finns inte."],
   "889dc706634b035f": "Det gick inte att läsa in mappen.",
   "5b1c5de444b1e917": "Det gick inte att ladda ned filen",
+  "188171d56b27b96b": "Dock to panel",
   "d498e8e9a32fe62b": "Kunde inte nå servern.",
   "0f6d03b1323bca27": "Något gick fel. Försök igen.",
   "7227c80299491e90": "Skickat",
@@ -13565,7 +13620,17 @@
   "ec4bf0bce12d6b9c": "Länkar...",
   "3e42814d5a07cf27": "Länka",
   "2fa87a620c5db1e0": "Länka pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " vill merga in i ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " vill merga in i ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Kunde inte spara underhållaråtkomst",
   "0132728080519974": [
     "Kunde inte kopiera länken till ",
@@ -15223,7 +15288,14 @@
   "90084d8fffa782d8": "Länkad av dig",
   "d7ed527e069220cf": "Skapad från den här tråden",
   "8f6d43742110dd63": "Länkad av agenten",
-  "a3d03da7c8b9912e": ["länkad", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "länkad",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Hittad i stacken",
   "edd5611a96a67013": "Avfärdad",
   "3d6039f3e56f6448": "Väntar på värdens status",
@@ -15255,10 +15327,24 @@
   "5f029a6440de2840": "Länkade objekt är inte tillgängliga",
   "f4c3f09d10b451b3": "Trådens miljö är inte tillgänglig.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " länkad"], "other": [["count"], " länkade"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " länkad"],
+        "other": [["count"], " länkade"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " öppen"], "other": [["count"], " öppna"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " öppen"],
+        "other": [["count"], " öppna"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Bevakar: agenten vaknar när kontrollerna är klara, någon kommenterar eller grenen får konflikter",
   "15a560968264b0ed": "Öppna",
@@ -15940,7 +16026,16 @@
   "e05df18a60c4310e": "Delad policy",
   "1a242d5421628927": "Styr om bakgrundsarbete får köras efter att ett prenumererat intervall har utlösts.",
   "77fdf9a4e5c0285d": "Uppdatera status för fjärrgrenar i bakgrunden.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "sekund", "other": "sekunder" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "sekund",
+        "other": "sekunder"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Intervall för leverantörshälsa",
   "bae66b38e31db722": "Uppdatera leverantörernas tillgänglighet, versioner och autentiseringsstatus. Uppdateringar av modellkatalogen följer leverantörens uppdateringskontroller.",
   "4105164e21ea3baf": "Strömövervakning av värd",
@@ -19135,6 +19230,7 @@
   ],
   "18b71ad624469523": "Återställ var subagenter och sidochattar öppnas till standard",
   "8467ff4782eb3d00": "Sidopanel",
+  "d2319c7112454168": "Floating window",
   "2843b5e02c1d158e": "Huvudvy",
   "67ade6d93560c517": "Skärmläsare",
   "f81a46ae2bdf1781": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
@@ -19223,6 +19319,7 @@
   "c711b55bc1500f08": "Styr om",
   "e79128045796685d": "Sidopanel",
   "d81dc62319ba223e": "Huvudvy",
+  "dd585ea282ce716f": "Floating window",
   "54139af0114a2729": "Rött och grönt (standard)",
   "8d4a851d370639e4": "Blått och orange",
   "b1d7c1ea891b7db5": "Utfällda",
@@ -21090,6 +21187,7 @@
   "cb42df13dee0dc91": "Hemligheter",
   "bc8eac5a8919c85d": "Underhåll",
   "65be55ab7a5695a0": "Labs",
+  "632c97e62bf04459": "Companion3",
   "b9048fe222bb7936": "Om",
   "c9fdb65e43b1029c": "Röst",
   "b9bb3d505fb6423f": "Versioner och ärenden",
@@ -21147,6 +21245,8 @@
   "c5fe746ec731243f": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren tal meddela läs upp meddelanden aktivitet steg",
   "6a6e92b79568d715": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren fönstertitel fliktitel alt tab aktivitetsfält trådstatus ordning arbetar godkännande",
   "88a0f175a2ee5030": "beta dela gäst bjud in länk kollega titta t3 connect tunnel",
+  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta arbetsflöde workflow beständiga körningar automatisering steg schema webhook mapp",
   "ad9c3407cab83d7a": "arbetsflöde historik lagring ta bort gamla överhoppade körningar webhook workflow history retention skipped runs",
   "ab8f35e31aabf233": "beta komprimera komprimering kontext kontextfönster sammanfatta paus codex claude pi opencode",
@@ -22736,6 +22836,171 @@
   "eeb1387135b7fac1": "Tidsgränsen överskreds i väntan på en autentiserad session efter uppstart.",
   "aee0d3fc14ca731a": "Ange en parkopplingstoken för att fortsätta.",
   "819c3ca502415a0b": "Den lokala miljön är inaktiverad.",
+  "813c665a08822ff5": ["Cache ", ["time"]],
+  "352237bb576ca41c": [["percent"], "% cached"],
+  "ede4e6ca8e8a4810": [["tokens"], " context"],
+  "1f21af9d029d8396": [
+    "Cache expired. Your next message re-writes ",
+    ["tokens"],
+    " tokens. Consider a new thread."
+  ],
+  "af0b65f130b296f6": ["Cache expired · ", ["tokens"], " to re-write"],
+  "6c43041742f8ad80": ["Cache ", ["time"], " left · ", ["tokens"], " context"],
+  "d7a07253ec557a92": "Prompt cache expired",
+  "c2c7951a22e06e11": "Prompt cache live",
+  "f78e8173255af54a": "Failed to update companion config",
+  "cd5bb2e18aa0e328": "Companion3 (C3)",
+  "1aa30719554d897c": ["Connected to T3 Code server (", ["count"], " threads)."],
+  "06ad04b5942c3371": "Daemon online, waiting for T3 Code server connection.",
+  "85338035a9b32333": "Daemon is not reachable at the configured local address.",
+  "b700919b0b439148": "Online",
+  "b8c51fd7f6c0befb": "Daemon URL",
+  "66ea90a38ef6a2f5": "Local address of Companion3 (loopback only).",
+  "f0aed6429300e7e1": "Companion daemon URL",
+  "ddcc340972b23013": "Start Companion3 (C3)",
+  "a7499e1a28af237f": "Clone QuentinPN/companion3, run init once to create your config and T3 session token, then start the daemon.",
+  "d539da17c0f37012": "ntfy",
+  "e337050f764eaf8a": "Memories",
+  "c6a9596de4019a4b": "Dream",
+  "099d10b9553762c5": "Routing pools",
+  "0f8000c5c5a97258": "ntfy notifications",
+  "f0b0dda18e18a5fa": "Enable ntfy",
+  "0600e9875783ad57": "Send push notifications when threads need input, fail, or finish.",
+  "da1ff824ef59f64b": "ntfy server URL",
+  "dbb51569c4288f48": "Topic",
+  "51e3fd829dfae3d9": "ntfy topic",
+  "78ce0f41280e34c6": "A token is saved.",
+  "93f2b780bfbb5844": "Optional Bearer token.",
+  "e29280e79e60b8e8": "ntfy access token",
+  "caa9a6c08f0483d7": "Send test notification",
+  "aa0d15d0c4ed047f": "Test notification sent",
+  "13b0cd031af6586f": "Notification failed",
+  "548e4077ac55d0a6": "Send test",
+  "3db53680f8d8de9e": "Memory settings",
+  "cd6c840b50f8bb11": "Automatic capture",
+  "7f4db4393817f29e": "Extract up to 3 durable user-stated decisions after finished runs.",
+  "137af1bb5cd33a5a": "Add memory",
+  "07bfa593206ab1ca": "Memory scope",
+  "07666d7c51844529": "Main",
+  "b8280dcc9dac7ca8": "Title",
+  "f6d78697d5cf5f17": "Durable decision or rule",
+  "5b60a5794e7d70d3": "Save memory",
+  "4b72e087ce65f504": "Saved memories",
+  "00c70cca91282195": "Search memories",
+  "548e496bdd28d5f6": "auto",
+  "01ff348c7e6ba31d": "Code changed",
+  "75bc47f7639053b4": "Dream consolidation",
+  "70d4612a8cb32487": "Automatic Dream schedule",
+  "9bad81c0b405d234": "Runs after quiet activity windows when a reviewer command is configured.",
+  "677b72f78398ecdd": "Manual review",
+  "cbee6df0503e1e48": "Dream review failed",
+  "ed7920f089db080a": "Review now",
+  "164df411085176e9": "Open as branch",
+  "a15041b8f737f1c4": "Accept",
+  "d5b3c9b5f722f959": "Quota-aware routing pools",
+  "0a7adf191e02fff1": "Enable routing",
+  "4941df50fa9e853a": "Minimum allowance (%)",
+  "5af0e7927b98af40": "Minimum allowance percent",
+  "e456a5f1d1dc0933": "Allow pay-per-token accounts for this pool",
+  "ddc5b0d359efef9d": "Allow pay-per-token",
+  "2adccf0722860cdb": "Live provider quotas",
+  "21289f83afcc832f": "Recent routing log",
+  "484baa5e7d3f001a": "No memories saved yet.",
+  "d54a03d87edf9e8a": "Approves the app request shown here. The provider may omit the target or effect.",
+  "ac78bde18c7b5e40": "Approve allows this request once. Decline refuses it.",
+  "b2e4d9ef9583ebf8": "Approval details",
+  "9a8ff2288dbb38ed": [
+    "Requesting workspace ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "a9e3e334bcb826d7": [
+    "App ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "5336101a9f81a872": "The provider did not supply request details.",
+  "c5d9baea66232ee7": "The provider did not supply a reason.",
+  "58ea339f16fbe157": "Inbox decision",
+  "ef2f3cd95f739947": "Implement plan",
+  "00b2a0f192deea6a": "Send changes",
+  "29eac2887fdb40b7": "Failed to submit plan response.",
+  "93323724083559a8": "Plan changes",
+  "e72fde0355deef79": "Send answer",
+  "a7a134dc8f88fe27": "Type an answer",
+  "1c2ea845d5cef071": [
+    "Loading request from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "…"
+  ],
+  "75814e75a6cc6350": "Open the thread to respond to this request.",
+  "b0a7a1902e8c29fe": "Implement plan",
+  "6bf21baf07ab5778": "This request can no longer be answered here.",
+  "5536b6ffc0e02e95": "Send answer",
+  "0453231e75eb176a": "Sends after 12 seconds. Reloading before then cancels the decision.",
+  "6d6ac50c91c2ef65": "Decision queued",
+  "d77a3978c557f05f": ["Undo decision: ", ["description"]],
+  "f510356291976f4f": "Undo",
+  "5ed6563257423538": "Delivery could not be confirmed. Check the conversation before retrying.",
+  "b8c602d9aa615d56": "Show snoozed/settled",
+  "ccbbc3e6068263d0": "Group by project",
+  "4e4e43e162b49612": "Nothing here",
+  "b00997b1293e9d0f": ["waiting ", ["duration"]],
+  "ef6a266b4df62b11": ["running ", ["duration"]],
+  "33db9717f03232b4": "Unread",
+  "8504ad49dd592f4d": ["Own worktree: ", ["path"]],
+  "b3f96c23f636dcdd": ["Board (", ["shortcut"], ")"],
+  "ea89a01ffc8f2e87": [["label"], ": ", ["used"], "% used · ", ["left"], "% left"],
+  "2ae19ca440266670": [
+    ["label"],
+    ": ",
+    ["used"],
+    "% used · ",
+    ["left"],
+    "% left · resets in ",
+    ["duration"]
+  ],
+  "f93ef16f1d3080eb": "The tick is where even spending would be.",
+  "5664e5b41918f53b": "In review",
+  "8a2bea1df682031d": "Usage limit",
+  "996080586fda2494": "Draft pull request",
+  "ee108aaf16281eef": "draft",
+  "5c1d2b6a4c2adc66": "Checks passing",
+  "95f288d1ffef7539": "CI ✓",
+  "157fff4c984665e4": "Checks failing",
+  "aa200bbe8571dbbe": "CI ✗",
+  "0ebc3a7fd7185e43": "Checks pending",
+  "0d0f99a9315a623d": "CI …",
+  "8c5dade431950ca4": "Merge conflicts with the base branch",
+  "e5b6977da7f297fc": "conflicts",
+  "c7633b0515f3219e": "Needs a rebase on the base branch",
+  "7f2b410d4e77c60e": "behind",
+  "73467f3e9ed4b10b": "Review approved",
+  "7b469159372dea1a": "approved",
+  "86bcc7a04581532a": "changes requested",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed"],
+        "other": [["count"], " files changed"]
+      }
+    ]
+  ],
+  "85409ca587990be9": "Open board",
+  "1eedb0c5aa3dd379": "Open project folder",
+  "e19dac1387a1c6ea": ["Open project folder: ", ["path"]],
+  "61614e2b8c9981f2": "Open worktree",
+  "fed9216711f09ad6": ["Open worktree: ", ["path"]],
+  "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
   "79183ccad52902e4": "Terminalinmatning",
   "44d5235a44eca3e1": "Terminalens rullningshistorik",
   "b10c32722fb81062": ["Bild ", ["number"]],
@@ -23560,8 +23825,21 @@
   "a0a40e4f3b7652dd": ["Poster i ", ["label"]],
   "6bfbb7478e35f0f6": "ordlistan",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " via ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Det gick inte att infoga färdighetens instruktioner. Välj en fullständig, läsbar lokal färdighetsfil.",
   "c626556267b04869": "Dikteringen skickades inte. Spara nycklarna säkert eller ta bort dem från det ursprungliga utkastet och skicka igen.",
@@ -23585,11 +23863,21 @@
     " i inställningarna för versionshantering."
   ],
   "a21254b9f28477f8": [["label"], "-konto för ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Standard (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Standard (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Standard",
   "9074ac3bf0bf490a": [
     "Den här inloggningen är inte längre inloggad, så ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " använder standardkontot."
   ],
   "4e1b110c75783939": "Ta bort åsidosättning",

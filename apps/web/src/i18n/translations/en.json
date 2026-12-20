@@ -6584,6 +6584,7 @@
   "646a8bc95b317f8c": "Copy thread",
   "a9d175e987c826db": "Link pull request to thread",
   "521642b9445bb6f1": "Show linked items",
+  "006e3e913e240b55": "Detach active panel tab",
   "ee6c5844f9bfa854": "Share with guest",
   "2d3d7b18b952105e": "Restart agent session",
   "9f8126ae246984b2": "Agent session will restart",
@@ -6596,6 +6597,7 @@
   "c239ef746faef305": "Use T3 Code in another app (MCP)",
   "c4a57796810f295b": "Open workflows",
   "cb786d50180baabf": "Open usage",
+  "bb7c93b7fcc76e3e": "Open inbox",
   "43bf8f748f083289": "Focus Next Workspace Area",
   "b67bb846c01caafa": "Focus Previous Workspace Area",
   "534ca1f3a56c84db": "Open settings",
@@ -7624,6 +7626,7 @@
   "95a2c55a4faf398d": ["Mute ", ["title"]],
   "875970433cb2726c": "Device tab name",
   "7ce4f5a680529296": [["title"], ", ", ["state"]],
+  "0c7e161ff15a9cbb": "Detach",
   "21eea487049664c8": "Open in main view",
   "5ecf4ad2b003c0c6": "Keep open",
   "c8f1a564df775b96": "Rename",
@@ -7639,10 +7642,12 @@
   "eb2279b8e7b7659f": "Scroll panel tabs",
   "0a4d897ac2f3206b": "Scroll tabs left",
   "325de97987514769": "Scroll tabs right",
+  "0f91074ca3220743": "Detach tab",
   "a8efad3dd1cdad73": "Device host",
   "f8eb9982a2ef2897": "Open a surface",
   "15c3625e1fb38d6f": "Scroll tabs left",
   "9d797b98df95cd23": "Scroll tabs right",
+  "34f77e09aca39459": "Detach tab",
   "cf0a17d6b4b901cd": [
     [
       "list",
@@ -8263,7 +8268,11 @@
           [
             "term",
             "select",
-            { "cr": "change request", "mr": "merge request", "other": "pull request" }
+            {
+              "cr": "change request",
+              "mr": "merge request",
+              "other": "pull request"
+            }
           ]
         ],
         "other": [
@@ -8272,7 +8281,11 @@
           [
             "term",
             "select",
-            { "cr": "change requests", "mr": "merge requests", "other": "pull requests" }
+            {
+              "cr": "change requests",
+              "mr": "merge requests",
+              "other": "pull requests"
+            }
           ]
         ]
       }
@@ -8617,6 +8630,33 @@
   "95f022c48452dc26": "Unknown IndexedDB remove error",
   "209af684ae725118": "Unknown IndexedDB cursor error",
   "3d972ff4e82a7a4a": "Desktop secure storage is unavailable in this system context.",
+  "7d5e182467672d61": "Extensions",
+  "85c0c1d1d573d5bc": "Version comparison",
+  "e45a74f328df7a7e": [
+    "Server v",
+    ["server"],
+    " is newer than this custom frontend (v",
+    ["client"],
+    ")."
+  ],
+  "08787d5bcf8f8ea3": ["Up to date with server v", ["server"], " (frontend v", ["client"], ")."],
+  "19229e3bd4027d9a": ["Custom frontend build v", ["client"], "."],
+  "0c47c676b44cc61f": "Project that runs the update",
+  "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
+  "55baa04b7868bb37": "Update project",
+  "7f06e4b09925feb0": "Hide image chip",
+  "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
+  "1b8fb1dcfda64b7a": "Confirm before stopping",
+  "203b86369b7e9191": "Ask for confirmation before stopping all background work.",
+  "6292d65c312faec8": "Prompt cache timer",
+  "e8e48029514642ea": "Show the Claude prompt cache countdown above the composer, and a dot on sidebar threads whose cache expired.",
+  "4a2bad8c7cc9ecbd": "Open folder",
+  "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
+  "8bd7c4a230951341": "Board",
+  "94c59eb57af7fe36": "A full-window board of your threads in columns: needs you, working, in review, ready, failed. Opens with Ctrl+Shift+Y or the button beside the sidebar's project filter.",
+  "a92de5cbda2b65cd": "Custom frontend update notice",
+  "8e584dc82a7c2ca8": "Show a notice when official T3 Code updates past this custom frontend build, with a button to rebase and rebuild it.",
+  "519fc73e59a93300": "Could not start custom frontend update",
   "fc37d0dc21caa8aa": [
     "Settled ",
     [
@@ -8783,6 +8823,8 @@
     " in a terminal on that machine instead."
   ],
   "540d71acaee1e158": "T3 Code could not open a new thread.",
+  "a44ad923434e914d": "Send or clear your current draft in this project first.",
+  "0223ae89331fa996": ["Update custom frontend to v", ["version"]],
   "6e01e12de3f3f856": "This machine cannot start threads without a project.",
   "2154e532c4f5d9e7": "Starting triage…",
   "73a5d7d37a9886ae": "Thread actions unavailable",
@@ -8987,6 +9029,9 @@
   "32f0bf2767460473": "Reload app",
   "636ff2633ab8e813": "Use bundled frontend",
   "e1ee7933d7e81c9e": "Error report",
+  "d7fd5405856262ab": "Inbox",
+  "f2a954acf9396664": "All caught up.",
+  "c5fe18909514cb76": "No decisions need your attention.",
   "dc51ec5b41e61ba0": "Home",
   "a1c2e064ead9e88d": "Couldn’t start a new thread",
   "c9f0735ef91f895b": "The project is still available. Try opening the draft again.",
@@ -9670,6 +9715,13 @@
   "6df4c22a9ae17336": "Manage usage",
   "afdcf9a76edcdcff": [["additions"], " additions, ", ["deletions"], " deletions"],
   "4c363d865e9f082e": "Choose a project",
+  "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
+  "cc1af9ee671f981c": [
+    "T3 Code v",
+    ["version"],
+    " is running. Choose a project to update this custom frontend."
+  ],
+  "e336c24c1c3b167b": "Update frontend",
   "348af08b0abfeedd": "Add a project",
   "1bbfd30a652f7e0f": "or start without a project",
   "f003a9f95602d5f5": [
@@ -10380,6 +10432,7 @@
   "0e88ab9f5175886c": ["Dropped ", ["item"], " at ", ["target"], "."],
   "01c4c228140e4c4d": ["Move ", ["name"]],
   "3ed9c97f8d57c3ee": "Thread details",
+  "9046d2b433deb5f1": "Detach thread details",
   "43c5fbd02c6f330a": "Show less",
   "28d123ab4d64cf98": [
     "Show ",
@@ -11533,6 +11586,7 @@
   "9d743826a077a1dd": "Disconnect server",
   "ae38902a1e844e8a": "Failed to switch checkout",
   "47858a23ae75e538": "Checkout switched, but the thread could not be updated",
+  "a55596f7542029ac": "Stop all background work?\nEverything stops at once.",
   "61538f025c25d18f": "Failed to stop background work.",
   "7675677d0e0f3d4d": "This thread is no longer available",
   "28b9ab2fb372233a": ["Snoozed, ", ["remaining"], " left"],
@@ -12542,6 +12596,7 @@
   "ba30c99f384b47e2": ["'", ["path"], "' does not exist."],
   "889dc706634b035f": "Unable to load folder.",
   "5b1c5de444b1e917": "Could not download file",
+  "188171d56b27b96b": "Dock to panel",
   "d498e8e9a32fe62b": "Could not reach the server.",
   "0f6d03b1323bca27": "Something went wrong. Try again.",
   "7227c80299491e90": "Sent",
@@ -13418,7 +13473,17 @@
   "ec4bf0bce12d6b9c": "Linking...",
   "3e42814d5a07cf27": "Link",
   "2fa87a620c5db1e0": "Link pull request",
-  "d623762e04508b76": [{ "i": 1, "v": "v" }, " wants to merge into ", { "i": 2, "v": "v" }],
+  "d623762e04508b76": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " wants to merge into ",
+    {
+      "i": 2,
+      "v": "v"
+    }
+  ],
   "0c29d9cc83d6b7a4": "Could not save maintainer access",
   "0132728080519974": [
     "Failed to copy ",
@@ -15098,7 +15163,14 @@
   "90084d8fffa782d8": "Linked by you",
   "d7ed527e069220cf": "Created from this thread",
   "8f6d43742110dd63": "Linked by the agent",
-  "a3d03da7c8b9912e": ["linked", " ", { "i": 1, "v": "v" }],
+  "a3d03da7c8b9912e": [
+    "linked",
+    " ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3b86a20ad2f01d95": "Found in the stack",
   "edd5611a96a67013": "Dismissed",
   "3d6039f3e56f6448": "Waiting for host state",
@@ -15130,10 +15202,24 @@
   "5f029a6440de2840": "Linked items unavailable",
   "f4c3f09d10b451b3": "The thread's environment is not available.",
   "d2645d42c8609ac7": [
-    ["count", "plural", { "one": [["count"], " linked"], "other": [["count"], " linked"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " linked"],
+        "other": [["count"], " linked"]
+      }
+    ]
   ],
   "5b244ccb8a5d771e": [
-    ["count", "plural", { "one": [["count"], " open"], "other": [["count"], " open"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " open"],
+        "other": [["count"], " open"]
+      }
+    ]
   ],
   "106c1bf3308a8c33": "Watching: the agent wakes when checks finish, someone comments, or the branch conflicts",
   "15a560968264b0ed": "Open",
@@ -15824,7 +15910,16 @@
   "e05df18a60c4310e": "Shared policy",
   "1a242d5421628927": "Controls whether background work may run after a subscribed interval fires.",
   "77fdf9a4e5c0285d": "Refresh remote branch status in the background.",
-  "f611fca39aa67e8f": [["count", "plural", { "one": "second", "other": "seconds" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": "second",
+        "other": "seconds"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "Provider health interval",
   "bae66b38e31db722": "Refresh provider availability, versions, and auth state. Model catalog updates follow Provider update checks.",
   "4105164e21ea3baf": "Host power monitor",
@@ -19021,6 +19116,7 @@
   ],
   "18b71ad624469523": "Reset where subagents and side chats open to default",
   "8467ff4782eb3d00": "Side panel",
+  "d2319c7112454168": "Floating window",
   "2843b5e02c1d158e": "Main view",
   "67ade6d93560c517": "Screen reader",
   "f81a46ae2bdf1781": "Hide the commands, edits, and searches agents run. Hide successful keeps failures. Zen shows only final answers. Approvals, questions, and errors always show.",
@@ -19109,6 +19205,7 @@
   "c711b55bc1500f08": "Steer",
   "e79128045796685d": "Side panel",
   "d81dc62319ba223e": "Main view",
+  "dd585ea282ce716f": "Floating window",
   "54139af0114a2729": "Red & green (default)",
   "8d4a851d370639e4": "Blue & orange",
   "b1d7c1ea891b7db5": "Expanded",
@@ -20940,6 +21037,7 @@
   "cb42df13dee0dc91": "Secrets",
   "bc8eac5a8919c85d": "Maintenance",
   "65be55ab7a5695a0": "Labs",
+  "632c97e62bf04459": "Companion3",
   "b9048fe222bb7936": "About",
   "c9fdb65e43b1029c": "Voice",
   "b9bb3d505fb6423f": "Source control & issues",
@@ -20997,6 +21095,8 @@
   "c5fe746ec731243f": "accessibility a11y screen reader nvda jaws voiceover orca narrator speech announce read aloud messages activity steps",
   "6a6e92b79568d715": "accessibility a11y screen reader nvda jaws voiceover orca narrator window title tab title alt tab taskbar thread status order working approval",
   "88a0f175a2ee5030": "beta share guest invite link teammate watch t3 connect tunnel",
+  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta workflow durable runs automation steps schedule webhook folder",
   "ad9c3407cab83d7a": "workflow history retention delete old skipped runs webhook",
   "ab8f35e31aabf233": "beta compact compaction context window summarize pause codex claude pi opencode",
@@ -22596,6 +22696,171 @@
   "eeb1387135b7fac1": "Timed out waiting for authenticated session after bootstrap.",
   "aee0d3fc14ca731a": "Enter a pairing token to continue.",
   "819c3ca502415a0b": "The local environment is disabled.",
+  "813c665a08822ff5": ["Cache ", ["time"]],
+  "352237bb576ca41c": [["percent"], "% cached"],
+  "ede4e6ca8e8a4810": [["tokens"], " context"],
+  "1f21af9d029d8396": [
+    "Cache expired. Your next message re-writes ",
+    ["tokens"],
+    " tokens. Consider a new thread."
+  ],
+  "af0b65f130b296f6": ["Cache expired · ", ["tokens"], " to re-write"],
+  "6c43041742f8ad80": ["Cache ", ["time"], " left · ", ["tokens"], " context"],
+  "d7a07253ec557a92": "Prompt cache expired",
+  "c2c7951a22e06e11": "Prompt cache live",
+  "f78e8173255af54a": "Failed to update companion config",
+  "cd5bb2e18aa0e328": "Companion3 (C3)",
+  "1aa30719554d897c": ["Connected to T3 Code server (", ["count"], " threads)."],
+  "06ad04b5942c3371": "Daemon online, waiting for T3 Code server connection.",
+  "85338035a9b32333": "Daemon is not reachable at the configured local address.",
+  "b700919b0b439148": "Online",
+  "b8c51fd7f6c0befb": "Daemon URL",
+  "66ea90a38ef6a2f5": "Local address of Companion3 (loopback only).",
+  "f0aed6429300e7e1": "Companion daemon URL",
+  "ddcc340972b23013": "Start Companion3 (C3)",
+  "a7499e1a28af237f": "Clone QuentinPN/companion3, run init once to create your config and T3 session token, then start the daemon.",
+  "d539da17c0f37012": "ntfy",
+  "e337050f764eaf8a": "Memories",
+  "c6a9596de4019a4b": "Dream",
+  "099d10b9553762c5": "Routing pools",
+  "0f8000c5c5a97258": "ntfy notifications",
+  "f0b0dda18e18a5fa": "Enable ntfy",
+  "0600e9875783ad57": "Send push notifications when threads need input, fail, or finish.",
+  "da1ff824ef59f64b": "ntfy server URL",
+  "dbb51569c4288f48": "Topic",
+  "51e3fd829dfae3d9": "ntfy topic",
+  "78ce0f41280e34c6": "A token is saved.",
+  "93f2b780bfbb5844": "Optional Bearer token.",
+  "e29280e79e60b8e8": "ntfy access token",
+  "caa9a6c08f0483d7": "Send test notification",
+  "aa0d15d0c4ed047f": "Test notification sent",
+  "13b0cd031af6586f": "Notification failed",
+  "548e4077ac55d0a6": "Send test",
+  "3db53680f8d8de9e": "Memory settings",
+  "cd6c840b50f8bb11": "Automatic capture",
+  "7f4db4393817f29e": "Extract up to 3 durable user-stated decisions after finished runs.",
+  "137af1bb5cd33a5a": "Add memory",
+  "07bfa593206ab1ca": "Memory scope",
+  "07666d7c51844529": "Main",
+  "b8280dcc9dac7ca8": "Title",
+  "f6d78697d5cf5f17": "Durable decision or rule",
+  "5b60a5794e7d70d3": "Save memory",
+  "4b72e087ce65f504": "Saved memories",
+  "00c70cca91282195": "Search memories",
+  "548e496bdd28d5f6": "auto",
+  "01ff348c7e6ba31d": "Code changed",
+  "75bc47f7639053b4": "Dream consolidation",
+  "70d4612a8cb32487": "Automatic Dream schedule",
+  "9bad81c0b405d234": "Runs after quiet activity windows when a reviewer command is configured.",
+  "677b72f78398ecdd": "Manual review",
+  "cbee6df0503e1e48": "Dream review failed",
+  "ed7920f089db080a": "Review now",
+  "164df411085176e9": "Open as branch",
+  "a15041b8f737f1c4": "Accept",
+  "d5b3c9b5f722f959": "Quota-aware routing pools",
+  "0a7adf191e02fff1": "Enable routing",
+  "4941df50fa9e853a": "Minimum allowance (%)",
+  "5af0e7927b98af40": "Minimum allowance percent",
+  "e456a5f1d1dc0933": "Allow pay-per-token accounts for this pool",
+  "ddc5b0d359efef9d": "Allow pay-per-token",
+  "2adccf0722860cdb": "Live provider quotas",
+  "21289f83afcc832f": "Recent routing log",
+  "484baa5e7d3f001a": "No memories saved yet.",
+  "d54a03d87edf9e8a": "Approves the app request shown here. The provider may omit the target or effect.",
+  "ac78bde18c7b5e40": "Approve allows this request once. Decline refuses it.",
+  "b2e4d9ef9583ebf8": "Approval details",
+  "9a8ff2288dbb38ed": [
+    "Requesting workspace ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "a9e3e334bcb826d7": [
+    "App ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "5336101a9f81a872": "The provider did not supply request details.",
+  "c5d9baea66232ee7": "The provider did not supply a reason.",
+  "58ea339f16fbe157": "Inbox decision",
+  "ef2f3cd95f739947": "Implement plan",
+  "00b2a0f192deea6a": "Send changes",
+  "29eac2887fdb40b7": "Failed to submit plan response.",
+  "93323724083559a8": "Plan changes",
+  "e72fde0355deef79": "Send answer",
+  "a7a134dc8f88fe27": "Type an answer",
+  "1c2ea845d5cef071": [
+    "Loading request from ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    "…"
+  ],
+  "75814e75a6cc6350": "Open the thread to respond to this request.",
+  "b0a7a1902e8c29fe": "Implement plan",
+  "6bf21baf07ab5778": "This request can no longer be answered here.",
+  "5536b6ffc0e02e95": "Send answer",
+  "0453231e75eb176a": "Sends after 12 seconds. Reloading before then cancels the decision.",
+  "6d6ac50c91c2ef65": "Decision queued",
+  "d77a3978c557f05f": ["Undo decision: ", ["description"]],
+  "f510356291976f4f": "Undo",
+  "5ed6563257423538": "Delivery could not be confirmed. Check the conversation before retrying.",
+  "b8c602d9aa615d56": "Show snoozed/settled",
+  "ccbbc3e6068263d0": "Group by project",
+  "4e4e43e162b49612": "Nothing here",
+  "b00997b1293e9d0f": ["waiting ", ["duration"]],
+  "ef6a266b4df62b11": ["running ", ["duration"]],
+  "33db9717f03232b4": "Unread",
+  "8504ad49dd592f4d": ["Own worktree: ", ["path"]],
+  "b3f96c23f636dcdd": ["Board (", ["shortcut"], ")"],
+  "ea89a01ffc8f2e87": [["label"], ": ", ["used"], "% used · ", ["left"], "% left"],
+  "2ae19ca440266670": [
+    ["label"],
+    ": ",
+    ["used"],
+    "% used · ",
+    ["left"],
+    "% left · resets in ",
+    ["duration"]
+  ],
+  "f93ef16f1d3080eb": "The tick is where even spending would be.",
+  "5664e5b41918f53b": "In review",
+  "8a2bea1df682031d": "Usage limit",
+  "996080586fda2494": "Draft pull request",
+  "ee108aaf16281eef": "draft",
+  "5c1d2b6a4c2adc66": "Checks passing",
+  "95f288d1ffef7539": "CI ✓",
+  "157fff4c984665e4": "Checks failing",
+  "aa200bbe8571dbbe": "CI ✗",
+  "0ebc3a7fd7185e43": "Checks pending",
+  "0d0f99a9315a623d": "CI …",
+  "8c5dade431950ca4": "Merge conflicts with the base branch",
+  "e5b6977da7f297fc": "conflicts",
+  "c7633b0515f3219e": "Needs a rebase on the base branch",
+  "7f2b410d4e77c60e": "behind",
+  "73467f3e9ed4b10b": "Review approved",
+  "7b469159372dea1a": "approved",
+  "86bcc7a04581532a": "changes requested",
+  "2c0675cc4a73fd46": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " file changed"],
+        "other": [["count"], " files changed"]
+      }
+    ]
+  ],
+  "85409ca587990be9": "Open board",
+  "1eedb0c5aa3dd379": "Open project folder",
+  "e19dac1387a1c6ea": ["Open project folder: ", ["path"]],
+  "61614e2b8c9981f2": "Open worktree",
+  "fed9216711f09ad6": ["Open worktree: ", ["path"]],
+  "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
   "79183ccad52902e4": "Terminal input",
   "44d5235a44eca3e1": "Terminal scrollback",
   "b10c32722fb81062": ["Slide ", ["number"]],
@@ -23419,8 +23684,23 @@
   "a0a40e4f3b7652dd": [["label"], " entries"],
   "6bfbb7478e35f0f6": "dictionary",
   "08af79b31299d04c": [
-    { "i": 1, "v": "v" },
-    { "t": "span", "i": 2, "c": [" ", "via", " ", { "i": 3, "v": "v" }] }
+    {
+      "i": 1,
+      "v": "v"
+    },
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        " ",
+        "via",
+        " ",
+        {
+          "i": 3,
+          "v": "v"
+        }
+      ]
+    }
   ],
   "1d39176684bf17b3": "Couldn't insert skill instructions. Choose a complete, readable local skill file.",
   "c626556267b04869": "Dictation wasn’t sent. Secure or remove the keys in the original draft, then send again.",
@@ -23444,11 +23724,21 @@
     " owner in Source control settings."
   ],
   "a21254b9f28477f8": [["label"], " account for ", ["repository"]],
-  "ee6b90e6f14ca6b5": ["Default (", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "Default (",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "Default",
   "9074ac3bf0bf490a": [
     "This login is no longer signed in, so ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " uses the default account."
   ],
   "4e1b110c75783939": "Clear override",
