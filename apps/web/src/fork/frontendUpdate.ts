@@ -64,7 +64,7 @@ export function buildCustomFrontendUpdatePrompt(targetVersion: string): string {
     "",
     "1. Add `https://github.com/pingdotgg/t3code.git` as `upstream` if missing, then run `git fetch upstream --tags`.",
     `2. Verify tag \`${tag}\` exists. Stop and tell me if it does not.`,
-    `3. Rebase this branch onto \`${tag}\` (\`git rebase ${tag}\`). Keep our changes strictly in \`apps/web/\` (6 extensions, internal floating windows with localStorage preference, Decision Inbox, Companion3 UI). Never push to \`upstream\`.`,
+    `3. Rebase this branch onto \`${tag}\` (\`git rebase ${tag}\`). Keep our changes strictly in \`apps/web/\` (7 extensions, internal floating windows with localStorage preference, Decision Inbox, Companion3 UI). Never push to \`upstream\`.`,
     "4. Run `vp i`, `cd apps/web && vp run i18n:generate`, `vp fmt apps/web`, `vp run i18n:check`, `vp run check apps/web`, and `cd apps/web && vp build`.",
     "5. Verify compatibility with the separate `QuentinPN/companion3` daemon repo (`orchestrationProtocol`, `apps/server/src/ws.ts`, `ServerProvider.usageLimits`). If checked out locally, run `./node_modules/.bin/effect-tsgo tsrs --noEmit -p <companion3>/tsconfig.json` and `node --test test/*.test.ts` inside it.",
     "6. Report the new tag, every conflict you resolved, and any `companion3` protocol change before I reload.",

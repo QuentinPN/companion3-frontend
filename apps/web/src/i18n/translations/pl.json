@@ -14040,7 +14040,6 @@
   "d2319c7112454168": "Floating window",
   "dd585ea282ce716f": "Floating window",
   "632c97e62bf04459": "Companion3",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "813c665a08822ff5": ["Cache ", ["time"]],
   "352237bb576ca41c": [["percent"], "% cached"],
@@ -14285,5 +14284,28 @@
     ["environment"],
     ", aby pobrać i przebudować apps/web/dist na tym urządzeniu."
   ],
-  "eded63cf21d93817": "Dodaj swoją lokalną kopię, aby pobrać i przebudować apps/web/dist na tym urządzeniu."
+  "eded63cf21d93817": "Dodaj swoją lokalną kopię, aby pobrać i przebudować apps/web/dist na tym urządzeniu.",
+  "6a35cece5f412341": ["Brak projektów w profilu ", ["profile"]],
+  "64ae075b900c347b": "Kliknij prawym przyciskiem jego ikonę poniżej, aby dodać",
+  "6f39d95a6c0b8a1a": "Profile paska bocznego",
+  "8c81db8b215559c0": "Pasek profili w stylu przeglądarki u dołu paska bocznego do grupowania i przełączania zakresów projektów.",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profile paska bocznego update rebase",
+  "0a39a2f3a59e789d": "Kliknij dwukrotnie lub prawym przyciskiem, aby edytować",
+  "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " wymagają uwagi"],
+        "many": [["count"], " wymaga uwagi"],
+        "one": [["count"], " wymaga uwagi"],
+        "other": [["count"], " wymaga uwagi"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "Nazwa profilu",
+  "08743794f3ed21ca": "Kolor profilu",
+  "4fa6fc3f5dc00dd9": "Projekty (jeszcze brak)",
+  "dda0b75fc5854fda": "Usuń"
 }

@@ -13195,7 +13195,6 @@
   "d2319c7112454168": "Floating window",
   "dd585ea282ce716f": "Floating window",
   "632c97e62bf04459": "Companion3",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "813c665a08822ff5": ["Cache ", ["time"]],
   "352237bb576ca41c": [["percent"], "% cached"],
@@ -13440,5 +13439,26 @@
     ["environment"],
     " para baixar e recompilar apps/web/dist neste dispositivo."
   ],
-  "eded63cf21d93817": "Adicione sua cópia local para baixar e recompilar apps/web/dist neste dispositivo."
+  "eded63cf21d93817": "Adicione sua cópia local para baixar e recompilar apps/web/dist neste dispositivo.",
+  "6a35cece5f412341": ["Nenhum projeto em ", ["profile"], " ainda"],
+  "64ae075b900c347b": "Clique com o botão direito no ícone abaixo para adicionar",
+  "6f39d95a6c0b8a1a": "Perfis da barra lateral",
+  "8c81db8b215559c0": "Barra de perfis no estilo de navegador na parte inferior da barra lateral para agrupar e alternar escopos de projeto.",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfis barra lateral update rebase",
+  "0a39a2f3a59e789d": "Clique duas vezes ou com o botão direito para editar",
+  "4f94fdfb0f0fb1aa": ["Perfil ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " precisa de você"],
+        "other": [["count"], " precisam de você"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "Nome do perfil",
+  "08743794f3ed21ca": "Cor do perfil",
+  "4fa6fc3f5dc00dd9": "Projetos (nenhum ainda)",
+  "dda0b75fc5854fda": "Excluir"
 }

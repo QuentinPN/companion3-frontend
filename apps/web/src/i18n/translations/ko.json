@@ -12512,7 +12512,6 @@
   "d2319c7112454168": "Floating window",
   "dd585ea282ce716f": "Floating window",
   "632c97e62bf04459": "Companion3",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "813c665a08822ff5": ["Cache ", ["time"]],
   "352237bb576ca41c": [["percent"], "% cached"],
@@ -12755,5 +12754,25 @@
     ["environment"],
     "에 로컬 체크아웃을 추가하세요."
   ],
-  "eded63cf21d93817": "이 기기에서 apps/web/dist를 가져와 다시 빌드하려면 로컬 체크아웃을 추가하세요."
+  "eded63cf21d93817": "이 기기에서 apps/web/dist를 가져와 다시 빌드하려면 로컬 체크아웃을 추가하세요.",
+  "6a35cece5f412341": [["profile"], "에 아직 프로젝트가 없습니다"],
+  "64ae075b900c347b": "아래 아이콘을 마우스 오른쪽 버튼으로 클릭하여 추가하세요",
+  "6f39d95a6c0b8a1a": "사이드바 프로필",
+  "8c81db8b215559c0": "사이드바 하단에 브라우저 스타일의 프로필 바를 표시하여 프로젝트 범위를 그룹화하고 전환합니다.",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 사이드바 프로필 update rebase",
+  "0a39a2f3a59e789d": "두 번 클릭하거나 마우스 오른쪽 버튼으로 클릭하여 편집",
+  "4f94fdfb0f0fb1aa": ["프로필 ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 확인 필요"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "프로필 이름",
+  "08743794f3ed21ca": "프로필 색상",
+  "4fa6fc3f5dc00dd9": "프로젝트(아직 없음)",
+  "dda0b75fc5854fda": "삭제"
 }
