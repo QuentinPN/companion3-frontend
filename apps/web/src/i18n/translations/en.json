@@ -8644,6 +8644,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9720,6 +9721,14 @@
   "6df4c22a9ae17336": "Manage usage",
   "afdcf9a76edcdcff": [["additions"], " additions, ", ["deletions"], " deletions"],
   "4c363d865e9f082e": "Choose a project",
+  "12084c7bdf477173": "Checkout on this device",
+  "f2badad3fa188e42": [
+    "Pull & rebuild runs locally on ",
+    ["environment"],
+    " so Desktop reloads when the build finishes."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull & rebuild runs on this device so Desktop reloads when the build finishes.",
+  "c2f3050571215a4f": "Choose a local checkout",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -23786,11 +23795,34 @@
   "da0535c420f55bed": "Building…",
   "f9c84973dbec94e2": "Pull & rebuild",
   "33a7846997f7d973": "Refresh custom frontend",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
     "Pull the latest commits and rebuild apps/web/dist in ",
     ["project"],
-    ". Desktop reloads automatically when the build finishes."
+    " on ",
+    ["environment"],
+    " (",
+    ["path"],
+    "). Desktop reloads automatically when the build finishes."
   ],
+  "44d4e4419bb0c468": [
+    "Pull the latest commits and rebuild apps/web/dist in ",
+    ["project"],
+    " (",
+    ["path"],
+    "). Desktop reloads automatically when the build finishes."
+  ],
+  "7f14edbc86b11781": [
+    "Choose a checkout on ",
+    ["environment"],
+    " above to pull and rebuild apps/web/dist on this device."
+  ],
+  "6590c639ad4dd124": "Choose a checkout above to pull and rebuild apps/web/dist on this device.",
+  "5764a71de61d62d6": [
+    "Add your local checkout on ",
+    ["environment"],
+    " to pull and rebuild apps/web/dist on this device."
+  ],
+  "eded63cf21d93817": "Add your local checkout to pull and rebuild apps/web/dist on this device.",
   "6526c43bad6a7f74": "Choose a project above to pull and rebuild this custom frontend.",
   "f36719127db6459f": "Custom frontend refresh failed",
   "1543df36cc7dc85c": "Failed to pull latest commits.",

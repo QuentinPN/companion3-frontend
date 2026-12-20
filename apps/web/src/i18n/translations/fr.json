@@ -8844,6 +8844,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9945,6 +9946,14 @@
   "6df4c22a9ae17336": "Gérer l’utilisation",
   "afdcf9a76edcdcff": [["additions"], " ajouts, ", ["deletions"], " suppressions"],
   "4c363d865e9f082e": "Choisir un projet",
+  "12084c7bdf477173": "Dépôt local sur cet appareil",
+  "f2badad3fa188e42": [
+    "Pull & rebuild s’exécute localement sur ",
+    ["environment"],
+    " afin que Desktop recharge à la fin du build."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull & rebuild s’exécute sur cet appareil afin que Desktop recharge à la fin du build.",
+  "c2f3050571215a4f": "Choisir un dépôt local",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -24200,11 +24209,34 @@
   "da0535c420f55bed": "Build…",
   "f9c84973dbec94e2": "Pull & rebuild",
   "33a7846997f7d973": "Actualiser le frontend personnalisé",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
     "Récupère les derniers commits et reconstruit apps/web/dist dans ",
     ["project"],
-    ". Desktop recharge automatiquement à la fin du build."
+    " sur ",
+    ["environment"],
+    " (",
+    ["path"],
+    "). Desktop recharge automatiquement à la fin du build."
   ],
+  "44d4e4419bb0c468": [
+    "Récupère les derniers commits et reconstruit apps/web/dist dans ",
+    ["project"],
+    " (",
+    ["path"],
+    "). Desktop recharge automatiquement à la fin du build."
+  ],
+  "7f14edbc86b11781": [
+    "Choisissez un dépôt sur ",
+    ["environment"],
+    " ci-dessus pour récupérer et reconstruire apps/web/dist sur cet appareil."
+  ],
+  "6590c639ad4dd124": "Choisissez un dépôt ci-dessus pour récupérer et reconstruire apps/web/dist sur cet appareil.",
+  "5764a71de61d62d6": [
+    "Ajoutez votre dépôt local sur ",
+    ["environment"],
+    " pour récupérer et reconstruire apps/web/dist sur cet appareil."
+  ],
+  "eded63cf21d93817": "Ajoutez votre dépôt local pour récupérer et reconstruire apps/web/dist sur cet appareil.",
   "6526c43bad6a7f74": "Choisissez un projet ci-dessus pour récupérer et reconstruire ce frontend personnalisé.",
   "f36719127db6459f": "Échec de l’actualisation du frontend personnalisé",
   "1543df36cc7dc85c": "Échec du pull des derniers commits.",

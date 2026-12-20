@@ -8311,6 +8311,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9367,6 +9368,14 @@
   "6df4c22a9ae17336": "使用量を管理",
   "afdcf9a76edcdcff": [["additions"], " 行追加、", ["deletions"], " 行削除"],
   "4c363d865e9f082e": "プロジェクトを選択",
+  "12084c7bdf477173": "このデバイスのチェックアウト",
+  "f2badad3fa188e42": [
+    "Pull して再ビルドは ",
+    ["environment"],
+    " 上でローカル実行され、ビルド完了後に Desktop が再読み込みします。"
+  ],
+  "a7a7d4e5bfb5d81f": "Pull して再ビルドはこのデバイス上で実行され、ビルド完了後に Desktop が再読み込みします。",
+  "c2f3050571215a4f": "ローカルチェックアウトを選択",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -23032,10 +23041,32 @@
   "da0535c420f55bed": "ビルド中…",
   "f9c84973dbec94e2": "Pull して再ビルド",
   "33a7846997f7d973": "カスタムフロントエンドを更新",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
+    ["environment"],
+    " 上の ",
     ["project"],
-    " で最新コミットを pull し、apps/web/dist を再ビルドします。完了すると Desktop が自動で再読み込みします。"
+    " (",
+    ["path"],
+    ") で最新コミットを pull し、apps/web/dist を再ビルドします。完了すると Desktop が自動で再読み込みします。"
   ],
+  "44d4e4419bb0c468": [
+    ["project"],
+    " (",
+    ["path"],
+    ") で最新コミットを pull し、apps/web/dist を再ビルドします。完了すると Desktop が自動で再読み込みします。"
+  ],
+  "7f14edbc86b11781": [
+    "このデバイスで apps/web/dist を pull して再ビルドするには、上で ",
+    ["environment"],
+    " のチェックアウトを選択してください。"
+  ],
+  "6590c639ad4dd124": "このデバイスで apps/web/dist を pull して再ビルドするには、上でチェックアウトを選択してください。",
+  "5764a71de61d62d6": [
+    "このデバイスで apps/web/dist を pull して再ビルドするには、",
+    ["environment"],
+    " にローカルチェックアウトを追加してください。"
+  ],
+  "eded63cf21d93817": "このデバイスで apps/web/dist を pull して再ビルドするには、ローカルチェックアウトを追加してください。",
   "6526c43bad6a7f74": "上のプロジェクトを選択して、このカスタムフロントエンドを更新・再ビルドしてください。",
   "f36719127db6459f": "カスタムフロントエンドの更新に失敗しました",
   "1543df36cc7dc85c": "最新コミットの pull に失敗しました。",

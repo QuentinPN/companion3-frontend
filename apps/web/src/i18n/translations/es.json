@@ -8794,6 +8794,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9875,6 +9876,14 @@
   "6df4c22a9ae17336": "Gestionar uso",
   "afdcf9a76edcdcff": [["additions"], " adiciones, ", ["deletions"], " eliminaciones"],
   "4c363d865e9f082e": "Elige un proyecto",
+  "12084c7bdf477173": "Copia local en este dispositivo",
+  "f2badad3fa188e42": [
+    "Pull y recompilar se ejecuta localmente en ",
+    ["environment"],
+    " para que Desktop se recargue al terminar."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull y recompilar se ejecuta en este dispositivo para que Desktop se recargue al terminar.",
+  "c2f3050571215a4f": "Elegir una copia local",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -24092,11 +24101,34 @@
   "da0535c420f55bed": "Compilando…",
   "f9c84973dbec94e2": "Pull y recompilar",
   "33a7846997f7d973": "Actualizar frontend personalizado",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
     "Descarga los últimos commits y recompila apps/web/dist en ",
     ["project"],
-    ". Desktop se recarga automáticamente al terminar."
+    " en ",
+    ["environment"],
+    " (",
+    ["path"],
+    "). Desktop se recarga automáticamente al terminar."
   ],
+  "44d4e4419bb0c468": [
+    "Descarga los últimos commits y recompila apps/web/dist en ",
+    ["project"],
+    " (",
+    ["path"],
+    "). Desktop se recarga automáticamente al terminar."
+  ],
+  "7f14edbc86b11781": [
+    "Elige arriba una copia en ",
+    ["environment"],
+    " para descargar y recompilar apps/web/dist en este dispositivo."
+  ],
+  "6590c639ad4dd124": "Elige arriba una copia para descargar y recompilar apps/web/dist en este dispositivo.",
+  "5764a71de61d62d6": [
+    "Añade tu copia local en ",
+    ["environment"],
+    " para descargar y recompilar apps/web/dist en este dispositivo."
+  ],
+  "eded63cf21d93817": "Añade tu copia local para descargar y recompilar apps/web/dist en este dispositivo.",
   "6526c43bad6a7f74": "Elige un proyecto arriba para actualizar y recompilar este frontend personalizado.",
   "f36719127db6459f": "Error al actualizar el frontend personalizado",
   "1543df36cc7dc85c": "No se pudieron descargar los últimos commits.",

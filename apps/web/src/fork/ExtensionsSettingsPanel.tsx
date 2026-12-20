@@ -21,7 +21,8 @@ import {
   SettingsSection,
 } from "../components/settings/settingsLayout";
 import { useProjects } from "../state/entities";
-import { usePrimaryEnvironment } from "../state/environments";
+import { useEnvironments, usePrimaryEnvironment } from "../state/environments";
+import { localEnvironmentIdAtom } from "../state/primaryEnvironment";
 import { useEnvironmentScope } from "../state/session";
 import { terminalEnvironment } from "../state/terminal";
 import { vcsEnvironment } from "../state/vcs";
@@ -36,6 +37,7 @@ import {
 import {
   isFrontendRebuilding,
   rebuildCustomFrontend,
+  resolveRebuildProject,
   useFrontendRebuildState,
 } from "./frontendRebuild";
 import { resolveNewerServerVersion } from "./frontendUpdate";
@@ -104,15 +106,63 @@ function FrontendUpdatesDetails() {
   const messages = useMessages();
   const config = useFrontendUpdatesConfig();
   const projects = useProjects();
+  const { environments } = useEnvironments();
+  const localEnvironmentId = useAtomValue(localEnvironmentIdAtom);
   const rebuildState = useFrontendRebuildState();
   const serverVersion = usePrimaryEnvironment()?.serverConfig?.environment.serverVersion ?? null;
   const newerVersion = resolveNewerServerVersion(serverVersion, APP_VERSION);
+  const envLabelById = new Map(environments.map((env) => [env.environmentId, env.label]));
+  const showEnvironmentLabel = environments.length > 1;
   const projectKey =
     config.environmentId && config.projectId ? `${config.environmentId}/${config.projectId}` : "";
   const selected = projects.find(
     (project) => `${project.environmentId}/${project.id}` === projectKey,
   );
-  const targetEnvironmentId = selected?.environmentId ?? null;
+  const selectableProjects = projects
+    .filter(
+      (project) =>
+        (project.isScratch !== true && project.archivedAt == null) || project === selected,
+    )
+    .toSorted((left, right) => {
+      const leftLocal = left.environmentId === localEnvironmentId;
+      const rightLocal = right.environmentId === localEnvironmentId;
+      if (leftLocal !== rightLocal) return leftLocal ? -1 : 1;
+      const leftEnv = envLabelById.get(left.environmentId) ?? left.environmentId;
+      const rightEnv = envLabelById.get(right.environmentId) ?? right.environmentId;
+      return leftEnv.localeCompare(rightEnv) || left.title.localeCompare(right.title);
+    });
+  const rebuildTarget = resolveRebuildProject({
+    projects,
+    selectedUpdateProject: selected,
+    configuredRebuild: {
+      ...(config.rebuildEnvironmentId ? { environmentId: config.rebuildEnvironmentId } : {}),
+      ...(config.rebuildProjectId ? { projectId: config.rebuildProjectId } : {}),
+    },
+    localEnvironmentId,
+  });
+  const localProjects =
+    localEnvironmentId === null
+      ? []
+      : projects
+          .filter(
+            (project) =>
+              project.environmentId === localEnvironmentId &&
+              ((project.isScratch !== true && project.archivedAt == null) ||
+                project === rebuildTarget),
+          )
+          .toSorted((left, right) => left.title.localeCompare(right.title));
+  const showLocalRebuildPicker =
+    localEnvironmentId !== null &&
+    ((selected !== undefined && selected.environmentId !== localEnvironmentId) ||
+      (config.rebuildProjectId !== undefined &&
+        config.rebuildEnvironmentId === localEnvironmentId));
+  const localEnvLabel = localEnvironmentId ? (envLabelById.get(localEnvironmentId) ?? null) : null;
+  const selectedEnvLabel = selected ? (envLabelById.get(selected.environmentId) ?? null) : null;
+  const rebuildEnvLabel = rebuildTarget
+    ? (envLabelById.get(rebuildTarget.environmentId) ?? null)
+    : null;
+  const rebuildKey = rebuildTarget ? `${rebuildTarget.environmentId}/${rebuildTarget.id}` : "";
+  const targetEnvironmentId = rebuildTarget?.environmentId ?? null;
   const canPull = useAtomValue(vcsEnvironment.pull.permissionAtom(targetEnvironmentId));
   const canOpenTerminal = useAtomValue(
     terminalEnvironment.open.permissionAtom(targetEnvironmentId),
@@ -122,11 +172,17 @@ function FrontendUpdatesDetails() {
   );
   const canReadTerminal = useEnvironmentScope(targetEnvironmentId, AuthTerminalReadScope);
   const canRebuild =
-    selected !== undefined && canPull && canOpenTerminal && canWriteTerminal && canReadTerminal;
+    rebuildTarget !== undefined &&
+    canPull &&
+    canOpenTerminal &&
+    canWriteTerminal &&
+    canReadTerminal;
   const busy = isFrontendRebuilding(rebuildState.status);
   const showStatus =
     rebuildState.status !== "idle" &&
-    (rebuildState.projectId === null || rebuildState.projectId === selected?.id);
+    (rebuildState.projectId === null ||
+      (rebuildState.projectId === rebuildTarget?.id &&
+        rebuildState.environmentId === rebuildTarget?.environmentId));
   const rebuildStatus = !showStatus ? undefined : rebuildState.status === "pulling" ? (
     <span>{gt`Pulling latest commits…`}</span>
   ) : rebuildState.status === "installing" ? (
@@ -183,32 +239,110 @@ function FrontendUpdatesDetails() {
                 (project) => `${project.environmentId}/${project.id}` === value,
               );
               if (!next) return;
-              setFrontendUpdatesConfig({ environmentId: next.environmentId, projectId: next.id });
+              setFrontendUpdatesConfig({
+                environmentId: next.environmentId,
+                projectId: next.id,
+                ...(next.environmentId !== localEnvironmentId &&
+                config.rebuildEnvironmentId === localEnvironmentId &&
+                config.rebuildProjectId
+                  ? {
+                      rebuildEnvironmentId: config.rebuildEnvironmentId,
+                      rebuildProjectId: config.rebuildProjectId,
+                    }
+                  : {}),
+              });
             }}
           >
             <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Update project`}>
-              <SelectValue>{selected?.title ?? gt`Choose a project`}</SelectValue>
+              <SelectValue>
+                {selected
+                  ? showEnvironmentLabel && selectedEnvLabel
+                    ? gt`${{ project: selected.title }} (${{ environment: selectedEnvLabel }})`
+                    : selected.title
+                  : gt`Choose a project`}
+              </SelectValue>
             </SelectTrigger>
             <SelectPopup align="end" alignItemWithTrigger={false}>
-              {projects.map((project) => (
-                <SelectItem
-                  hideIndicator
-                  key={`${project.environmentId}/${project.id}`}
-                  value={`${project.environmentId}/${project.id}`}
-                >
-                  {project.title}
-                </SelectItem>
-              ))}
+              {selectableProjects.map((project) => {
+                const envLabel = envLabelById.get(project.environmentId);
+                return (
+                  <SelectItem
+                    hideIndicator
+                    key={`${project.environmentId}/${project.id}`}
+                    value={`${project.environmentId}/${project.id}`}
+                    title={project.workspaceRoot}
+                  >
+                    <span className="flex min-w-0 items-center justify-between gap-2">
+                      <span className="truncate">{project.title}</span>
+                      {showEnvironmentLabel && envLabel ? (
+                        <span className="shrink-0 text-xs text-muted-foreground">{envLabel}</span>
+                      ) : null}
+                    </span>
+                  </SelectItem>
+                );
+              })}
             </SelectPopup>
           </Select>
         }
       />
+      {showLocalRebuildPicker ? (
+        <SettingsRow
+          title={gt`Checkout on this device`}
+          description={
+            localEnvLabel
+              ? gt`Pull & rebuild runs locally on ${{ environment: localEnvLabel }} so Desktop reloads when the build finishes.`
+              : gt`Pull & rebuild runs on this device so Desktop reloads when the build finishes.`
+          }
+          control={
+            <Select
+              value={rebuildKey}
+              onValueChange={(value) => {
+                const next = localProjects.find(
+                  (project) => `${project.environmentId}/${project.id}` === value,
+                );
+                if (!next) return;
+                setFrontendUpdatesConfig({
+                  ...config,
+                  rebuildEnvironmentId: next.environmentId,
+                  rebuildProjectId: next.id,
+                });
+              }}
+            >
+              <SelectTrigger size="sm" className="w-full sm:w-56" aria-label={gt`Local checkout`}>
+                <SelectValue>{rebuildTarget?.title ?? gt`Choose a local checkout`}</SelectValue>
+              </SelectTrigger>
+              <SelectPopup align="end" alignItemWithTrigger={false}>
+                {localProjects.map((project) => (
+                  <SelectItem
+                    hideIndicator
+                    key={`${project.environmentId}/${project.id}`}
+                    value={`${project.environmentId}/${project.id}`}
+                    title={project.workspaceRoot}
+                  >
+                    {project.title}
+                  </SelectItem>
+                ))}
+              </SelectPopup>
+            </Select>
+          }
+        />
+      ) : null}
       <SettingsRow
         title={gt`Refresh custom frontend`}
         description={
-          selected
-            ? gt`Pull the latest commits and rebuild apps/web/dist in ${{ project: selected.title }}. Desktop reloads automatically when the build finishes.`
-            : gt`Choose a project above to pull and rebuild this custom frontend.`
+          rebuildTarget
+            ? showEnvironmentLabel && rebuildEnvLabel
+              ? gt`Pull the latest commits and rebuild apps/web/dist in ${{ project: rebuildTarget.title }} on ${{ environment: rebuildEnvLabel }} (${{ path: rebuildTarget.workspaceRoot }}). Desktop reloads automatically when the build finishes.`
+              : gt`Pull the latest commits and rebuild apps/web/dist in ${{ project: rebuildTarget.title }} (${{ path: rebuildTarget.workspaceRoot }}). Desktop reloads automatically when the build finishes.`
+            : showLocalRebuildPicker
+              ? localProjects.length > 0
+                ? localEnvLabel
+                  ? gt`Choose a checkout on ${{ environment: localEnvLabel }} above to pull and rebuild apps/web/dist on this device.`
+                  : gt`Choose a checkout above to pull and rebuild apps/web/dist on this device.`
+                : localEnvLabel
+                  ? gt`Add your local checkout on ${{ environment: localEnvLabel }} to pull and rebuild apps/web/dist on this device.`
+                  : gt`Add your local checkout to pull and rebuild apps/web/dist on this device.`
+              : gt`Choose a project above to pull and rebuild this custom frontend.`
         }
         status={rebuildStatus}
         control={
@@ -217,7 +351,7 @@ function FrontendUpdatesDetails() {
             variant="outline"
             disabled={!canRebuild || busy}
             onClick={() => {
-              if (selected) void rebuildCustomFrontend(selected, messages);
+              if (rebuildTarget) void rebuildCustomFrontend(rebuildTarget, messages);
             }}
           >
             {busy ? <Spinner size="xs" /> : <RefreshCwIcon className="size-3.5" aria-hidden />}

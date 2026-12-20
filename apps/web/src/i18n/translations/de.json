@@ -8859,6 +8859,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9966,6 +9967,14 @@
   "6df4c22a9ae17336": "Nutzung verwalten",
   "afdcf9a76edcdcff": [["additions"], " Hinzufügungen, ", ["deletions"], " Löschungen"],
   "4c363d865e9f082e": "Projekt wählen",
+  "12084c7bdf477173": "Checkout auf diesem Gerät",
+  "f2badad3fa188e42": [
+    "Pull & Rebuild läuft lokal auf ",
+    ["environment"],
+    ", damit Desktop nach Abschluss des Builds neu lädt."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull & Rebuild läuft auf diesem Gerät, damit Desktop nach Abschluss des Builds neu lädt.",
+  "c2f3050571215a4f": "Lokalen Checkout wählen",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -24155,11 +24164,34 @@
   "da0535c420f55bed": "Bauen…",
   "f9c84973dbec94e2": "Pull & Rebuild",
   "33a7846997f7d973": "Eigenes Frontend aktualisieren",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
     "Neueste Commits in ",
     ["project"],
-    " pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
+    " auf ",
+    ["environment"],
+    " (",
+    ["path"],
+    ") pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
   ],
+  "44d4e4419bb0c468": [
+    "Neueste Commits in ",
+    ["project"],
+    " (",
+    ["path"],
+    ") pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
+  ],
+  "7f14edbc86b11781": [
+    "Wähle oben einen Checkout auf ",
+    ["environment"],
+    ", um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen."
+  ],
+  "6590c639ad4dd124": "Wähle oben einen Checkout, um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen.",
+  "5764a71de61d62d6": [
+    "Füge deinen lokalen Checkout auf ",
+    ["environment"],
+    " hinzu, um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen."
+  ],
+  "eded63cf21d93817": "Füge deinen lokalen Checkout hinzu, um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen.",
   "6526c43bad6a7f74": "Wähle oben ein Projekt aus, um dieses eigene Frontend zu pullen und neu zu bauen.",
   "f36719127db6459f": "Aktualisierung des eigenen Frontends fehlgeschlagen",
   "1543df36cc7dc85c": "Neueste Commits konnten nicht gepullt werden.",

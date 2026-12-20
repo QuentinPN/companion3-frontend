@@ -1,6 +1,12 @@
+import { EnvironmentId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { extractRebuildErrorTail, parseRebuildOutput } from "./frontendRebuild";
+import {
+  extractRebuildErrorTail,
+  parseRebuildOutput,
+  resolveRebuildProject,
+  type RebuildProjectCandidate,
+} from "./frontendRebuild";
 import { buildCustomFrontendUpdatePrompt, resolveNewerServerVersion } from "./frontendUpdate";
 
 describe("frontendUpdate", () => {
@@ -66,5 +72,167 @@ describe("frontendRebuild output helpers", () => {
         "vp node apps/web/scripts/rebuild-custom-frontend.mjs\r\nexit\r\n__T3_CUSTOM_FRONTEND_REBUILD__:EXIT:1\r\n",
       ),
     ).toBeNull();
+  });
+
+  it("handles Windows ConPTY cursor sequences, 2-byte escapes, and shell prompts", () => {
+    const conptyRaw =
+      "\x1b=\x1b>\x1b(B" +
+      "\x1b[4;1H__T3_CUSTOM_FRONTEND_REBUILD__:BUILDING" +
+      "\x1b[5;1Herror\x1b[1Cduring\x1b[5;14Hbuild:" +
+      "\x1b[6;1H__T3_CUSTOM_FRONTEND_REBUILD__:EXIT:1" +
+      "\x1b[7;1HPS D:\\Projets\\companion3-frontend> exit" +
+      "\x1b[8;1HPS D:\\Projets\\companion3-frontend>" +
+      "\x1b[9;1HD:\\Projets\\companion3-frontend> exit";
+
+    expect(parseRebuildOutput(conptyRaw)).toEqual({ phase: "building", exitCode: 1 });
+    expect(extractRebuildErrorTail(conptyRaw)).toBe("error during build:");
+  });
+});
+
+describe("resolveRebuildProject", () => {
+  const localEnv = EnvironmentId.make("ushy-pc");
+  const remoteEnv = EnvironmentId.make("ushy-homeserver");
+
+  const localFork: RebuildProjectCandidate = {
+    id: "local-fork",
+    environmentId: localEnv,
+    title: "Companion3-Frontend",
+    workspaceRoot: "D:\\Projets\\companion3-frontend",
+    repositoryIdentity: {
+      canonicalKey: "github.com/quentinpn/companion3-frontend",
+    },
+  };
+  const archivedLocalT3: RebuildProjectCandidate = {
+    id: "archived-t3",
+    environmentId: localEnv,
+    title: "T3Code",
+    workspaceRoot: "D:\\Projets\\T3Code",
+    archivedAt: "2026-12-20T13:20:00.874Z",
+    repositoryIdentity: {
+      canonicalKey: "github.com/pingdotgg/t3code",
+      origin: { canonicalKey: "github.com/quentinpn/t3code" },
+    },
+  };
+  const localScratch: RebuildProjectCandidate = {
+    id: "local-scratch",
+    environmentId: localEnv,
+    title: "Companion3-Frontend",
+    workspaceRoot: "C:\\Users\\ushy\\.t3\\scratch",
+    isScratch: true,
+    repositoryIdentity: null,
+  };
+  const remoteFork: RebuildProjectCandidate = {
+    id: "remote-fork",
+    environmentId: remoteEnv,
+    title: "Companion3-Frontend",
+    workspaceRoot: "/home/ushy/Projets/T3Code",
+    repositoryIdentity: {
+      canonicalKey: "github.com/pingdotgg/t3code",
+      origin: { canonicalKey: "github.com/quentinpn/companion3-frontend" },
+    },
+  };
+  const projects = [archivedLocalT3, localScratch, localFork, remoteFork];
+
+  it("keeps the selected project when it is already on the local environment", () => {
+    expect(
+      resolveRebuildProject({
+        projects,
+        selectedUpdateProject: localFork,
+        configuredRebuild: {},
+        localEnvironmentId: localEnv,
+      }),
+    ).toBe(localFork);
+  });
+
+  it("maps a remote update project to the matching active local checkout via origin key", () => {
+    expect(
+      resolveRebuildProject({
+        projects,
+        selectedUpdateProject: remoteFork,
+        configuredRebuild: {},
+        localEnvironmentId: localEnv,
+      }),
+    ).toBe(localFork);
+  });
+
+  it("falls back to case-insensitive title match on the local environment without repo identity", () => {
+    const untitledRemote: RebuildProjectCandidate = {
+      id: "remote-no-repo",
+      environmentId: remoteEnv,
+      title: "companion3-frontend",
+      workspaceRoot: "/home/ushy/Projets/companion3-frontend",
+      repositoryIdentity: null,
+    };
+    const localNoRepo: RebuildProjectCandidate = {
+      id: "local-no-repo",
+      environmentId: localEnv,
+      title: "Companion3-Frontend",
+      workspaceRoot: "D:\\Projets\\companion3-frontend",
+      repositoryIdentity: null,
+    };
+    expect(
+      resolveRebuildProject({
+        projects: [untitledRemote, localNoRepo],
+        selectedUpdateProject: untitledRemote,
+        configuredRebuild: {},
+        localEnvironmentId: localEnv,
+      }),
+    ).toBe(localNoRepo);
+  });
+
+  it("honors a local configured override and ignores a stale remote override", () => {
+    const otherLocal: RebuildProjectCandidate = {
+      id: "other-local",
+      environmentId: localEnv,
+      title: "Fork Alt",
+      workspaceRoot: "D:\\Projets\\fork-alt",
+      repositoryIdentity: null,
+    };
+    expect(
+      resolveRebuildProject({
+        projects: [...projects, otherLocal],
+        selectedUpdateProject: remoteFork,
+        configuredRebuild: { environmentId: localEnv, projectId: otherLocal.id },
+        localEnvironmentId: localEnv,
+      }),
+    ).toBe(otherLocal);
+
+    expect(
+      resolveRebuildProject({
+        projects,
+        selectedUpdateProject: remoteFork,
+        configuredRebuild: { environmentId: remoteEnv, projectId: remoteFork.id },
+        localEnvironmentId: localEnv,
+      }),
+    ).toBe(localFork);
+  });
+
+  it("returns undefined instead of falling back to a remote project when no local checkout matches", () => {
+    const remoteOnly: RebuildProjectCandidate = {
+      id: "remote-only",
+      environmentId: remoteEnv,
+      title: "Unrelated-Remote",
+      workspaceRoot: "/home/ushy/Projets/unrelated",
+      repositoryIdentity: { canonicalKey: "github.com/quentinpn/unrelated" },
+    };
+    expect(
+      resolveRebuildProject({
+        projects: [localFork, remoteOnly],
+        selectedUpdateProject: remoteOnly,
+        configuredRebuild: {},
+        localEnvironmentId: localEnv,
+      }),
+    ).toBeUndefined();
+  });
+
+  it("keeps the selected remote project when localEnvironmentId is null", () => {
+    expect(
+      resolveRebuildProject({
+        projects,
+        selectedUpdateProject: remoteFork,
+        configuredRebuild: {},
+        localEnvironmentId: null,
+      }),
+    ).toBe(remoteFork);
   });
 });

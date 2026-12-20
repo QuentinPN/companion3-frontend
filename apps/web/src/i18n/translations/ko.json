@@ -8214,6 +8214,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9264,6 +9265,14 @@
   "6df4c22a9ae17336": "사용량 관리",
   "afdcf9a76edcdcff": ["추가 ", ["additions"], "개, 삭제 ", ["deletions"], "개"],
   "4c363d865e9f082e": "프로젝트 선택",
+  "12084c7bdf477173": "이 기기의 체크아웃",
+  "f2badad3fa188e42": [
+    "Pull 및 다시 빌드는 ",
+    ["environment"],
+    "에서 로컬로 실행되므로 빌드가 끝나면 Desktop이 새로고침됩니다."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull 및 다시 빌드는 이 기기에서 실행되므로 빌드가 끝나면 Desktop이 새로고침됩니다.",
+  "c2f3050571215a4f": "로컬 체크아웃 선택",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -22866,10 +22875,32 @@
   "da0535c420f55bed": "빌드 중…",
   "f9c84973dbec94e2": "Pull 및 다시 빌드",
   "33a7846997f7d973": "커스텀 프론트엔드 새로고침",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
+    ["environment"],
+    "의 ",
     ["project"],
-    "에서 최신 커밋을 가져오고 apps/web/dist를 다시 빌드합니다. 빌드가 끝나면 Desktop이 자동으로 새로고침됩니다."
+    " (",
+    ["path"],
+    ")에서 최신 커밋을 가져오고 apps/web/dist를 다시 빌드합니다. 빌드가 끝나면 Desktop이 자동으로 새로고침됩니다."
   ],
+  "44d4e4419bb0c468": [
+    ["project"],
+    " (",
+    ["path"],
+    ")에서 최신 커밋을 가져오고 apps/web/dist를 다시 빌드합니다. 빌드가 끝나면 Desktop이 자동으로 새로고침됩니다."
+  ],
+  "7f14edbc86b11781": [
+    "이 기기에서 apps/web/dist를 가져와 다시 빌드하려면 위에서 ",
+    ["environment"],
+    "의 체크아웃을 선택하세요."
+  ],
+  "6590c639ad4dd124": "이 기기에서 apps/web/dist를 가져와 다시 빌드하려면 위에서 체크아웃을 선택하세요.",
+  "5764a71de61d62d6": [
+    "이 기기에서 apps/web/dist를 가져와 다시 빌드하려면 ",
+    ["environment"],
+    "에 로컬 체크아웃을 추가하세요."
+  ],
+  "eded63cf21d93817": "이 기기에서 apps/web/dist를 가져와 다시 빌드하려면 로컬 체크아웃을 추가하세요.",
   "6526c43bad6a7f74": "이 커스텀 프론트엔드를 가져와 다시 빌드하려면 위에서 프로젝트를 선택하세요.",
   "f36719127db6459f": "커스텀 프론트엔드 새로고침 실패",
   "1543df36cc7dc85c": "최신 커밋을 가져오지 못했습니다.",

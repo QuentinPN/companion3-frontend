@@ -8024,6 +8024,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -9048,6 +9049,14 @@
   "6df4c22a9ae17336": "管理用量",
   "afdcf9a76edcdcff": [["additions"], " 处新增，", ["deletions"], " 处删除"],
   "4c363d865e9f082e": "选择项目",
+  "12084c7bdf477173": "此设备上的检出",
+  "f2badad3fa188e42": [
+    "拉取并重新构建将在 ",
+    ["environment"],
+    " 上本地运行，以便在构建完成后重新加载 Desktop。"
+  ],
+  "a7a7d4e5bfb5d81f": "拉取并重新构建将在此设备上运行，以便在构建完成后重新加载 Desktop。",
+  "c2f3050571215a4f": "选择本地检出",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -22483,11 +22492,34 @@
   "da0535c420f55bed": "正在构建…",
   "f9c84973dbec94e2": "拉取并重新构建",
   "33a7846997f7d973": "刷新自定义前端",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
+    "在 ",
+    ["environment"],
+    " 的 ",
+    ["project"],
+    " (",
+    ["path"],
+    ") 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"
+  ],
+  "44d4e4419bb0c468": [
     "在 ",
     ["project"],
-    " 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"
+    " (",
+    ["path"],
+    ") 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"
   ],
+  "7f14edbc86b11781": [
+    "在上方选择 ",
+    ["environment"],
+    " 上的检出，以在此设备上拉取并重新构建 apps/web/dist。"
+  ],
+  "6590c639ad4dd124": "在上方选择检出，以在此设备上拉取并重新构建 apps/web/dist。",
+  "5764a71de61d62d6": [
+    "添加你在 ",
+    ["environment"],
+    " 上的本地检出，以在此设备上拉取并重新构建 apps/web/dist。"
+  ],
+  "eded63cf21d93817": "添加你的本地检出，以在此设备上拉取并重新构建 apps/web/dist。",
   "6526c43bad6a7f74": "请在上方选择一个项目以拉取并重新构建此自定义前端。",
   "f36719127db6459f": "自定义前端刷新失败",
   "1543df36cc7dc85c": "无法拉取最新提交。",

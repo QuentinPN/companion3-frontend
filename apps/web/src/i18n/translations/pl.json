@@ -9738,6 +9738,7 @@
   "0c47c676b44cc61f": "Project that runs the update",
   "324e9cd5a0594b65": "The Update frontend button starts a thread in this project.",
   "55baa04b7868bb37": "Update project",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "7f06e4b09925feb0": "Hide image chip",
   "64c42f7a23440854": "Hide the image attachment chip in messages and the composer. The thumbnail stays.",
   "1b8fb1dcfda64b7a": "Confirm before stopping",
@@ -10881,6 +10882,14 @@
   "6df4c22a9ae17336": "Zarządzaj użyciem",
   "afdcf9a76edcdcff": [["additions"], " dodanych, ", ["deletions"], " usuniętych"],
   "4c363d865e9f082e": "Wybierz projekt",
+  "12084c7bdf477173": "Kopia lokalna na tym urządzeniu",
+  "f2badad3fa188e42": [
+    "Pull i przebuduj działa lokalnie na ",
+    ["environment"],
+    ", dzięki czemu Desktop przeładuje się po zakończeniu."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull i przebuduj działa na tym urządzeniu, dzięki czemu Desktop przeładuje się po zakończeniu.",
+  "c2f3050571215a4f": "Wybierz kopię lokalną",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
   "cc1af9ee671f981c": [
     "T3 Code v",
@@ -25785,11 +25794,34 @@
   "da0535c420f55bed": "Budowanie…",
   "f9c84973dbec94e2": "Pull i przebuduj",
   "33a7846997f7d973": "Odśwież własny frontend",
-  "1cd6a12dec64f34d": [
+  "a5efece78d5e36d2": [
     "Pobierz najnowsze commity i przebuduj apps/web/dist w ",
     ["project"],
-    ". Desktop przeładuje się automatycznie po zakończeniu."
+    " na ",
+    ["environment"],
+    " (",
+    ["path"],
+    "). Desktop przeładuje się automatycznie po zakończeniu."
   ],
+  "44d4e4419bb0c468": [
+    "Pobierz najnowsze commity i przebuduj apps/web/dist w ",
+    ["project"],
+    " (",
+    ["path"],
+    "). Desktop przeładuje się automatycznie po zakończeniu."
+  ],
+  "7f14edbc86b11781": [
+    "Wybierz powyżej kopię na ",
+    ["environment"],
+    ", aby pobrać i przebudować apps/web/dist na tym urządzeniu."
+  ],
+  "6590c639ad4dd124": "Wybierz powyżej kopię, aby pobrać i przebudować apps/web/dist na tym urządzeniu.",
+  "5764a71de61d62d6": [
+    "Dodaj swoją lokalną kopię na ",
+    ["environment"],
+    ", aby pobrać i przebudować apps/web/dist na tym urządzeniu."
+  ],
+  "eded63cf21d93817": "Dodaj swoją lokalną kopię, aby pobrać i przebudować apps/web/dist na tym urządzeniu.",
   "6526c43bad6a7f74": "Wybierz projekt powyżej, aby pobrać i przebudować ten własny frontend.",
   "f36719127db6459f": "Odświeżanie własnego frontendu nie powiodło się",
   "1543df36cc7dc85c": "Nie udało się pobrać najnowszych commitów.",
