@@ -3,7 +3,7 @@ import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { msg, part, plural, useGT, useMessages } from "gt-react";
 import { CheckIcon, LayersIcon, PlusIcon, Trash2Icon } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { lazy, type ReactNode, Suspense, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { ProjectFavicon } from "~/components/ProjectFavicon";
@@ -17,14 +17,10 @@ import { useStableCallback } from "~/hooks/useStableCallback";
 import { cn, isMacPlatform } from "~/lib/utils";
 import { PROJECT_ICON_COLORS, projectIconColorClassName } from "~/projectIconColors";
 import type { SidebarProjectSnapshot } from "~/sidebarProjectGrouping";
+import { effectiveProfileColor, ProfileIconGlyph } from "./ProfileIcon";
 import { type SidebarProfile, useSidebarProfilesStore } from "./sidebarProfilesStore";
 
-const profileInitialSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
-
-function profileInitial(name: string) {
-  const first = profileInitialSegmenter.segment(name.trim()).containing(0);
-  return first ? first.segment.toLocaleUpperCase() : "?";
-}
+const ProfileIconPickerDialog = lazy(() => import("./ProfileIconPickerDialog"));
 
 // Horizontal travel that switches profile, and vertical travel that marks the gesture as a scroll.
 const SWIPE_SWITCH_DISTANCE = 60;
@@ -205,8 +201,15 @@ export function SidebarProfileBar({
   const activeProfileId = useSidebarProfilesStore((store) => store.activeProfileId);
   const setActiveProfileId = useSidebarProfilesStore((store) => store.setActiveProfileId);
   const createProfile = useSidebarProfilesStore((store) => store.createProfile);
+  const updateProfile = useSidebarProfilesStore((store) => store.updateProfile);
   const [editing, setEditing] = useState<{ id: string; anchor: HTMLElement } | null>(null);
+  const [iconPicker, setIconPicker] = useState<{ id: string; returnAnchor: HTMLElement } | null>(
+    null,
+  );
   const editingProfile = editing ? profiles.find((profile) => profile.id === editing.id) : null;
+  const iconPickerProfile = iconPicker
+    ? profiles.find((profile) => profile.id === iconPicker.id)
+    : null;
   const rootRef = useRef<HTMLDivElement>(null);
   const [hud, setHud] = useState<ProfileHud | null>(null);
 
@@ -361,14 +364,12 @@ export function SidebarProfileBar({
           ariaLabel={profile.name}
           active={profile.id === activeProfileId}
           badge={profile.id === activeProfileId ? undefined : badges.get(profile.id)}
-          className={projectIconColorClassName(profile.color)}
+          className={projectIconColorClassName(effectiveProfileColor(profile))}
           tinted
           onClick={() => switchTo(profile)}
           onEdit={(anchor) => openEditor(profile.id, anchor)}
         >
-          <span className="text-2xs leading-none font-semibold">
-            {profileInitial(profile.name)}
-          </span>
+          <ProfileIconGlyph profile={profile} size="sm" />
         </ProfileChip>
       ))}
       <ProfileChip
@@ -402,11 +403,37 @@ export function SidebarProfileBar({
               isActive={editingProfile.id === activeProfileId}
               scopeGroups={scopeGroups}
               onSetProjectScopeKeys={onSetProjectScopeKeys}
+              onOpenIconPicker={() => {
+                setIconPicker({ id: editing.id, returnAnchor: editing.anchor });
+                setEditing(null);
+              }}
               onDone={() => setEditing(null)}
             />
           </PopoverPopup>
         ) : null}
       </Popover>
+      {iconPickerProfile ? (
+        <Suspense fallback={null}>
+          <ProfileIconPickerDialog
+            profile={iconPickerProfile}
+            open
+            onOpenChange={(open) => {
+              if (open) return;
+              const previous = iconPicker;
+              setIconPicker(null);
+              if (
+                previous &&
+                previous.returnAnchor.isConnected &&
+                useSidebarProfilesStore.getState().profiles.some((p) => p.id === previous.id)
+              ) {
+                setEditing({ id: previous.id, anchor: previous.returnAnchor });
+              }
+            }}
+            onSelect={(icon) => updateProfile(iconPickerProfile.id, { icon })}
+            onReset={() => updateProfile(iconPickerProfile.id, { icon: undefined })}
+          />
+        </Suspense>
+      ) : null}
       {hud ? createPortal(<ProfileSwitchHud hud={hud} />, portalContainer ?? document.body) : null}
     </div>
   );
@@ -430,14 +457,14 @@ function ProfileSwitchHud({ hud }: { readonly hud: ProfileHud }) {
         <span
           className={cn(
             "grid size-6 place-items-center rounded-full",
-            hud.profile ? projectIconColorClassName(hud.profile.color) : "text-muted-foreground",
+            hud.profile
+              ? projectIconColorClassName(effectiveProfileColor(hud.profile))
+              : "text-muted-foreground",
           )}
           style={{ backgroundColor: "color-mix(in srgb, currentColor 18%, transparent)" }}
         >
           {hud.profile ? (
-            <span className="text-2xs leading-none font-semibold">
-              {profileInitial(hud.profile.name)}
-            </span>
+            <ProfileIconGlyph profile={hud.profile} size="sm" />
           ) : (
             <LayersIcon className="size-3.5" />
           )}
@@ -534,6 +561,7 @@ function ProfileEditor(props: {
   readonly isActive: boolean;
   readonly scopeGroups: readonly SidebarProjectSnapshot[];
   readonly onSetProjectScopeKeys: (keys: readonly string[]) => void;
+  readonly onOpenIconPicker: () => void;
   readonly onDone: () => void;
 }) {
   const gt = useGT();
@@ -541,6 +569,7 @@ function ProfileEditor(props: {
   const updateProfile = useSidebarProfilesStore((store) => store.updateProfile);
   const deleteProfile = useSidebarProfilesStore((store) => store.deleteProfile);
   const { profile } = props;
+  const profileColor = effectiveProfileColor(profile);
   const [name, setName] = useState(profile.name);
 
   const commitName = () => {
@@ -559,27 +588,57 @@ function ProfileEditor(props: {
 
   return (
     <div className="flex flex-col gap-3">
-      <Input
-        size="compact"
-        aria-label={gt`Profile name`}
-        value={name}
-        autoFocus
-        onChange={(event) => setName(event.currentTarget.value)}
-        onBlur={commitName}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") {
-            commitName();
-            props.onDone();
+      <div className="flex items-center gap-2">
+        <SharedTooltipTrigger
+          side="top"
+          label={gt`Choose icon`}
+          render={
+            <Button
+              size="icon-sm"
+              variant="outline"
+              aria-label={gt`Choose profile icon`}
+              onClick={() => {
+                commitName();
+                props.onOpenIconPicker();
+              }}
+            />
           }
-        }}
-      />
+        >
+          <span
+            className={cn(
+              "grid size-5 place-items-center rounded-full",
+              projectIconColorClassName(profileColor),
+            )}
+            style={{ backgroundColor: "color-mix(in srgb, currentColor 16%, transparent)" }}
+          >
+            <ProfileIconGlyph
+              profile={{ ...profile, name: name.trim() || profile.name }}
+              size="xs"
+            />
+          </span>
+        </SharedTooltipTrigger>
+        <Input
+          size="compact"
+          aria-label={gt`Profile name`}
+          value={name}
+          autoFocus
+          onChange={(event) => setName(event.currentTarget.value)}
+          onBlur={commitName}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") {
+              commitName();
+              props.onDone();
+            }
+          }}
+        />
+      </div>
       <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={gt`Profile color`}>
         {PROJECT_ICON_COLORS.map((entry) => (
           <button
             key={entry.value}
             type="button"
             role="radio"
-            aria-checked={profile.color === entry.value}
+            aria-checked={profileColor === entry.value}
             aria-label={messages(entry.label)}
             onClick={() => updateProfile(profile.id, { color: entry.value })}
             className={cn(
@@ -587,7 +646,7 @@ function ProfileEditor(props: {
               entry.swatchClassName,
             )}
           >
-            {profile.color === entry.value ? (
+            {profileColor === entry.value ? (
               <CheckIcon className="size-2.5" strokeWidth={4} aria-hidden />
             ) : null}
           </button>

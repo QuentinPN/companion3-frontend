@@ -1,4 +1,6 @@
-import type { ProjectIconColor } from "@t3tools/contracts";
+import { ProjectIconOverride, type ProjectIconColor } from "@t3tools/contracts";
+import { countProjectMonogramGraphemes } from "@t3tools/shared/projectMonogram";
+import * as Schema from "effect/Schema";
 import { create } from "zustand";
 
 import { PROJECT_ICON_COLORS } from "../../projectIconColors";
@@ -11,6 +13,7 @@ export interface SidebarProfile {
   readonly id: string;
   readonly name: string;
   readonly color: ProjectIconColor;
+  readonly icon?: ProjectIconOverride | undefined;
   readonly projectKeys: readonly string[];
 }
 
@@ -26,7 +29,7 @@ interface SidebarProfilesStore extends PersistedProfiles {
   ) => SidebarProfile;
   readonly updateProfile: (
     id: string,
-    patch: Partial<Pick<SidebarProfile, "name" | "color" | "projectKeys">>,
+    patch: Partial<Pick<SidebarProfile, "name" | "color" | "icon" | "projectKeys">>,
   ) => void;
   readonly deleteProfile: (id: string) => void;
   readonly setActiveProfileId: (id: string | null) => void;
@@ -38,6 +41,32 @@ const COLOR_VALUES = new Set<string>(PROJECT_ICON_COLORS.map((entry) => entry.va
 const NEW_PROFILE_COLORS = PROJECT_ICON_COLORS.map((entry) => entry.value).filter(
   (color) => color !== "gray",
 );
+const isProjectIconOverride = Schema.is(ProjectIconOverride);
+const monogramSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function parsePersistedIcon(value: unknown): ProjectIconOverride | undefined {
+  if (!isProjectIconOverride(value)) return undefined;
+  if (
+    value.kind === "monogram" &&
+    countProjectMonogramGraphemes(value.text, monogramSegmenter) > 2
+  ) {
+    return undefined;
+  }
+  return value;
+}
+
+function sameIcon(a: ProjectIconOverride | undefined, b: ProjectIconOverride | undefined): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.kind !== b.kind) return false;
+  if (a.kind === "emoji" && b.kind === "emoji") return a.emoji === b.emoji;
+  if (a.kind === "lucide" && b.kind === "lucide") {
+    return a.name === b.name && a.color === b.color;
+  }
+  if (a.kind === "monogram" && b.kind === "monogram") {
+    return a.text === b.text && a.color === b.color;
+  }
+  return false;
+}
 
 function readPersisted(): PersistedProfiles {
   try {
@@ -46,11 +75,19 @@ function readPersisted(): PersistedProfiles {
     const parsed = JSON.parse(raw) as Partial<PersistedProfiles>;
     const profiles = (Array.isArray(parsed.profiles) ? parsed.profiles : []).flatMap((entry) => {
       if (!entry || typeof entry.id !== "string" || typeof entry.name !== "string") return [];
+      const icon = parsePersistedIcon((entry as { icon?: unknown }).icon);
+      const color =
+        icon && icon.kind !== "emoji"
+          ? icon.color
+          : COLOR_VALUES.has(entry.color)
+            ? entry.color
+            : "gray";
       return [
         {
           id: entry.id,
           name: entry.name,
-          color: COLOR_VALUES.has(entry.color) ? entry.color : "gray",
+          color,
+          ...(icon ? { icon } : {}),
           projectKeys: Array.isArray(entry.projectKeys)
             ? entry.projectKeys.filter((key: unknown): key is string => typeof key === "string")
             : [],
@@ -108,16 +145,35 @@ export const useSidebarProfilesStore = create<SidebarProfilesStore>((set, get) =
       let changed = false;
       const next = profiles.map((profile) => {
         if (profile.id !== id) return profile;
-        const updated = { ...profile, ...patch };
+        const hasIconPatch = "icon" in patch;
+        let icon = hasIconPatch ? patch.icon : profile.icon;
+        let color = patch.color ?? profile.color;
+        if (hasIconPatch) {
+          if (icon && icon.kind !== "emoji") {
+            color = patch.color ?? icon.color;
+            if (icon.color !== color) icon = { ...icon, color };
+          }
+        } else if (patch.color !== undefined && icon && icon.kind !== "emoji") {
+          icon = { ...icon, color };
+        }
+        const nextName = patch.name ?? profile.name;
+        const nextProjectKeys = patch.projectKeys ?? profile.projectKeys;
         if (
-          updated.name === profile.name &&
-          updated.color === profile.color &&
-          sameKeys(updated.projectKeys, profile.projectKeys)
+          nextName === profile.name &&
+          color === profile.color &&
+          sameIcon(icon, profile.icon) &&
+          sameKeys(nextProjectKeys, profile.projectKeys)
         ) {
           return profile;
         }
         changed = true;
-        return updated;
+        return {
+          id: profile.id,
+          name: nextName,
+          color,
+          projectKeys: nextProjectKeys,
+          ...(icon ? { icon } : {}),
+        };
       });
       if (changed) commit({ profiles: next, activeProfileId });
     },

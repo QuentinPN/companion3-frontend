@@ -164,6 +164,131 @@ describe("useSidebarProfilesStore", () => {
     expect(useSidebarProfilesStore.getState().profiles).toEqual([]);
     expect(useSidebarProfilesStore.getState().activeProfileId).toBeNull();
   });
+
+  it("persists and rehydrates lucide, emoji, and monogram icons, syncs colors, skips no-op updates, and ignores corrupt icons", async () => {
+    const { useSidebarProfilesStore } = await import("./sidebarProfilesStore");
+    const profile = useSidebarProfilesStore.getState().createProfile(["group-a"]);
+    const setItem = vi.spyOn(storage, "setItem");
+
+    const briefcase = { kind: "lucide", name: "briefcase", color: "emerald" } as const;
+    useSidebarProfilesStore.getState().updateProfile(profile.id, { icon: briefcase });
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "emerald",
+      icon: briefcase,
+    });
+    expect(setItem).toHaveBeenCalledTimes(1);
+
+    useSidebarProfilesStore.getState().updateProfile(profile.id, {
+      icon: { kind: "lucide", name: "briefcase", color: "emerald" },
+    });
+    expect(setItem).toHaveBeenCalledTimes(1);
+
+    useSidebarProfilesStore.getState().updateProfile(profile.id, { color: "rose" });
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "rose",
+      icon: { kind: "lucide", name: "briefcase", color: "rose" },
+    });
+
+    useSidebarProfilesStore.getState().updateProfile(profile.id, {
+      icon: { kind: "monogram", text: "WK", color: "amber" },
+      color: "sky",
+    });
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "sky",
+      icon: { kind: "monogram", text: "WK", color: "sky" },
+    });
+
+    useSidebarProfilesStore.getState().updateProfile(profile.id, {
+      icon: { kind: "emoji", emoji: "🚀" },
+    });
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "sky",
+      icon: { kind: "emoji", emoji: "🚀" },
+    });
+    useSidebarProfilesStore.getState().updateProfile(profile.id, { color: "indigo" });
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "indigo",
+      icon: { kind: "emoji", emoji: "🚀" },
+    });
+
+    useSidebarProfilesStore.getState().updateProfile(profile.id, { icon: undefined });
+    const cleared = useSidebarProfilesStore.getState().profiles[0];
+    expect(cleared?.color).toBe("indigo");
+    expect(cleared && "icon" in cleared).toBe(false);
+
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({
+        activeProfileId: "p-lucide",
+        profiles: [
+          {
+            id: "p-lucide",
+            name: "Lucide",
+            color: "gray",
+            icon: { kind: "lucide", name: "rocket", color: "teal" },
+            projectKeys: [],
+          },
+          {
+            id: "p-emoji",
+            name: "Emoji",
+            color: "purple",
+            icon: { kind: "emoji", emoji: "🎯" },
+            projectKeys: [],
+          },
+          {
+            id: "p-monogram",
+            name: "Monogram",
+            color: "red",
+            icon: { kind: "monogram", text: "AB", color: "orange" },
+            projectKeys: [],
+          },
+          {
+            id: "p-bad-kind",
+            name: "Bad kind",
+            color: "blue",
+            icon: { kind: "svg", url: "bad" },
+            projectKeys: [],
+          },
+          {
+            id: "p-too-long",
+            name: "Too long",
+            color: "lime",
+            icon: { kind: "monogram", text: "ABC", color: "pink" },
+            projectKeys: [],
+          },
+        ],
+      }),
+    );
+
+    vi.resetModules();
+    const rehydrated = (await import("./sidebarProfilesStore")).useSidebarProfilesStore.getState();
+    expect(rehydrated.activeProfileId).toBe("p-lucide");
+    expect(rehydrated.profiles).toEqual([
+      {
+        id: "p-lucide",
+        name: "Lucide",
+        color: "teal",
+        icon: { kind: "lucide", name: "rocket", color: "teal" },
+        projectKeys: [],
+      },
+      {
+        id: "p-emoji",
+        name: "Emoji",
+        color: "purple",
+        icon: { kind: "emoji", emoji: "🎯" },
+        projectKeys: [],
+      },
+      {
+        id: "p-monogram",
+        name: "Monogram",
+        color: "orange",
+        icon: { kind: "monogram", text: "AB", color: "orange" },
+        projectKeys: [],
+      },
+      { id: "p-bad-kind", name: "Bad kind", color: "blue", projectKeys: [] },
+      { id: "p-too-long", name: "Too long", color: "lime", projectKeys: [] },
+    ]);
+  });
 });
 
 describe("resolveProfileBadges", () => {
