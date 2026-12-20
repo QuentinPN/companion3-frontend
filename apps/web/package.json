@@ -8,6 +8,7 @@
     "dev": "vp dev",
     "dev:built": "vp build --watch",
     "build": "vp build",
+    "rebuild:custom-frontend": "node scripts/rebuild-custom-frontend.mjs",
     "i18n:generate": "gt generate",
     "preview": "vp preview",
     "test": "vp test run --passWithNoTests --project unit --project browser",

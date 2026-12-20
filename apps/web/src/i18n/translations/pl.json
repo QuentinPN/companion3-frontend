@@ -25774,5 +25774,30 @@
   "db7510b9fd01d062": "Nadpisania",
   "4b0d04596075e4c8": "Każde repozytorium używa konta domyślnego. Dodaj nadpisanie, aby użyć innego loginu dla właściciela lub repozytorium.",
   "1c62629150f90c20": "Wszystkie repozytoria tego właściciela",
-  "d474542c17ada902": "Dodaj nadpisanie"
+  "d474542c17ada902": "Dodaj nadpisanie",
+  "43c8b0cbadada385": "Pobieranie najnowszych commitów…",
+  "6f36ebfe886624ad": "Instalowanie zaktualizowanych zależności…",
+  "a60f88f0c6397ccc": "Budowanie apps/web/dist…",
+  "c05655d153e7b783": ["Pobrano ", ["branch"], " i przebudowano apps/web/dist."],
+  "377cb7c5dd834d54": ["Już aktualne na ", ["branch"], "; przebudowano apps/web/dist."],
+  "b76b2bdabec19cff": "Przebudowano apps/web/dist.",
+  "0a9eedcf8190d085": "Pobieranie…",
+  "da0535c420f55bed": "Budowanie…",
+  "f9c84973dbec94e2": "Pull i przebuduj",
+  "33a7846997f7d973": "Odśwież własny frontend",
+  "1cd6a12dec64f34d": [
+    "Pobierz najnowsze commity i przebuduj apps/web/dist w ",
+    ["project"],
+    ". Desktop przeładuje się automatycznie po zakończeniu."
+  ],
+  "6526c43bad6a7f74": "Wybierz projekt powyżej, aby pobrać i przebudować ten własny frontend.",
+  "f36719127db6459f": "Odświeżanie własnego frontendu nie powiodło się",
+  "1543df36cc7dc85c": "Nie udało się pobrać najnowszych commitów.",
+  "4a9dfc09f2320f3a": "Nie udało się otworzyć terminala budowania.",
+  "15c71a23d55474f4": "Nie udało się uruchomić polecenia budowania.",
+  "17f6c2030b76a2e0": "Przebudowano własny frontend",
+  "6835578d9659200d": "Desktop przeładuje się automatycznie, gdy obserwuje ten folder.",
+  "4715abd24ccaef10": "Przekroczono limit czasu budowania (5 minut).",
+  "4c21e07eda4dd3a3": ["Budowanie zakończyło się kodem ", ["code"], "."],
+  "459c0536ef7a006d": "Nie udało się przebudować apps/web/dist."
 }

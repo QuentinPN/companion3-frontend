@@ -24090,5 +24090,30 @@
   "db7510b9fd01d062": "Substituições",
   "4b0d04596075e4c8": "Todos os repositórios usam a conta padrão. Adicione uma substituição para usar outro login em um proprietário ou repositório.",
   "1c62629150f90c20": "Todos os repositórios deste proprietário",
-  "d474542c17ada902": "Adicionar substituição"
+  "d474542c17ada902": "Adicionar substituição",
+  "43c8b0cbadada385": "Baixando os commits mais recentes…",
+  "6f36ebfe886624ad": "Instalando dependências atualizadas…",
+  "a60f88f0c6397ccc": "Compilando apps/web/dist…",
+  "c05655d153e7b783": [["branch"], " atualizado e apps/web/dist recompilado."],
+  "377cb7c5dd834d54": ["Já está atualizado em ", ["branch"], "; apps/web/dist recompilado."],
+  "b76b2bdabec19cff": "apps/web/dist recompilado.",
+  "0a9eedcf8190d085": "Baixando…",
+  "da0535c420f55bed": "Compilando…",
+  "f9c84973dbec94e2": "Pull e recompilar",
+  "33a7846997f7d973": "Atualizar frontend personalizado",
+  "1cd6a12dec64f34d": [
+    "Baixa os commits mais recentes e recompila apps/web/dist em ",
+    ["project"],
+    ". O Desktop recarrega automaticamente ao terminar."
+  ],
+  "6526c43bad6a7f74": "Escolha um projeto acima para baixar e recompilar este frontend personalizado.",
+  "f36719127db6459f": "Falha ao atualizar o frontend personalizado",
+  "1543df36cc7dc85c": "Falha ao baixar os commits mais recentes.",
+  "4a9dfc09f2320f3a": "Falha ao abrir um terminal de compilação.",
+  "15c71a23d55474f4": "Falha ao iniciar o comando de compilação.",
+  "17f6c2030b76a2e0": "Frontend personalizado recompilado",
+  "6835578d9659200d": "O Desktop recarrega automaticamente ao monitorar esta pasta de build.",
+  "4715abd24ccaef10": "A compilação expirou após 5 minutos.",
+  "4c21e07eda4dd3a3": ["A compilação terminou com código ", ["code"], "."],
+  "459c0536ef7a006d": "Falha ao recompilar apps/web/dist."
 }

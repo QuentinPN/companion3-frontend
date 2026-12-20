@@ -24144,5 +24144,30 @@
   "db7510b9fd01d062": "Überschreibungen",
   "4b0d04596075e4c8": "Jedes Repository verwendet das Standardkonto. Füge eine Überschreibung hinzu, um für einen Besitzer oder ein Repository eine andere Anmeldung zu verwenden.",
   "1c62629150f90c20": "Alle Repositorys dieses Besitzers",
-  "d474542c17ada902": "Überschreibung hinzufügen"
+  "d474542c17ada902": "Überschreibung hinzufügen",
+  "43c8b0cbadada385": "Neueste Commits werden gepullt…",
+  "6f36ebfe886624ad": "Aktualisierte Abhängigkeiten werden installiert…",
+  "a60f88f0c6397ccc": "apps/web/dist wird gebaut…",
+  "c05655d153e7b783": [["branch"], " gepullt und apps/web/dist neu gebaut."],
+  "377cb7c5dd834d54": ["Bereits aktuell auf ", ["branch"], "; apps/web/dist neu gebaut."],
+  "b76b2bdabec19cff": "apps/web/dist neu gebaut.",
+  "0a9eedcf8190d085": "Pullen…",
+  "da0535c420f55bed": "Bauen…",
+  "f9c84973dbec94e2": "Pull & Rebuild",
+  "33a7846997f7d973": "Eigenes Frontend aktualisieren",
+  "1cd6a12dec64f34d": [
+    "Neueste Commits in ",
+    ["project"],
+    " pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
+  ],
+  "6526c43bad6a7f74": "Wähle oben ein Projekt aus, um dieses eigene Frontend zu pullen und neu zu bauen.",
+  "f36719127db6459f": "Aktualisierung des eigenen Frontends fehlgeschlagen",
+  "1543df36cc7dc85c": "Neueste Commits konnten nicht gepullt werden.",
+  "4a9dfc09f2320f3a": "Build-Terminal konnte nicht geöffnet werden.",
+  "15c71a23d55474f4": "Build-Befehl konnte nicht gestartet werden.",
+  "17f6c2030b76a2e0": "Eigenes Frontend neu gebaut",
+  "6835578d9659200d": "Desktop lädt automatisch neu, wenn dieser Build-Ordner überwacht wird.",
+  "4715abd24ccaef10": "Build-Zeitüberschreitung nach 5 Minuten.",
+  "4c21e07eda4dd3a3": ["Build mit Code ", ["code"], " beendet."],
+  "459c0536ef7a006d": "apps/web/dist konnte nicht neu gebaut werden."
 }

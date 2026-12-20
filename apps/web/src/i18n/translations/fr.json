@@ -24189,5 +24189,30 @@
   "db7510b9fd01d062": "Remplacements",
   "4b0d04596075e4c8": "Chaque dépôt utilise le compte par défaut. Ajoutez un remplacement pour utiliser un autre identifiant pour un propriétaire ou un dépôt.",
   "1c62629150f90c20": "Tous les dépôts de ce propriétaire",
-  "d474542c17ada902": "Ajouter un remplacement"
+  "d474542c17ada902": "Ajouter un remplacement",
+  "43c8b0cbadada385": "Récupération des derniers commits…",
+  "6f36ebfe886624ad": "Installation des dépendances mises à jour…",
+  "a60f88f0c6397ccc": "Build de apps/web/dist…",
+  "c05655d153e7b783": [["branch"], " récupéré et apps/web/dist reconstruit."],
+  "377cb7c5dd834d54": ["Déjà à jour sur ", ["branch"], " ; apps/web/dist reconstruit."],
+  "b76b2bdabec19cff": "apps/web/dist reconstruit.",
+  "0a9eedcf8190d085": "Pull…",
+  "da0535c420f55bed": "Build…",
+  "f9c84973dbec94e2": "Pull & rebuild",
+  "33a7846997f7d973": "Actualiser le frontend personnalisé",
+  "1cd6a12dec64f34d": [
+    "Récupère les derniers commits et reconstruit apps/web/dist dans ",
+    ["project"],
+    ". Desktop recharge automatiquement à la fin du build."
+  ],
+  "6526c43bad6a7f74": "Choisissez un projet ci-dessus pour récupérer et reconstruire ce frontend personnalisé.",
+  "f36719127db6459f": "Échec de l’actualisation du frontend personnalisé",
+  "1543df36cc7dc85c": "Échec du pull des derniers commits.",
+  "4a9dfc09f2320f3a": "Impossible d’ouvrir un terminal de build.",
+  "15c71a23d55474f4": "Impossible de lancer la commande de build.",
+  "17f6c2030b76a2e0": "Frontend personnalisé reconstruit",
+  "6835578d9659200d": "Desktop recharge automatiquement lorsqu’il surveille ce dossier de build.",
+  "4715abd24ccaef10": "Le build a expiré après 5 minutes.",
+  "4c21e07eda4dd3a3": ["Le build s’est terminé avec le code ", ["code"], "."],
+  "459c0536ef7a006d": "Échec du build de apps/web/dist."
 }

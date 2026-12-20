@@ -23914,5 +23914,30 @@
   "db7510b9fd01d062": "Åsidosättningar",
   "4b0d04596075e4c8": "Alla repon använder standardkontot. Lägg till en åsidosättning för att använda en annan inloggning för en ägare eller ett repo.",
   "1c62629150f90c20": "Alla repon som ägaren har",
-  "d474542c17ada902": "Lägg till åsidosättning"
+  "d474542c17ada902": "Lägg till åsidosättning",
+  "43c8b0cbadada385": "Hämtar senaste commits…",
+  "6f36ebfe886624ad": "Installerar uppdaterade beroenden…",
+  "a60f88f0c6397ccc": "Bygger apps/web/dist…",
+  "c05655d153e7b783": ["Hämtade ", ["branch"], " och byggde om apps/web/dist."],
+  "377cb7c5dd834d54": ["Redan uppdaterad på ", ["branch"], "; byggde om apps/web/dist."],
+  "b76b2bdabec19cff": "Byggde om apps/web/dist.",
+  "0a9eedcf8190d085": "Hämtar…",
+  "da0535c420f55bed": "Bygger…",
+  "f9c84973dbec94e2": "Pull & bygg om",
+  "33a7846997f7d973": "Uppdatera anpassad frontend",
+  "1cd6a12dec64f34d": [
+    "Hämta senaste commits och bygg om apps/web/dist i ",
+    ["project"],
+    ". Desktop laddas om automatiskt när bygget är klart."
+  ],
+  "6526c43bad6a7f74": "Välj ett projekt ovan för att hämta och bygga om denna anpassade frontend.",
+  "f36719127db6459f": "Det gick inte att uppdatera anpassad frontend",
+  "1543df36cc7dc85c": "Det gick inte att hämta senaste commits.",
+  "4a9dfc09f2320f3a": "Det gick inte att öppna en byggterminal.",
+  "15c71a23d55474f4": "Det gick inte att starta byggkommandot.",
+  "17f6c2030b76a2e0": "Anpassad frontend ombyggd",
+  "6835578d9659200d": "Desktop laddas om automatiskt när denna byggmapp övervakas.",
+  "4715abd24ccaef10": "Bygget tog för lång tid (5 minuter).",
+  "4c21e07eda4dd3a3": ["Bygget avslutades med kod ", ["code"], "."],
+  "459c0536ef7a006d": "Det gick inte att bygga om apps/web/dist."
 }

@@ -24081,5 +24081,30 @@
   "db7510b9fd01d062": "Anulaciones",
   "4b0d04596075e4c8": "Todos los repositorios usan la cuenta predeterminada. Añade una anulación para usar otro inicio de sesión en un propietario o repositorio.",
   "1c62629150f90c20": "Todos los repositorios de este propietario",
-  "d474542c17ada902": "Añadir anulación"
+  "d474542c17ada902": "Añadir anulación",
+  "43c8b0cbadada385": "Descargando los últimos commits…",
+  "6f36ebfe886624ad": "Instalando dependencias actualizadas…",
+  "a60f88f0c6397ccc": "Compilando apps/web/dist…",
+  "c05655d153e7b783": ["Se actualizó ", ["branch"], " y se recompiló apps/web/dist."],
+  "377cb7c5dd834d54": ["Ya está al día en ", ["branch"], "; se recompiló apps/web/dist."],
+  "b76b2bdabec19cff": "apps/web/dist recompilado.",
+  "0a9eedcf8190d085": "Actualizando…",
+  "da0535c420f55bed": "Compilando…",
+  "f9c84973dbec94e2": "Pull y recompilar",
+  "33a7846997f7d973": "Actualizar frontend personalizado",
+  "1cd6a12dec64f34d": [
+    "Descarga los últimos commits y recompila apps/web/dist en ",
+    ["project"],
+    ". Desktop se recarga automáticamente al terminar."
+  ],
+  "6526c43bad6a7f74": "Elige un proyecto arriba para actualizar y recompilar este frontend personalizado.",
+  "f36719127db6459f": "Error al actualizar el frontend personalizado",
+  "1543df36cc7dc85c": "No se pudieron descargar los últimos commits.",
+  "4a9dfc09f2320f3a": "No se pudo abrir una terminal de compilación.",
+  "15c71a23d55474f4": "No se pudo iniciar el comando de compilación.",
+  "17f6c2030b76a2e0": "Frontend personalizado recompilado",
+  "6835578d9659200d": "Desktop se recarga automáticamente al vigilar esta carpeta de compilación.",
+  "4715abd24ccaef10": "La compilación expiró tras 5 minutos.",
+  "4c21e07eda4dd3a3": ["La compilación terminó con el código ", ["code"], "."],
+  "459c0536ef7a006d": "No se pudo recompilar apps/web/dist."
 }
