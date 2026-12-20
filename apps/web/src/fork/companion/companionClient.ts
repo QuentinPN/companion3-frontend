@@ -22,10 +22,33 @@ export interface CompanionPoolEntry {
   modelPattern: string;
 }
 
+export interface CompanionServerConfigEntry {
+  id: string;
+  label: string;
+  serverUrl: string;
+  hasT3Token: boolean;
+  enabled: boolean;
+}
+
+export interface CompanionServerStatus {
+  id: string;
+  label: string;
+  enabled: boolean;
+  connected: boolean;
+  origin: string | null;
+  environmentId: string | null;
+  projectCount: number;
+  threadCount: number;
+  lastError: string | null;
+}
+
 export interface CompanionRedactedConfig {
   serverUrl: string;
   hasT3Token: boolean;
+  httpHost?: string;
   httpPort: number;
+  hasApiToken?: boolean;
+  servers?: CompanionServerConfigEntry[];
   ntfy: {
     enabled: boolean;
     serverUrl: string;
@@ -63,6 +86,7 @@ export interface CompanionT3Status {
   projectCount: number;
   threadCount: number;
   lastError: string | null;
+  servers?: CompanionServerStatus[];
 }
 
 export interface CompanionHealthResponse {
@@ -139,6 +163,7 @@ export interface CompanionRoutingStatus {
 }
 
 const URL_STORAGE_KEY = "companion3:url:v1";
+const TOKEN_STORAGE_KEY = "companion3:token:v1";
 export const DEFAULT_COMPANION_URL = "http://127.0.0.1:47831";
 
 export function getCompanionUrl(): string {
@@ -159,13 +184,35 @@ export function useCompanionUrl(): string {
   );
 }
 
+export function getCompanionToken(): string {
+  return readLocalStorageValue(TOKEN_STORAGE_KEY, "", Schema.String).trim();
+}
+
+export function setCompanionToken(token: string): void {
+  const normalized = token.trim();
+  writeLocalStorageValue(TOKEN_STORAGE_KEY, () => normalized, "", Schema.String);
+}
+
+export function useCompanionToken(): string {
+  return useSyncExternalStore(
+    (onChange) => subscribeLocalStorageKey(TOKEN_STORAGE_KEY, onChange),
+    getCompanionToken,
+    () => "",
+  );
+}
+
 async function companionFetch<T>(
   baseUrl: string,
   pathname: string,
   init?: RequestInit,
+  token?: string,
 ): Promise<T> {
   const headers = new Headers(init?.headers);
   if (!headers.has("content-type")) headers.set("content-type", "application/json");
+  const effectiveToken = (token ?? getCompanionToken()).trim();
+  if (effectiveToken && !headers.has("authorization")) {
+    headers.set("authorization", `Bearer ${effectiveToken}`);
+  }
   const response = await fetch(`${baseUrl.replace(/\/+$/, "")}${pathname}`, {
     ...init,
     headers,
@@ -182,41 +229,53 @@ async function companionFetch<T>(
   return body as T;
 }
 
-export function fetchCompanionHealth(baseUrl: string): Promise<CompanionHealthResponse> {
-  return companionFetch(baseUrl, "/health");
+export function fetchCompanionHealth(
+  baseUrl: string,
+  token?: string,
+): Promise<CompanionHealthResponse> {
+  return companionFetch(baseUrl, "/health", undefined, token);
 }
 
 export function fetchCompanionConfig(
   baseUrl: string,
+  token?: string,
 ): Promise<{ config: CompanionRedactedConfig; t3: CompanionT3Status }> {
-  return companionFetch(baseUrl, "/api/config");
+  return companionFetch(baseUrl, "/api/config", undefined, token);
 }
 
 export function patchCompanionConfig(
   baseUrl: string,
   patch: Record<string, unknown>,
-): Promise<{ config: CompanionRedactedConfig }> {
-  return companionFetch(baseUrl, "/api/config", {
-    method: "PATCH",
-    body: JSON.stringify(patch),
-  });
+  token?: string,
+): Promise<{ config: CompanionRedactedConfig; t3?: CompanionT3Status }> {
+  return companionFetch(
+    baseUrl,
+    "/api/config",
+    {
+      method: "PATCH",
+      body: JSON.stringify(patch),
+    },
+    token,
+  );
 }
 
 export function testCompanionNtfy(
   baseUrl: string,
+  token?: string,
 ): Promise<{ ok: boolean; status?: number; error?: string }> {
-  return companionFetch(baseUrl, "/api/ntfy/test", { method: "POST" });
+  return companionFetch(baseUrl, "/api/ntfy/test", { method: "POST" }, token);
 }
 
 export function fetchCompanionMemories(
   baseUrl: string,
   query?: { scope?: string; search?: string },
+  token?: string,
 ): Promise<{ memories: CompanionMemoryRecord[] }> {
   const params = new URLSearchParams();
-  if (query?.scope && query.scope !== "all") params.set("scope", query.scope);
+  if (query?.scope && query?.scope !== "all") params.set("scope", query.scope);
   if (query?.search?.trim()) params.set("query", query.search.trim());
   const suffix = params.toString() ? `?${params}` : "";
-  return companionFetch(baseUrl, `/api/memories${suffix}`);
+  return companionFetch(baseUrl, `/api/memories${suffix}`, undefined, token);
 }
 
 export function createCompanionMemory(
@@ -227,58 +286,85 @@ export function createCompanionMemory(
     title: string;
     body: string;
   },
+  token?: string,
 ): Promise<{ memory: CompanionMemoryRecord }> {
-  return companionFetch(baseUrl, "/api/memories", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+  return companionFetch(
+    baseUrl,
+    "/api/memories",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    token,
+  );
 }
 
 export function deleteCompanionMemory(
   baseUrl: string,
   id: string,
   archive = false,
+  token?: string,
 ): Promise<unknown> {
   return companionFetch(
     baseUrl,
     `/api/memories/${encodeURIComponent(id)}${archive ? "?archive=1" : ""}`,
     { method: "DELETE" },
+    token,
   );
 }
 
-export function undoCompanionMemory(baseUrl: string, id: string): Promise<unknown> {
-  return companionFetch(baseUrl, `/api/memories/${encodeURIComponent(id)}/undo`, {
-    method: "POST",
-  });
+export function undoCompanionMemory(baseUrl: string, id: string, token?: string): Promise<unknown> {
+  return companionFetch(
+    baseUrl,
+    `/api/memories/${encodeURIComponent(id)}/undo`,
+    { method: "POST" },
+    token,
+  );
 }
 
 export function fetchCompanionDreams(
   baseUrl: string,
+  token?: string,
 ): Promise<{ reviews: CompanionDreamReview[] }> {
-  return companionFetch(baseUrl, "/api/dreams");
+  return companionFetch(baseUrl, "/api/dreams", undefined, token);
 }
 
 export function startCompanionDream(
   baseUrl: string,
   input: { scope: "main" | "project"; projectId?: string | null },
+  token?: string,
 ): Promise<{ review: CompanionDreamReview }> {
-  return companionFetch(baseUrl, "/api/dreams/start", {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+  return companionFetch(
+    baseUrl,
+    "/api/dreams/start",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+    token,
+  );
 }
 
 export function decideCompanionDreamProposal(
   baseUrl: string,
   proposalId: string,
   decision: "accept" | "dismiss" | "undo",
+  token?: string,
 ): Promise<{ proposal: CompanionDreamProposal }> {
-  return companionFetch(baseUrl, `/api/dreams/proposals/${encodeURIComponent(proposalId)}/decide`, {
-    method: "POST",
-    body: JSON.stringify({ decision }),
-  });
+  return companionFetch(
+    baseUrl,
+    `/api/dreams/proposals/${encodeURIComponent(proposalId)}/decide`,
+    {
+      method: "POST",
+      body: JSON.stringify({ decision }),
+    },
+    token,
+  );
 }
 
-export function fetchCompanionRoutingStatus(baseUrl: string): Promise<CompanionRoutingStatus> {
-  return companionFetch(baseUrl, "/api/routing/status");
+export function fetchCompanionRoutingStatus(
+  baseUrl: string,
+  token?: string,
+): Promise<CompanionRoutingStatus> {
+  return companionFetch(baseUrl, "/api/routing/status", undefined, token);
 }
