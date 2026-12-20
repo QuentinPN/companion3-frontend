@@ -1,4 +1,5 @@
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
+import { filterVisibleThreadListThreads } from "@t3tools/client-runtime/state/thread-list";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { msg, part, plural, useGT, useMessages } from "gt-react";
@@ -119,8 +120,9 @@ export function resolveProfileBadges(input: {
   readonly profiles: readonly SidebarProfile[];
   readonly projectGroups: readonly SidebarProjectSnapshot[];
   readonly threads: readonly EnvironmentThreadShell[];
-  readonly isListed: (thread: EnvironmentThreadShell) => boolean;
+  readonly delegatedUnderParent: ReadonlySet<string>;
   readonly lastVisitedAt: (thread: EnvironmentThreadShell) => string | null | undefined;
+  readonly now: string;
 }): ReadonlyMap<string | null, ProfileBadge> {
   const groupKeyByProject = new Map<string, string>();
   for (const group of input.projectGroups) {
@@ -150,10 +152,13 @@ export function resolveProfileBadges(input: {
     }
     tallies.set(key, tally);
   };
-  const now = new Date().toISOString();
-  for (const thread of input.threads) {
-    if (thread.archivedAt !== null || !input.isListed(thread)) continue;
-    if (effectiveSnoozed(thread, { now })) continue;
+  const visibleThreads = filterVisibleThreadListThreads(input.threads, {
+    delegatedUnderParent: input.delegatedUnderParent,
+  });
+  for (const thread of visibleThreads) {
+    if (thread.settledOverride === "settled" || effectiveSnoozed(thread, { now: input.now })) {
+      continue;
+    }
     const pill = resolveThreadStatusPill({
       thread: { ...thread, lastVisitedAt: input.lastVisitedAt(thread) },
     });
@@ -332,6 +337,8 @@ export function SidebarProfileBar({
   }, [hud]);
 
   const openEditor = (id: string, anchor: HTMLElement) => setEditing({ id, anchor });
+  const allProjectsLabel = gt`All projects`;
+  const allProjectsBadge = badges.get(null);
 
   return (
     <div
@@ -341,9 +348,19 @@ export function SidebarProfileBar({
       className="flex shrink-0 items-center gap-1 overflow-x-auto px-(--sidebar-content-inset) pt-1.5 pb-0.5 [scrollbar-width:none]"
     >
       <ProfileChip
-        label={gt`All projects`}
+        label={
+          allProjectsBadge ? (
+            <span className="flex flex-col gap-0.5">
+              <span>{allProjectsLabel}</span>
+              <BadgeSummary badge={allProjectsBadge} />
+            </span>
+          ) : (
+            allProjectsLabel
+          )
+        }
+        ariaLabel={allProjectsLabel}
         active={activeProfileId === null}
-        badge={activeProfileId === null ? undefined : badges.get(null)}
+        badge={activeProfileId === null ? undefined : allProjectsBadge}
         className="text-muted-foreground"
         onClick={() => switchTo(null)}
       >
