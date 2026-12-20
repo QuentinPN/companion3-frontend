@@ -271,6 +271,8 @@ import {
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { InboxSidebarRow } from "../fork/inbox/InboxSidebarRow";
 import { SidebarProjectRail } from "../fork/projectRail/SidebarProjectRail";
+import { collectUnreadProjectThreads } from "../fork/projectRail/projectRailStatus";
+import { resolveOpenFolderTarget, useOpenFolderCommand } from "../fork/openFolder/useOpenFolder";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
@@ -1129,7 +1131,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const clearSelection = useThreadSelectionStore((s) => s.clearSelection);
   const toggleThreadSelection = useThreadSelectionStore((s) => s.toggleThread);
   const rangeSelectTo = useThreadSelectionStore((s) => s.rangeSelectTo);
-  const acknowledgeWoke = useMarkThreadVisited();
+  const markThreadVisited = useMarkThreadVisited();
+  const openProjectFolder = useOpenFolderCommand();
   // A Settings or Usage modal keeps the thread behind it current.
   const routeTarget = useShownThreadRouteTarget().shownTarget;
   // Read matches, not location, so this agrees with the params routeTarget reads.
@@ -1552,12 +1555,33 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     ) => {
       const api = readLocalApi();
       if (!api) return;
+      const openFolderTarget = resolveOpenFolderTarget(group);
+      const unreadThreads = collectUnreadProjectThreads({
+        group,
+        threads: listedThreads,
+        delegatedUnderParent,
+        localLastVisitedAtById: threadLastVisitedAtById,
+        now: new Date().toISOString(),
+      });
       void (async () => {
         const clicked = await settlePromise(() =>
           api.contextMenu.show(
             [
               { id: "new-thread", label: gt`New thread` },
+              ...(openFolderTarget !== null
+                ? [
+                    {
+                      id: "open-folder",
+                      label: gt`Open project folder`,
+                      icon: "folder",
+                      disabled: openFolderTarget.disabled,
+                    },
+                  ]
+                : []),
               { id: "copy-path", label: gt`Copy path` },
+              ...(unreadThreads.length > 0
+                ? [{ id: "mark-read", label: gt`Mark as read`, icon: "check" }]
+                : []),
               ...(canPinProject(group)
                 ? [
                     group.pinned
@@ -1576,8 +1600,18 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           case "new-thread":
             startThreadInProjectFolder(group);
             return;
+          case "open-folder":
+            if (openFolderTarget && !openFolderTarget.disabled) {
+              openProjectFolder(openFolderTarget.environmentId, openFolderTarget.workspaceRoot);
+            }
+            return;
           case "copy-path":
             copyPathToClipboard(group.workspaceRoot, { path: group.workspaceRoot });
+            return;
+          case "mark-read":
+            for (const entry of unreadThreads) {
+              markThreadVisited(entry.ref, entry.visitedAt);
+            }
             return;
           case "pin":
           case "unpin":
@@ -3902,7 +3936,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           groups={visibleScopeGroups}
           scopeKeys={filterScopeKeys}
           allLabel={effectiveActiveProfile?.name}
-          threads={threads}
+          threads={listedThreads}
+          delegatedUnderParent={delegatedUnderParent}
+          snoozeNow={snoozeNow}
           onSetScopeKeys={setProjectScopeKeys}
           onToggleScopeKey={toggleProjectScopeKey}
           onAddProject={openAddProjectCommandPalette}
@@ -4368,7 +4404,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           onSnooze={attemptSnooze}
                           onUnsnooze={attemptUnsnooze}
                           onUnpin={attemptUnpin}
-                          onAcknowledgeWoke={acknowledgeWoke}
+                          onAcknowledgeWoke={markThreadVisited}
                           onFileDropThreads={handleFileDrop}
                         />
                       );

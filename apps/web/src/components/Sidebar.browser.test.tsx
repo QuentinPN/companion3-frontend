@@ -31,7 +31,7 @@ import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { AsyncResult } from "effect/reactivity";
 import { describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { act, fakeTimers, render, stubGlobal } from "../../test/render";
 import { openCommandPalette } from "../commandPaletteBus";
@@ -44,6 +44,7 @@ import { useNowMinute } from "../hooks/useNowMinute";
 import { __setClientSettingsForTests, getClientSettings } from "../hooks/useSettings";
 import { useThreadRouteTarget } from "../hooks/useThreadRouteTarget";
 import { I18nProvider } from "../i18n/I18nProvider";
+import { readLocalApi } from "../localApi";
 import {
   readEnvironmentServerConfigLoaded,
   readThreadShell,
@@ -53,6 +54,10 @@ import {
 } from "../state/entities";
 import { projectFaviconUrlAtom } from "../state/assets";
 import { useEnvironmentIdentities } from "../state/environments";
+import { readEnvironmentScope } from "../state/session";
+import { shellEnvironment } from "../state/shell";
+import { threadEnvironment } from "../state/threads";
+import { useAtomCommand } from "../state/use-atom-command";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useThreadRunningTerminalIds } from "../state/terminalSessions";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
@@ -77,6 +82,13 @@ vi.mock("../hooks/useNowMinute", { spy: true });
 vi.mock("../hooks/useThreadRouteTarget", { spy: true });
 vi.mock("./sidebar/SidebarThreadRow", { spy: true });
 vi.mock("../state/session", { spy: true });
+vi.mock(import("../state/use-atom-command"), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    useAtomCommand: vi.fn(actual.useAtomCommand) as typeof actual.useAtomCommand,
+  };
+});
 vi.mock("../state/use-orchestration-command", { spy: true });
 vi.mock("../localApi", { spy: true });
 vi.mock("../state/terminalSessions", { spy: true });
@@ -796,6 +808,302 @@ describe("sidebar render isolation", () => {
     expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
     expect(tile("local:/projects/p3")?.getAttribute("aria-pressed")).toBe("false");
     await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
+  });
+
+  it("shows distinct project rail badges, ignores settled/snoozed/delegated threads, and marks unread threads read", async () => {
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarProjectSortOrder: "manual" });
+
+    setForkExtensionEnabled("project-rail-sidebar", true);
+    stack.defer(() => setForkExtensionEnabled("project-rail-sidebar", false));
+
+    const previousScopeKeys = useUiStateStore.getState().sidebarProjectScopeKeys;
+    useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+    stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScopeKeys));
+
+    const pClean = project("clean");
+    const pDone = project("done");
+    const pInput = project("input");
+    const pApproval = project("approval");
+    const pWorking = project("working");
+    const completedRun = (
+      completedAt: string,
+    ): NonNullable<EnvironmentThreadShell["latestRun"]> => ({
+      runId: RunId.make(`run-${completedAt}`),
+      status: "completed",
+      requestedAt: "2026-12-20T20:00:00.000Z",
+      startedAt: "2026-12-20T20:00:05.000Z",
+      completedAt,
+      assistantMessageId: null,
+    });
+    const runningRuntime: NonNullable<EnvironmentThreadShell["runtime"]> = {
+      status: "running",
+      activeRunId: null,
+      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerName: null,
+      lastError: null,
+      lastErrorClass: null,
+      lastErrorCode: null,
+      usageLimitResetAt: null,
+      updatedAt: "2026-12-20T20:10:00.000Z",
+    };
+
+    const doneThread: EnvironmentThreadShell = {
+      ...threadShell(pDone.id, 2),
+      updatedAt: "2026-12-20T20:12:00.000Z",
+      lastVisitedAt: "2026-12-20T20:00:00.000Z",
+      latestRun: completedRun("2026-12-20T20:10:00.000Z"),
+    };
+    const allThreads: EnvironmentThreadShell[] = [
+      {
+        ...threadShell(pClean.id, 0),
+        settledOverride: "settled",
+        lastVisitedAt: "2026-12-20T20:00:00.000Z",
+        latestRun: completedRun("2026-12-20T20:10:00.000Z"),
+      },
+      {
+        ...threadShell(pClean.id, 1),
+        snoozedAt: "2026-12-20T20:00:00.000Z",
+        snoozedUntil: "2099-12-20T21:00:00.000Z",
+        lastVisitedAt: "2026-12-20T20:00:00.000Z",
+        latestRun: completedRun("2026-12-20T20:10:00.000Z"),
+      },
+      {
+        ...threadShell(pClean.id, 6),
+        lineage: {
+          parentThreadId: ThreadId.make("thread-0"),
+          relationshipToParent: "subagent",
+          rootThreadId: ThreadId.make("thread-0"),
+        },
+        lastVisitedAt: "2026-12-20T20:00:00.000Z",
+        latestRun: completedRun("2026-12-20T20:10:00.000Z"),
+      },
+      doneThread,
+      {
+        ...threadShell(pInput.id, 3),
+        hasPendingUserInput: true,
+      },
+      {
+        ...threadShell(pApproval.id, 4),
+        hasPendingApprovals: true,
+      },
+      {
+        ...threadShell(pWorking.id, 5),
+        runtime: runningRuntime,
+      },
+    ];
+
+    const listeners = new Set<() => void>();
+    const subscribe = (listener: () => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    };
+    let currentThreads = allThreads;
+    const visit = vi.fn(
+      async (args: {
+        environmentId: EnvironmentId;
+        input: { threadId: ThreadId; visitedAt: string };
+      }) => {
+        currentThreads = currentThreads.map((thread) =>
+          thread.id === args.input.threadId
+            ? { ...thread, lastVisitedAt: args.input.visitedAt }
+            : thread,
+        );
+        for (const listener of listeners) listener();
+        return AsyncResult.success(undefined);
+      },
+    );
+    let shownItems: ReadonlyArray<{ id: string; label: string; disabled?: boolean }> = [];
+    const showContextMenu = vi.fn(
+      async (items: ReadonlyArray<{ id: string; label: string; disabled?: boolean }>) => {
+        shownItems = items;
+        return "mark-read";
+      },
+    );
+    const actualUseAtomCommand = vi.mocked(useAtomCommand).getMockImplementation()!;
+
+    vi.mocked(useNowMinute).mockReturnValue("2026-12-20T20:30");
+    vi.mocked(useProjects).mockReturnValue([pClean, pDone, pInput, pApproval, pWorking]);
+    vi.mocked(useQuietThreadShells).mockImplementation(() =>
+      useSyncExternalStore(subscribe, () => currentThreads),
+    );
+    vi.mocked(readEnvironmentServerConfigLoaded).mockReturnValue(true);
+    vi.mocked(readThreadShell).mockImplementation(
+      (ref) => currentThreads.find((thread) => thread.id === ref.threadId) ?? null,
+    );
+    vi.mocked(useAtomCommand).mockImplementation((command, options) =>
+      command === threadEnvironment.visit
+        ? (visit as never)
+        : actualUseAtomCommand(command, options),
+    );
+    vi.mocked(readLocalApi).mockReturnValue({
+      contextMenu: { show: showContextMenu },
+    } as never);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: { environmentId: pClean.environmentId, projectId: pClean.id },
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+    stack.defer(() => {
+      vi.mocked(useNowMinute).mockReset();
+      vi.mocked(useProjects).mockReset();
+      vi.mocked(useQuietThreadShells).mockReset();
+      vi.mocked(readEnvironmentServerConfigLoaded).mockReset();
+      vi.mocked(readThreadShell).mockReset();
+      vi.mocked(useAtomCommand).mockReset();
+      vi.mocked(useAtomCommand).mockImplementation(actualUseAtomCommand);
+      vi.mocked(readLocalApi).mockReset();
+      vi.mocked(useThreadRouteTarget).mockReset();
+      vi.mocked(useHandleNewThread).mockReset();
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <div className="flex h-[640px] w-[19.5rem] min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
+      </SidebarProvider>,
+    );
+    const rail = screen.getByTestId("sidebar-project-rail").element();
+    const badgeOf = (key: string) =>
+      rail
+        .querySelector(`[data-project-rail-item="${key}"] [data-project-rail-badge]`)
+        ?.getAttribute("data-project-rail-badge") ?? null;
+
+    await expect.element(screen.getByTestId("sidebar-project-rail")).toBeVisible();
+    expect(badgeOf("local:/projects/clean")).toBeNull();
+    expect(badgeOf("local:/projects/done")).toBe("done");
+    expect(badgeOf("local:/projects/input")).toBe("input");
+    expect(badgeOf("local:/projects/approval")).toBe("approval");
+    expect(badgeOf("local:/projects/working")).toBe("working");
+
+    const doneTile = rail.querySelector<HTMLButtonElement>(
+      '[data-project-rail-item="local:/projects/done"]',
+    )!;
+    await act(() => {
+      doneTile.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    });
+    await vi.waitFor(() => expect(showContextMenu).toHaveBeenCalledTimes(1));
+    expect(shownItems.map((item) => item.id)).toContain("mark-read");
+    await vi.waitFor(() =>
+      expect(visit).toHaveBeenCalledExactlyOnceWith({
+        environmentId: doneThread.environmentId,
+        input: { threadId: doneThread.id, visitedAt: "2026-12-20T20:12:00.000Z" },
+      }),
+    );
+    await vi.waitFor(() => expect(badgeOf("local:/projects/done")).toBeNull());
+  });
+
+  it("shows Open project folder in project context menu only when open-folder is enabled", async () => {
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarProjectSortOrder: "manual" });
+
+    setForkExtensionEnabled("project-rail-sidebar", true);
+    setForkExtensionEnabled("open-folder", true);
+    stack.defer(() => {
+      setForkExtensionEnabled("project-rail-sidebar", false);
+      setForkExtensionEnabled("open-folder", true);
+    });
+
+    const p1 = project("p1");
+    const openInEditor = vi.fn(async () => AsyncResult.success(undefined));
+    let shownItems: ReadonlyArray<{ id: string; label: string; disabled?: boolean }> = [];
+    const showContextMenu = vi.fn(
+      async (items: ReadonlyArray<{ id: string; label: string; disabled?: boolean }>) => {
+        shownItems = items;
+        return "open-folder";
+      },
+    );
+    const actualUseAtomCommand = vi.mocked(useAtomCommand).getMockImplementation()!;
+
+    vi.mocked(useNowMinute).mockReturnValue("2026-12-20T20:30");
+    vi.mocked(useProjects).mockReturnValue([p1]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(p1.id, 0)]);
+    vi.mocked(readEnvironmentScope).mockReturnValue(true);
+    vi.mocked(useAtomCommand).mockImplementation((command, options) =>
+      command === shellEnvironment.openInEditor
+        ? (openInEditor as never)
+        : actualUseAtomCommand(command, options),
+    );
+    vi.mocked(readLocalApi).mockReturnValue({
+      contextMenu: { show: showContextMenu },
+    } as never);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: { environmentId: p1.environmentId, projectId: p1.id },
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+    stack.defer(() => {
+      vi.mocked(useNowMinute).mockReset();
+      vi.mocked(useProjects).mockReset();
+      vi.mocked(useQuietThreadShells).mockReset();
+      vi.mocked(readEnvironmentScope).mockReset();
+      vi.mocked(useAtomCommand).mockReset();
+      vi.mocked(useAtomCommand).mockImplementation(actualUseAtomCommand);
+      vi.mocked(readLocalApi).mockReset();
+      vi.mocked(useThreadRouteTarget).mockReset();
+      vi.mocked(useHandleNewThread).mockReset();
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <div className="flex h-[640px] w-[19.5rem] min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
+      </SidebarProvider>,
+    );
+    const tile = screen
+      .getByTestId("sidebar-project-rail")
+      .element()
+      .querySelector<HTMLButtonElement>('[data-project-rail-item="local:/projects/p1"]')!;
+
+    await act(() => {
+      tile.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    });
+    await vi.waitFor(() => expect(showContextMenu).toHaveBeenCalledTimes(1));
+    expect(shownItems.find((item) => item.id === "open-folder")).toMatchObject({
+      label: "Open project folder",
+      disabled: false,
+    });
+    await vi.waitFor(() =>
+      expect(openInEditor).toHaveBeenCalledExactlyOnceWith({
+        environmentId: p1.environmentId,
+        input: { cwd: p1.workspaceRoot, editor: "file-manager" },
+      }),
+    );
+
+    setForkExtensionEnabled("open-folder", false);
+    await act(() => {
+      tile.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+    });
+    await vi.waitFor(() => expect(showContextMenu).toHaveBeenCalledTimes(2));
+    expect(shownItems.some((item) => item.id === "open-folder")).toBe(false);
   });
 
   it("only re-renders affected thread rows when switching threads", async () => {
