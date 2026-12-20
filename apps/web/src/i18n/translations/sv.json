@@ -7899,6 +7899,7 @@
   "67869bdb794465ef": "Sökresultat för trådar",
   "234faf7d865dd9e7": "Kunde inte söka i trådmeddelanden",
   "783b07af89f80cc1": "Inga trådar hittades",
+  "6a35cece5f412341": ["Inga projekt i ", ["profile"], " ännu"],
   "ca631f58b4dc43da": "Inga aktiva trådar i de här projekten",
   "90ed733a01d81862": ["Inga aktiva trådar i ", ["project"]],
   "88ebc386a522f422": "Inga trådar i de här projekten än",
@@ -7921,6 +7922,7 @@
   "663f4b255cfd45d7": "Klara",
   "3fa8f2db539948b2": "Läser in",
   "b655b62eded46c1a": "Kunde inte läsa in äldre trådar. Försök igen",
+  "64ae075b900c347b": "Högerklicka på ikonen nedan för att lägga till",
   "08ff4b5e32bc46b8": "Inga matchande projekt.",
   "6392f9e0f61ae70c": "Inga projekt än",
   "19df05d390e2c3ae": "Visa alla projekt",
@@ -8754,6 +8756,8 @@
   "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
   "8bd7c4a230951341": "Board",
   "01861844887170a6": "En tavla i helfönster med dina trådar i kolumner: behöver dig, arbetar, under granskning, klara, misslyckade. Öppnas med Ctrl+Shift+Y, med knappen bredvid sidofältets projektfilter eller i Inbox.",
+  "6f39d95a6c0b8a1a": "Sidopanelprofiler",
+  "8c81db8b215559c0": "Webbläsarliknande profilrad längst ned i sidopanelen för att gruppera och växla projektomfång.",
   "6fb0c85fbb29fa23": "Inbox-vy",
   "4321763906de790b": "Båda",
   "76761b7ac7ebd970": "Beslut",
@@ -21259,7 +21263,7 @@
   "c5fe746ec731243f": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren tal meddela läs upp meddelanden aktivitet steg",
   "6a6e92b79568d715": "tillgänglighet a11y skärmläsare nvda jaws voiceover orca skärmläsaren fönstertitel fliktitel alt tab aktivitetsfält trådstatus ordning arbetar godkännande",
   "88a0f175a2ee5030": "beta dela gäst bjud in länk kollega titta t3 connect tunnel",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles sidopanel profiler update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta arbetsflöde workflow beständiga körningar automatisering steg schema webhook mapp",
   "ad9c3407cab83d7a": "arbetsflöde historik lagring ta bort gamla överhoppade körningar webhook workflow history retention skipped runs",
@@ -23032,6 +23036,22 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "0a39a2f3a59e789d": "Dubbelklicka eller högerklicka för att redigera",
+  "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " väntar på dig"],
+        "other": [["count"], " väntar på dig"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "Profilnamn",
+  "08743794f3ed21ca": "Profilfärg",
+  "4fa6fc3f5dc00dd9": "Projekt (inga ännu)",
+  "dda0b75fc5854fda": "Ta bort",
   "79183ccad52902e4": "Terminalinmatning",
   "44d5235a44eca3e1": "Terminalens rullningshistorik",
   "b10c32722fb81062": ["Bild ", ["number"]],

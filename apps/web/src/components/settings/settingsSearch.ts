@@ -664,7 +664,9 @@ const SETTINGS_SEARCH_ITEMS = [
     title: msg("Extensions"),
     to: "/settings/extensions",
     searchTerms: [
-      msg("fork hide image chip confirm stop cache timer open folder board kanban update rebase"),
+      msg(
+        "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles update rebase",
+      ),
     ],
   },
   {

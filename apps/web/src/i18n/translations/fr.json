@@ -8008,6 +8008,7 @@
   "67869bdb794465ef": "Résultats de la recherche de fils",
   "234faf7d865dd9e7": "Impossible de rechercher dans les messages des fils",
   "783b07af89f80cc1": "Aucun fil trouvé",
+  "6a35cece5f412341": ["Aucun projet dans ", ["profile"], " pour l'instant"],
   "ca631f58b4dc43da": "Aucun fil actif dans ces projets",
   "90ed733a01d81862": ["Aucun fil actif dans ", ["project"]],
   "88ebc386a522f422": "Pas encore de fil dans ces projets",
@@ -8030,6 +8031,7 @@
   "663f4b255cfd45d7": "Clos",
   "3fa8f2db539948b2": "Chargement",
   "b655b62eded46c1a": "Impossible de charger les fils plus anciens. Réessayer",
+  "64ae075b900c347b": "Clic droit sur son icône ci-dessous pour en ajouter",
   "08ff4b5e32bc46b8": "Aucun projet correspondant.",
   "6392f9e0f61ae70c": "Pas encore de projet",
   "19df05d390e2c3ae": "Afficher tous les projets",
@@ -8855,6 +8857,8 @@
   "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
   "8bd7c4a230951341": "Board",
   "01861844887170a6": "Un tableau plein écran de vos fils en colonnes : vous attendent, en cours, en revue, prêts, en échec. S’ouvre avec Ctrl+Shift+Y, avec le bouton à côté du filtre de projet de la barre latérale, ou dans Inbox.",
+  "6f39d95a6c0b8a1a": "Profils de la barre latérale",
+  "8c81db8b215559c0": "Barre de profils façon navigateur en bas de la barre latérale pour regrouper et changer de projets.",
   "6fb0c85fbb29fa23": "Vue de l'Inbox",
   "4321763906de790b": "Les deux",
   "76761b7ac7ebd970": "Décisions",
@@ -21489,7 +21493,7 @@
   "c5fe746ec731243f": "accessibilité a11y lecteur d’écran nvda jaws voiceover orca narrateur synthèse vocale annoncer lire à voix haute messages activité étapes",
   "6a6e92b79568d715": "accessibilité a11y lecteur d’écran nvda jaws voiceover orca narrateur titre de fenêtre titre d’onglet alt tab barre des tâches statut du fil ordre en cours approbation",
   "88a0f175a2ee5030": "bêta partager invité invitation lien coéquipier regarder t3 connect tunnel",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profils barre latérale update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "bêta workflow exécutions durables automatisation étapes planification webhook dossier",
   "ad9c3407cab83d7a": "workflow historique rétention supprimer anciennes exécutions ignorées webhook history retention skipped runs",
@@ -23298,6 +23302,22 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "0a39a2f3a59e789d": "Double-clic ou clic droit pour modifier",
+  "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " vous attend"],
+        "other": [["count"], " vous attendent"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "Nom du profil",
+  "08743794f3ed21ca": "Couleur du profil",
+  "4fa6fc3f5dc00dd9": "Projets (aucun pour l'instant)",
+  "dda0b75fc5854fda": "Supprimer",
   "79183ccad52902e4": "Saisie du terminal",
   "44d5235a44eca3e1": "Historique du terminal",
   "b10c32722fb81062": ["Diapositive ", ["number"]],

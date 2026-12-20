@@ -7961,6 +7961,7 @@
   "67869bdb794465ef": "Resultados de búsqueda de hilos",
   "234faf7d865dd9e7": "No se pudo buscar en los mensajes de los hilos",
   "783b07af89f80cc1": "No se encontraron hilos",
+  "6a35cece5f412341": ["Aún no hay proyectos en ", ["profile"]],
   "ca631f58b4dc43da": "No hay hilos activos en estos proyectos",
   "90ed733a01d81862": ["No hay hilos activos en ", ["project"]],
   "88ebc386a522f422": "Aún no hay hilos en estos proyectos",
@@ -7983,6 +7984,7 @@
   "663f4b255cfd45d7": "Resueltos",
   "3fa8f2db539948b2": "Cargando",
   "b655b62eded46c1a": "No se pudieron cargar los hilos anteriores. Reintentar",
+  "64ae075b900c347b": "Haz clic derecho en su icono abajo para añadir algunos",
   "08ff4b5e32bc46b8": "No hay proyectos que coincidan.",
   "6392f9e0f61ae70c": "Aún no hay proyectos",
   "19df05d390e2c3ae": "Mostrar todos los proyectos",
@@ -8805,6 +8807,8 @@
   "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
   "8bd7c4a230951341": "Board",
   "01861844887170a6": "Un tablero a ventana completa con tus hilos en columnas: te necesitan, en curso, en revisión, listos, con error. Se abre con Ctrl+Shift+Y, con el botón junto al filtro de proyectos de la barra lateral o dentro de Inbox.",
+  "6f39d95a6c0b8a1a": "Perfiles de la barra lateral",
+  "8c81db8b215559c0": "Barra de perfiles estilo navegador en la parte inferior de la barra lateral para agrupar y cambiar ámbitos de proyecto.",
   "6fb0c85fbb29fa23": "Vista de Inbox",
   "4321763906de790b": "Ambos",
   "76761b7ac7ebd970": "Decisiones",
@@ -21358,7 +21362,7 @@
   "c5fe746ec731243f": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador voz anunciar leer en voz alta mensajes actividad pasos",
   "6a6e92b79568d715": "accesibilidad a11y lector de pantalla nvda jaws voiceover orca narrador título de ventana título de pestaña alt tab barra de tareas estado del hilo orden en curso aprobación",
   "88a0f175a2ee5030": "beta compartir invitado invitar enlace compañero ver t3 connect túnel",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfiles barra lateral update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta flujo de trabajo workflow ejecuciones duraderas automatización pasos programación webhook carpeta",
   "ad9c3407cab83d7a": "workflow flujo historial retención eliminar antiguas ejecuciones omitidas webhook history retention skipped runs",
@@ -23180,6 +23184,22 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "0a39a2f3a59e789d": "Haz doble clic o clic derecho para editar",
+  "4f94fdfb0f0fb1aa": ["Perfil ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " te necesita"],
+        "other": [["count"], " te necesitan"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "Nombre del perfil",
+  "08743794f3ed21ca": "Color del perfil",
+  "4fa6fc3f5dc00dd9": "Proyectos (ninguno aún)",
+  "dda0b75fc5854fda": "Eliminar",
   "79183ccad52902e4": "Entrada de la terminal",
   "44d5235a44eca3e1": "Historial de desplazamiento de la terminal",
   "b10c32722fb81062": ["Diapositiva ", ["number"]],

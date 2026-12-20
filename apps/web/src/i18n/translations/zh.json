@@ -7300,6 +7300,7 @@
   "67869bdb794465ef": "会话搜索结果",
   "234faf7d865dd9e7": "无法搜索会话消息",
   "783b07af89f80cc1": "未找到会话",
+  "6a35cece5f412341": [["profile"], " 中还没有项目"],
   "ca631f58b4dc43da": "这些项目中没有活跃会话",
   "90ed733a01d81862": [["project"], " 中没有活跃会话"],
   "88ebc386a522f422": "这些项目中暂无会话",
@@ -7321,6 +7322,7 @@
   "663f4b255cfd45d7": "已搞定",
   "3fa8f2db539948b2": "加载中",
   "b655b62eded46c1a": "无法加载更早的会话，点击重试",
+  "64ae075b900c347b": "右键单击下方图标即可添加",
   "08ff4b5e32bc46b8": "没有匹配的项目。",
   "6392f9e0f61ae70c": "暂无项目",
   "19df05d390e2c3ae": "显示所有项目",
@@ -8035,6 +8037,8 @@
   "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
   "8bd7c4a230951341": "Board",
   "01861844887170a6": "以全窗口看板按列显示你的会话：等你处理、进行中、审查中、就绪、失败。可通过 Ctrl+Shift+Y、侧边栏项目筛选器旁的按钮打开，或在 Inbox 中查看。",
+  "6f39d95a6c0b8a1a": "侧边栏配置文件",
+  "8c81db8b215559c0": "在侧边栏底部显示浏览器风格的配置文件栏，用于分组和切换项目范围。",
   "6fb0c85fbb29fa23": "Inbox 视图",
   "4321763906de790b": "两者",
   "76761b7ac7ebd970": "决策",
@@ -19976,7 +19980,7 @@
   "c5fe746ec731243f": "无障碍 a11y 屏幕阅读器 nvda jaws voiceover orca 讲述人 语音 播报 朗读 消息 活动 步骤",
   "6a6e92b79568d715": "无障碍 a11y 屏幕阅读器 nvda jaws voiceover orca 讲述人 窗口标题 标签页标题 alt tab 任务栏 会话状态 顺序 运行中 批准",
   "88a0f175a2ee5030": "测试版 共享 访客 邀请 链接 队友 观看 t3 connect 隧道",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 侧边栏 配置文件 update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "测试版 工作流 workflow 持久 运行 自动化 步骤 计划 webhook 文件夹",
   "ad9c3407cab83d7a": "工作流 历史 保留 删除 旧的 已跳过 运行 webhook workflow history retention skipped runs",
@@ -21632,6 +21636,21 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "0a39a2f3a59e789d": "双击或右键单击以编辑",
+  "4f94fdfb0f0fb1aa": ["配置文件 ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], " 项需要你处理"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "配置文件名称",
+  "08743794f3ed21ca": "配置文件颜色",
+  "4fa6fc3f5dc00dd9": "项目（暂无）",
+  "dda0b75fc5854fda": "删除",
   "79183ccad52902e4": "终端输入",
   "44d5235a44eca3e1": "终端回滚缓冲",
   "b10c32722fb81062": ["幻灯片 ", ["number"]],

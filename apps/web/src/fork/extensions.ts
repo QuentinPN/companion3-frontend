@@ -43,6 +43,13 @@ export const FORK_EXTENSIONS = [
     ),
   },
   {
+    id: "sidebar-profiles",
+    name: msg("Sidebar profiles"),
+    description: msg(
+      "Browser-style profile bar at the bottom of the sidebar to group and switch project scopes.",
+    ),
+  },
+  {
     id: "frontend-updates",
     name: msg("Custom frontend update notice"),
     description: msg(

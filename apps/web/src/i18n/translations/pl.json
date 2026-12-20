@@ -8735,6 +8735,7 @@
   "67869bdb794465ef": "Wyniki wyszukiwania wątków",
   "234faf7d865dd9e7": "Nie udało się przeszukać wiadomości wątków",
   "783b07af89f80cc1": "Nie znaleziono wątków",
+  "6a35cece5f412341": ["Brak projektów w profilu ", ["profile"]],
   "ca631f58b4dc43da": "Brak aktywnych wątków w tych projektach",
   "90ed733a01d81862": ["Brak aktywnych wątków w ", ["project"]],
   "88ebc386a522f422": "Nie ma jeszcze wątków w tych projektach",
@@ -8759,6 +8760,7 @@
   "663f4b255cfd45d7": "Dokończone",
   "3fa8f2db539948b2": "Wczytywanie",
   "b655b62eded46c1a": "Nie udało się wczytać starszych wątków. Ponów",
+  "64ae075b900c347b": "Kliknij prawym przyciskiem jego ikonę poniżej, aby dodać",
   "08ff4b5e32bc46b8": "Brak pasujących projektów.",
   "6392f9e0f61ae70c": "Nie ma jeszcze projektów",
   "19df05d390e2c3ae": "Pokaż wszystkie projekty",
@@ -9749,6 +9751,8 @@
   "24f2f9097162b097": "Add buttons that open a project's folder, or its thread's worktree, in the file manager.",
   "8bd7c4a230951341": "Board",
   "01861844887170a6": "Tablica na całe okno z wątkami w kolumnach: potrzebują ciebie, w toku, w recenzji, gotowe, nieudane. Otwiera się skrótem Ctrl+Shift+Y, przyciskiem obok filtra projektów na pasku bocznym lub w Inbox.",
+  "6f39d95a6c0b8a1a": "Profile paska bocznego",
+  "8c81db8b215559c0": "Pasek profili w stylu przeglądarki u dołu paska bocznego do grupowania i przełączania zakresów projektów.",
   "6fb0c85fbb29fa23": "Widok Inbox",
   "4321763906de790b": "Oba",
   "76761b7ac7ebd970": "Decyzje",
@@ -22911,7 +22915,7 @@
   "c5fe746ec731243f": "dostępność a11y czytnik ekranu nvda jaws voiceover orca narrator mowa ogłaszaj czytaj na głos wiadomości aktywność kroki",
   "6a6e92b79568d715": "dostępność a11y czytnik ekranu nvda jaws voiceover orca narrator tytuł okna tytuł karty alt tab pasek zadań status wątku kolejność praca zatwierdzenie",
   "88a0f175a2ee5030": "beta udostępnianie gość zaproszenie link współpracownik oglądaj t3 connect tunel",
-  "29336fae7db2d55a": "fork hide image chip confirm stop cache timer open folder board kanban update rebase",
+  "f441be16e458bee7": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profile paska bocznego update rebase",
   "a8e67d12aacfe7b7": "c3 companion3 daemon ntfy memory memories dream routing pools quota mcp",
   "250a9fc4b7e8bbda": "beta przepływ pracy trwałe uruchomienia automatyzacja kroki harmonogram webhook folder",
   "ad9c3407cab83d7a": "workflow przepływ pracy historia retencja usuwanie stare pominięte uruchomienia webhook",
@@ -24857,6 +24861,24 @@
   "61614e2b8c9981f2": "Open worktree",
   "fed9216711f09ad6": ["Open worktree: ", ["path"]],
   "a07efd5b39c8254d": ["Open ", ["project"], " folder"],
+  "0a39a2f3a59e789d": "Kliknij dwukrotnie lub prawym przyciskiem, aby edytować",
+  "4f94fdfb0f0fb1aa": ["Profil ", ["number"]],
+  "eb61a3b5f74c6a29": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " wymagają uwagi"],
+        "many": [["count"], " wymaga uwagi"],
+        "one": [["count"], " wymaga uwagi"],
+        "other": [["count"], " wymaga uwagi"]
+      }
+    ]
+  ],
+  "970b485c0df86bbd": "Nazwa profilu",
+  "08743794f3ed21ca": "Kolor profilu",
+  "4fa6fc3f5dc00dd9": "Projekty (jeszcze brak)",
+  "dda0b75fc5854fda": "Usuń",
   "79183ccad52902e4": "Wejście terminala",
   "44d5235a44eca3e1": "Historia przewijania terminala",
   "b10c32722fb81062": ["Slajd ", ["number"]],
