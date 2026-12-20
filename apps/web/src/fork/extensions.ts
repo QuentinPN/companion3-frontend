@@ -39,7 +39,7 @@ export const FORK_EXTENSIONS = [
     id: "kanban",
     name: msg("Board"),
     description: msg(
-      "A full-window board of your threads in columns: needs you, working, in review, ready, failed. Opens with Ctrl+Shift+Y or the button beside the sidebar's project filter.",
+      "A full-window board of your threads in columns: needs you, working, in review, ready, failed. Opens with Ctrl+Shift+Y, the button beside the sidebar's project filter, or inside Inbox.",
     ),
   },
   {

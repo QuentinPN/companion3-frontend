@@ -27,9 +27,15 @@ export function useLimitWindows(now: number): readonly LimitPoolWindow[] {
 }
 
 /** One small ring per usage window with the percent spent in the middle. Nothing without limits. */
-export function BoardUsageRings({ now }: { readonly now: number }) {
+export function BoardUsageRings({
+  now,
+  compact = false,
+}: {
+  readonly now: number;
+  readonly compact?: boolean;
+}) {
   const windows = useLimitWindows(now);
-  return windows.length > 0 ? <UsageRings windows={windows} now={now} /> : null;
+  return windows.length > 0 ? <UsageRings windows={windows} now={now} compact={compact} /> : null;
 }
 
 /** Where on a ring, from its top and clockwise, even spending would be by now. */

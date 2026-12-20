@@ -84,7 +84,7 @@ export function BoardCardView({
       type="button"
       onClick={() => onOpen(card)}
       // Offscreen cards in a long column skip layout and paint.
-      className="flex flex-none cursor-pointer flex-col gap-2 rounded-lg border bg-card p-2.5 text-left text-card-foreground [contain-intrinsic-size:auto_5.5rem] [content-visibility:auto] hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      className="flex flex-none cursor-pointer flex-col gap-2 rounded-lg border border-border/80 bg-card p-2.5 text-left text-card-foreground shadow-2xs transition-colors [contain-intrinsic-size:auto_5.5rem] [content-visibility:auto] hover:border-border hover:bg-accent/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
       <span className="line-clamp-2 text-sm leading-snug font-medium">
         {card.unread ? (
