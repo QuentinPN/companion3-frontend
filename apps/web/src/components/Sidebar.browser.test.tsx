@@ -810,6 +810,124 @@ describe("sidebar render isolation", () => {
     await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
   });
 
+  it("picks, saves, replaces with emoji, and removes a profile icon from the profile editor", async () => {
+    using stack = new DisposableStack();
+    const style = document.createElement("style");
+    style.textContent = appCss;
+    document.head.append(style);
+    stack.defer(() => style.remove());
+
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({ ...DEFAULT_CLIENT_SETTINGS, sidebarProjectSortOrder: "manual" });
+
+    setForkExtensionEnabled("sidebar-profiles", true);
+    stack.defer(() => setForkExtensionEnabled("sidebar-profiles", false));
+
+    const previousScopeKeys = useUiStateStore.getState().sidebarProjectScopeKeys;
+    useUiStateStore.getState().setSidebarProjectScopeKeys([]);
+    stack.defer(() => useUiStateStore.getState().setSidebarProjectScopeKeys(previousScopeKeys));
+
+    const previousProfiles = useSidebarProfilesStore.getState();
+    useSidebarProfilesStore.setState({
+      profiles: [
+        {
+          id: "profile-work",
+          name: "Work",
+          color: "blue",
+          projectKeys: ["local:/projects/p1"],
+        },
+      ],
+      activeProfileId: null,
+    });
+    stack.defer(() =>
+      useSidebarProfilesStore.setState({
+        profiles: previousProfiles.profiles,
+        activeProfileId: previousProfiles.activeProfileId,
+      }),
+    );
+
+    const p1 = project("p1");
+    vi.mocked(useNowMinute).mockReturnValue("2026-01-01T00:00");
+    vi.mocked(useProjects).mockReturnValue([p1]);
+    vi.mocked(useQuietThreadShells).mockReturnValue([threadShell(p1.id, 1)]);
+    vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: { environmentId: p1.environmentId, projectId: p1.id },
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef: null,
+    });
+    stack.defer(() => {
+      vi.mocked(useNowMinute).mockReset();
+      vi.mocked(useProjects).mockReset();
+      vi.mocked(useQuietThreadShells).mockReset();
+      vi.mocked(useThreadRouteTarget).mockReset();
+      vi.mocked(useHandleNewThread).mockReset();
+    });
+
+    await using screen = await render(
+      <SidebarProvider>
+        <div className="flex h-[640px] w-[19.5rem] min-w-0 flex-col overflow-hidden">
+          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+        </div>
+      </SidebarProvider>,
+    );
+
+    const profileChip = () =>
+      screen.container.querySelector<HTMLButtonElement>(
+        `[data-sidebar-profile-bar] button[aria-label="Work"]`,
+      )!;
+    await expect.element(profileChip()).toHaveTextContent("W");
+
+    await userEvent.click(profileChip(), { button: "right" });
+    const nameInput = page.getByRole("textbox", { name: "Profile name" });
+    await expect.element(nameInput).toBeVisible();
+    await userEvent.click(page.getByRole("button", { name: "Choose profile icon" }));
+
+    const dialog = page.getByRole("dialog", { name: "Choose profile icon" });
+    await expect.element(dialog).toBeVisible();
+    await expect.element(nameInput).not.toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("button", { name: "Emerald" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Briefcase" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Save icon" }));
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "emerald",
+      icon: { kind: "lucide", name: "briefcase", color: "emerald" },
+    });
+    await expect.element(nameInput).toBeVisible();
+    await expect.element(profileChip()).toHaveTextContent("");
+    expect(profileChip().className).toContain("text-emerald-");
+
+    await userEvent.click(page.getByRole("button", { name: "Choose profile icon" }));
+    await expect.element(dialog).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Emoji" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Rocket" }));
+    await userEvent.click(dialog.getByRole("button", { name: "Save icon" }));
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(useSidebarProfilesStore.getState().profiles[0]).toMatchObject({
+      color: "emerald",
+      icon: { kind: "emoji", emoji: "🚀" },
+    });
+    await expect.element(profileChip()).toHaveTextContent("🚀");
+    await expect.element(nameInput).toBeVisible();
+
+    await userEvent.click(page.getByRole("button", { name: "Choose profile icon" }));
+    await expect.element(dialog).toBeVisible();
+    await userEvent.click(dialog.getByRole("button", { name: "Remove icon" }));
+
+    await expect.element(dialog).not.toBeInTheDocument();
+    expect(useSidebarProfilesStore.getState().profiles[0]?.icon).toBeUndefined();
+    await expect.element(profileChip()).toHaveTextContent("W");
+    await expect.element(nameInput).toBeVisible();
+  });
+
   it("shows distinct project rail badges, ignores settled/snoozed/delegated threads, and marks unread threads read", async () => {
     using stack = new DisposableStack();
     const style = document.createElement("style");
