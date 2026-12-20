@@ -126,15 +126,13 @@ const isToggleClick = (event: ReactMouseEvent) => event.metaKey || event.ctrlKey
 type RailItemProps = {
   group: SidebarProjectSnapshot;
   selected: boolean;
-  /** This project is the whole filter, so clicking it again shows every project. */
-  onlySelected: boolean;
   badgeKind: ProjectRailBadgeKind | null;
   attentionCount: number;
   failedCount: number;
   doneCount: number;
   wokeCount: number;
   workingCount: number;
-  onSetScopeKeys: (keys: readonly string[]) => void;
+  onSelectProject: (group: SidebarProjectSnapshot) => void;
   onToggleScopeKey: (key: string) => void;
   onContextMenu: (
     group: SidebarProjectSnapshot,
@@ -184,7 +182,7 @@ const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailI
                 props.onToggleScopeKey(group.projectKey);
                 return;
               }
-              props.onSetScopeKeys(props.onlySelected ? [] : [group.projectKey]);
+              props.onSelectProject(group);
             }}
             onContextMenu={(event) => {
               event.preventDefault();
@@ -212,7 +210,7 @@ const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailI
 
 /**
  * A narrow column of project monograms beside the thread list. A project filters the list to its
- * threads; a modifier click adds it to the filter, and All clears it.
+ * threads and opens a new thread there; a modifier click toggles it in the filter, and All clears it.
  */
 export function SidebarProjectRail(props: {
   className?: string | undefined;
@@ -225,6 +223,7 @@ export function SidebarProjectRail(props: {
   delegatedUnderParent: ReadonlySet<string>;
   snoozeNow: string;
   onSetScopeKeys: (keys: readonly string[]) => void;
+  onSelectProject: (group: SidebarProjectSnapshot) => void;
   onToggleScopeKey: (key: string) => void;
   onAddProject: () => void;
   onContextMenu: (
@@ -282,14 +281,13 @@ export function SidebarProjectRail(props: {
               key={group.projectKey}
               group={group}
               selected={selected}
-              onlySelected={selected && props.scopeKeys.length === 1}
               badgeKind={badge?.kind ?? null}
               attentionCount={badge?.attention ?? 0}
               failedCount={badge?.failed ?? 0}
               doneCount={badge?.done ?? 0}
               wokeCount={badge?.woke ?? 0}
               workingCount={badge?.working ?? 0}
-              onSetScopeKeys={props.onSetScopeKeys}
+              onSelectProject={props.onSelectProject}
               onToggleScopeKey={props.onToggleScopeKey}
               onContextMenu={props.onContextMenu}
             />

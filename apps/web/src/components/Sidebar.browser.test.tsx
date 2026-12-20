@@ -555,6 +555,7 @@ describe("sidebar render isolation", () => {
       project(`project-${String(index).padStart(3, "0")}`),
     );
     const threads = Array.from({ length: 4 }, (_, index) => threadShell(projects[0]!.id, index));
+    const handleNewThread = vi.fn().mockResolvedValue(null);
 
     vi.mocked(useNowMinute).mockReturnValue("2026-01-01T00:00");
     vi.mocked(useProjects).mockReturnValue(projects);
@@ -568,7 +569,7 @@ describe("sidebar render isolation", () => {
         projectId: projects[0]!.id,
       },
       defaultProjectFallbackReady: true,
-      handleNewThread: vi.fn().mockResolvedValue(null),
+      handleNewThread,
       routeDraftId: null,
       routeThreadRef: null,
     });
@@ -622,23 +623,30 @@ describe("sidebar render isolation", () => {
     await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
     expect(firstTile.getAttribute("aria-pressed")).toBe("false");
 
+    const firstProjectRef = {
+      environmentId: projects[1]!.environmentId,
+      projectId: projects[1]!.id,
+    };
     await userEvent.click(firstTile);
     expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
       "local:/projects/project-001",
     ]);
+    expect(handleNewThread).toHaveBeenCalledTimes(1);
+    expect(handleNewThread).toHaveBeenLastCalledWith(firstProjectRef);
     await expect.element(allButton).toHaveAttribute("aria-pressed", "false");
     expect(firstTile.getAttribute("aria-pressed")).toBe("true");
     await expect.element(screen.getByRole("heading", { name: "project-001" })).toBeVisible();
     await expect.element(screen.getByText("Thread 3")).not.toBeInTheDocument();
 
     await userEvent.click(firstTile);
-    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
-    await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
-    expect(firstTile.getAttribute("aria-pressed")).toBe("false");
-    await expect.element(screen.getByRole("heading", { name: "All projects" })).toBeVisible();
-    await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
+      "local:/projects/project-001",
+    ]);
+    expect(handleNewThread).toHaveBeenCalledTimes(2);
+    expect(handleNewThread).toHaveBeenLastCalledWith(firstProjectRef);
+    expect(firstTile.getAttribute("aria-pressed")).toBe("true");
+    await expect.element(screen.getByRole("heading", { name: "project-001" })).toBeVisible();
 
-    await userEvent.click(firstTile);
     await userEvent.keyboard("{Shift>}");
     await userEvent.click(secondTile);
     await userEvent.keyboard("{/Shift}");
@@ -649,11 +657,25 @@ describe("sidebar render isolation", () => {
     expect(firstTile.getAttribute("aria-pressed")).toBe("true");
     expect(secondTile.getAttribute("aria-pressed")).toBe("true");
     await expect.element(screen.getByRole("heading", { name: "2 projects" })).toBeVisible();
+    expect(handleNewThread).toHaveBeenCalledTimes(2);
 
     await userEvent.click(allButton);
     expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
     await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
     await expect.element(screen.getByRole("heading", { name: "All projects" })).toBeVisible();
+    await expect.element(screen.getByText("Thread 3").first()).toBeInTheDocument();
+    expect(handleNewThread).toHaveBeenCalledTimes(2);
+
+    await userEvent.keyboard("{Shift>}");
+    await userEvent.click(firstTile);
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([
+      "local:/projects/project-001",
+    ]);
+    await userEvent.click(firstTile);
+    await userEvent.keyboard("{/Shift}");
+    expect(useUiStateStore.getState().sidebarProjectScopeKeys).toEqual([]);
+    await expect.element(allButton).toHaveAttribute("aria-pressed", "true");
+    expect(handleNewThread).toHaveBeenCalledTimes(2);
 
     vi.mocked(openCommandPalette).mockClear();
     await userEvent.click(railLocator.getByRole("button", { name: "Add project" }));
@@ -711,13 +733,14 @@ describe("sidebar render isolation", () => {
       threadShell(p2.id, 2),
       threadShell(p3.id, 3),
     ]);
+    const handleNewThread = vi.fn().mockResolvedValue(null);
     vi.mocked(useThreadRouteTarget).mockReturnValue(null);
     vi.mocked(useHandleNewThread).mockReturnValue({
       activeDraftThread: null,
       activeThread: null,
       defaultProjectRef: { environmentId: p1.environmentId, projectId: p1.id },
       defaultProjectFallbackReady: true,
-      handleNewThread: vi.fn().mockResolvedValue(null),
+      handleNewThread,
       routeDraftId: null,
       routeThreadRef: null,
     });
@@ -766,8 +789,11 @@ describe("sidebar render isolation", () => {
     await expect.element(screen.getByText("Thread 2").first()).toBeInTheDocument();
     await expect.element(screen.getByText("Thread 3")).not.toBeInTheDocument();
 
+    const p1Ref = { environmentId: p1.environmentId, projectId: p1.id };
     await userEvent.click(tile("local:/projects/p1")!);
     await expect.element(screen.getByRole("heading", { name: "p1" })).toBeVisible();
+    expect(handleNewThread).toHaveBeenCalledTimes(1);
+    expect(handleNewThread).toHaveBeenLastCalledWith(p1Ref);
     await expect
       .element(railLocator.getByRole("button", { name: "Work" }))
       .toHaveAttribute("aria-pressed", "false");
@@ -781,6 +807,12 @@ describe("sidebar render isolation", () => {
     ]);
 
     await userEvent.click(tile("local:/projects/p1")!);
+    await expect.element(screen.getByRole("heading", { name: "p1" })).toBeVisible();
+    expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("true");
+    expect(handleNewThread).toHaveBeenCalledTimes(2);
+    expect(handleNewThread).toHaveBeenLastCalledWith(p1Ref);
+
+    await userEvent.click(railLocator.getByRole("button", { name: "Work" }));
     await expect.element(screen.getByRole("heading", { name: "Work" })).toBeVisible();
     await expect
       .element(railLocator.getByRole("button", { name: "Work" }))
@@ -788,6 +820,7 @@ describe("sidebar render isolation", () => {
     expect(tile("local:/projects/p1")?.getAttribute("aria-pressed")).toBe("false");
     expect(tile("local:/projects/p2")?.getAttribute("aria-pressed")).toBe("false");
     await expect.element(screen.getByText("Thread 2").first()).toBeInTheDocument();
+    expect(handleNewThread).toHaveBeenCalledTimes(2);
 
     await userEvent.click(tile("local:/projects/p1")!);
     await expect.element(screen.getByRole("heading", { name: "p1" })).toBeVisible();
