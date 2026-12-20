@@ -29,35 +29,41 @@ import {
   fetchCompanionMemories,
   fetchCompanionRoutingStatus,
   patchCompanionConfig,
+  setCompanionToken,
   setCompanionUrl,
   startCompanionDream,
   testCompanionNtfy,
   undoCompanionMemory,
+  useCompanionToken,
   useCompanionUrl,
   type CompanionDreamReview,
   type CompanionMemoryRecord,
   type CompanionPoolId,
   type CompanionRedactedConfig,
   type CompanionRoutingStatus,
+  type CompanionServerConfigEntry,
+  type CompanionServerStatus,
   type CompanionT3Status,
 } from "./companionClient";
 
-type TabId = "ntfy" | "memories" | "dream" | "routing";
+type TabId = "servers" | "ntfy" | "memories" | "dream" | "routing";
 
-function fetchCompanionSnapshot(baseUrl: string) {
+function fetchCompanionSnapshot(baseUrl: string, token: string) {
   return Promise.all([
-    fetchCompanionConfig(baseUrl),
-    fetchCompanionMemories(baseUrl),
-    fetchCompanionDreams(baseUrl),
-    fetchCompanionRoutingStatus(baseUrl),
+    fetchCompanionConfig(baseUrl, token),
+    fetchCompanionMemories(baseUrl, undefined, token),
+    fetchCompanionDreams(baseUrl, token),
+    fetchCompanionRoutingStatus(baseUrl, token),
   ]);
 }
 
 export function CompanionSettingsPanel() {
   const gt = useGT();
   const savedUrl = useCompanionUrl();
+  const savedToken = useCompanionToken();
   const [urlDraft, setUrlDraft] = useState(savedUrl);
-  const [tab, setTab] = useState<TabId>("ntfy");
+  const [tokenDraft, setTokenDraft] = useState(savedToken);
+  const [tab, setTab] = useState<TabId>("servers");
   const [loading, setLoading] = useState(true);
   const [online, setOnline] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,7 +73,7 @@ export function CompanionSettingsPanel() {
   const [reviews, setReviews] = useState<CompanionDreamReview[]>([]);
   const [routingStatus, setRoutingStatus] = useState<CompanionRoutingStatus | null>(null);
 
-  const loadAll = async (baseUrl: string) => {
+  const loadAll = async (baseUrl: string, token: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -76,7 +82,7 @@ export function CompanionSettingsPanel() {
         { memories: nextMemories },
         { reviews: nextReviews },
         nextRouting,
-      ] = await fetchCompanionSnapshot(baseUrl);
+      ] = await fetchCompanionSnapshot(baseUrl, token);
       setOnline(true);
       setConfig(nextConfig);
       setT3Status(t3);
@@ -92,10 +98,10 @@ export function CompanionSettingsPanel() {
     }
   };
 
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetch Companion3 daemon state when the configured URL changes
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- fetch Companion3 daemon state when the configured URL or token changes
   useEffect(() => {
     let cancelled = false;
-    void fetchCompanionSnapshot(savedUrl)
+    void fetchCompanionSnapshot(savedUrl, savedToken)
       .then(
         ([
           { config: nextConfig, t3 },
@@ -124,12 +130,13 @@ export function CompanionSettingsPanel() {
     return () => {
       cancelled = true;
     };
-  }, [savedUrl]);
+  }, [savedUrl, savedToken]);
 
   const applyPatch = async (patch: Record<string, unknown>) => {
     try {
-      const { config: updated } = await patchCompanionConfig(savedUrl, patch);
+      const { config: updated, t3 } = await patchCompanionConfig(savedUrl, patch, savedToken);
       setConfig(updated);
+      if (t3) setT3Status(t3);
     } catch (cause) {
       toastManager.add({
         title: gt`Failed to update companion config`,
@@ -159,21 +166,40 @@ export function CompanionSettingsPanel() {
         />
         <SettingsRow
           title={gt`Daemon URL`}
-          description={gt`Local address of Companion3 (loopback only).`}
+          description={gt`Local or Tailscale HTTPS address of Companion3.`}
+          control={
+            <Input
+              value={urlDraft}
+              onChange={(event) => setUrlDraft(event.target.value)}
+              className="w-72"
+              aria-label={gt`Companion daemon URL`}
+            />
+          }
+        />
+        <SettingsRow
+          title={gt`API token`}
+          description={
+            savedToken
+              ? gt`Bearer token saved in this browser.`
+              : gt`Required when the daemon enables apiToken auth.`
+          }
           control={
             <div className="flex items-center gap-2">
               <Input
-                value={urlDraft}
-                onChange={(event) => setUrlDraft(event.target.value)}
+                type="password"
+                value={tokenDraft}
+                placeholder={gt`Optional`}
+                onChange={(event) => setTokenDraft(event.target.value)}
                 className="w-56"
-                aria-label={gt`Companion daemon URL`}
+                aria-label={gt`Companion API token`}
               />
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => {
                   setCompanionUrl(urlDraft);
-                  void loadAll(urlDraft);
+                  setCompanionToken(tokenDraft);
+                  void loadAll(urlDraft, tokenDraft);
                 }}
               >
                 {gt`Connect`}
@@ -200,6 +226,7 @@ export function CompanionSettingsPanel() {
           <div className="flex flex-wrap gap-2">
             {(
               [
+                ["servers", gt`Servers`],
                 ["ntfy", gt`ntfy`],
                 ["memories", gt`Memories`],
                 ["dream", gt`Dream`],
@@ -217,6 +244,9 @@ export function CompanionSettingsPanel() {
             ))}
           </div>
 
+          {tab === "servers" && (
+            <ServersTab config={config} t3Status={t3Status} onPatch={applyPatch} />
+          )}
           {tab === "ntfy" && <NtfyTab baseUrl={savedUrl} config={config} onPatch={applyPatch} />}
           {tab === "memories" && (
             <MemoriesTab
@@ -224,7 +254,7 @@ export function CompanionSettingsPanel() {
               config={config}
               memories={memories}
               onPatch={applyPatch}
-              onReload={() => loadAll(savedUrl)}
+              onReload={() => loadAll(savedUrl, savedToken)}
             />
           )}
           {tab === "dream" && (
@@ -233,7 +263,7 @@ export function CompanionSettingsPanel() {
               config={config}
               reviews={reviews}
               onPatch={applyPatch}
-              onReload={() => loadAll(savedUrl)}
+              onReload={() => loadAll(savedUrl, savedToken)}
             />
           )}
           {tab === "routing" && (
@@ -242,6 +272,228 @@ export function CompanionSettingsPanel() {
         </>
       )}
     </SettingsPageContainer>
+  );
+}
+
+function slugifyServerId(label: string): string {
+  return (
+    label
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, "-")
+      .replace(/^-+|-+$/g, "") || `server-${Date.now()}`
+  );
+}
+
+function toServerPatchPayload(
+  servers: readonly CompanionServerConfigEntry[],
+  overrides?: { id: string; serverUrl?: string; enabled?: boolean; t3Token?: string },
+) {
+  return servers.map((entry) => {
+    const isTarget = overrides?.id === entry.id;
+    const item: Record<string, unknown> = {
+      id: entry.id,
+      label: entry.label,
+      serverUrl:
+        isTarget && overrides.serverUrl !== undefined ? overrides.serverUrl : entry.serverUrl,
+      enabled: isTarget && overrides.enabled !== undefined ? overrides.enabled : entry.enabled,
+    };
+    if (isTarget && overrides.t3Token !== undefined) {
+      item.t3Token = overrides.t3Token;
+    }
+    return item;
+  });
+}
+
+function ServersTab({
+  config,
+  t3Status,
+  onPatch,
+}: {
+  config: CompanionRedactedConfig;
+  t3Status: CompanionT3Status | null;
+  onPatch: (patch: Record<string, unknown>) => Promise<void>;
+}) {
+  const gt = useGT();
+  const servers = config.servers ?? [];
+  const statusById = new Map<string, CompanionServerStatus>(
+    (t3Status?.servers ?? []).map((entry) => [entry.id, entry]),
+  );
+  const [newLabel, setNewLabel] = useState("");
+  const [newUrl, setNewUrl] = useState("");
+  const [newToken, setNewToken] = useState("");
+
+  const addServer = () => {
+    const label = newLabel.trim();
+    if (!label) return;
+    const baseId = slugifyServerId(label);
+    const existingIds = new Set(servers.map((entry) => entry.id));
+    let id = baseId;
+    let suffix = 2;
+    while (existingIds.has(id)) {
+      id = `${baseId}-${suffix}`;
+      suffix += 1;
+    }
+    const nextServers = [
+      ...toServerPatchPayload(servers),
+      {
+        id,
+        label,
+        serverUrl: newUrl.trim(),
+        t3Token: newToken.trim(),
+        enabled: true,
+      },
+    ];
+    void onPatch({ servers: nextServers }).then(() => {
+      setNewLabel("");
+      setNewUrl("");
+      setNewToken("");
+    });
+  };
+
+  return (
+    <>
+      <SettingsSection id="companion-servers" title={gt`Monitored T3 Code servers`}>
+        {servers.length === 0 ? (
+          <p className="py-3 text-sm text-muted-foreground">
+            <T>No servers configured yet.</T>
+          </p>
+        ) : (
+          servers.map((entry) => (
+            <ServerRow
+              key={entry.id}
+              entry={entry}
+              status={statusById.get(entry.id)}
+              onUpdate={(update) =>
+                void onPatch({
+                  servers: toServerPatchPayload(servers, { id: entry.id, ...update }),
+                })
+              }
+              onRemove={() =>
+                void onPatch({
+                  servers: toServerPatchPayload(servers.filter((item) => item.id !== entry.id)),
+                })
+              }
+            />
+          ))
+        )}
+      </SettingsSection>
+
+      <SettingsSection id="companion-server-add" title={gt`Add server`}>
+        <div className="space-y-3 py-3">
+          <div className="flex flex-wrap gap-2">
+            <Input
+              value={newLabel}
+              onChange={(event) => setNewLabel(event.target.value)}
+              placeholder={gt`Label (e.g. raspberrypi)`}
+              className="w-52"
+              aria-label={gt`Server label`}
+            />
+            <Input
+              value={newUrl}
+              onChange={(event) => setNewUrl(event.target.value)}
+              placeholder={gt`http://100.x.y.z:3773`}
+              className="min-w-60 flex-1"
+              aria-label={gt`Server URL`}
+            />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Input
+              type="password"
+              value={newToken}
+              onChange={(event) => setNewToken(event.target.value)}
+              placeholder={gt`T3 session token`}
+              className="min-w-60 flex-1"
+              aria-label={gt`T3 session token`}
+            />
+            <Button size="sm" disabled={!newLabel.trim()} onClick={addServer}>
+              {gt`Add server`}
+            </Button>
+          </div>
+        </div>
+      </SettingsSection>
+    </>
+  );
+}
+
+function ServerRow({
+  entry,
+  status,
+  onUpdate,
+  onRemove,
+}: {
+  entry: CompanionServerConfigEntry;
+  status: CompanionServerStatus | undefined;
+  onUpdate: (update: { serverUrl?: string; enabled?: boolean; t3Token?: string }) => void;
+  onRemove: () => void;
+}) {
+  const gt = useGT();
+  const [urlDraft, setUrlDraft] = useState(entry.serverUrl);
+  const [tokenDraft, setTokenDraft] = useState("");
+  const connected = status?.connected ?? false;
+
+  return (
+    <div className="space-y-2 border-t border-border py-3 first:border-t-0">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium">{entry.label}</span>
+          <Badge variant={connected ? "success" : entry.enabled ? "warning" : "outline"} size="sm">
+            {connected ? gt`Online` : entry.enabled ? gt`Offline` : gt`Disabled`}
+          </Badge>
+          {connected && (
+            <span className="text-xs text-muted-foreground">
+              {gt`${{ count: status?.threadCount ?? 0 }} threads`}
+            </span>
+          )}
+        </div>
+        <div className="flex items-center gap-2">
+          <Switch
+            checked={entry.enabled}
+            onCheckedChange={(checked) => onUpdate({ enabled: Boolean(checked) })}
+            aria-label={gt`Enable server`}
+          />
+          <Button size="sm" variant="outline" onClick={onRemove}>
+            {gt`Remove`}
+          </Button>
+        </div>
+      </div>
+      {status?.lastError && !connected && (
+        <p className="text-xs text-muted-foreground">{status.lastError}</p>
+      )}
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          value={urlDraft}
+          onChange={(event) => setUrlDraft(event.target.value)}
+          onBlur={() => {
+            if (urlDraft.trim() !== entry.serverUrl) {
+              onUpdate({ serverUrl: urlDraft.trim() });
+            }
+          }}
+          placeholder={gt`Auto-discover local server`}
+          className="min-w-60 flex-1"
+          aria-label={gt`Server URL`}
+        />
+        <Input
+          type="password"
+          value={tokenDraft}
+          onChange={(event) => setTokenDraft(event.target.value)}
+          placeholder={entry.hasT3Token ? gt`Token saved` : gt`T3 session token`}
+          className="w-52"
+          aria-label={gt`T3 session token`}
+        />
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={!tokenDraft.trim()}
+          onClick={() => {
+            onUpdate({ t3Token: tokenDraft.trim() });
+            setTokenDraft("");
+          }}
+        >
+          {gt`Save token`}
+        </Button>
+      </div>
+    </div>
   );
 }
 
