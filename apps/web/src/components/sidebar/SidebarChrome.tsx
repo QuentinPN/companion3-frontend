@@ -50,6 +50,7 @@ import { SidebarThreadUndoNotice } from "./SidebarThreadUndoNotice";
 import { SidebarHostPressureWarning } from "./SidebarHostPressureWarning";
 import { SidebarProviderUpdatePill } from "./SidebarProviderUpdatePill";
 import { SidebarUpdateArchitectureWarning, SidebarUpdatePill } from "./SidebarUpdatePill";
+import { useForkExtensionEnabled } from "../../fork/extensions";
 import { FrontendUpdatePill } from "../../fork/FrontendUpdatePill";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
@@ -224,15 +225,18 @@ function SidebarUtilityItem({
   icon,
   label,
   onClick,
+  tooltipSide = "top",
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
+  tooltipSide?: "top" | "right";
 }) {
   return (
     // Shrinks only when the footer row runs out of room.
     <SidebarMenuItem className="min-w-0 *:max-w-full">
       <SharedTooltipTrigger
+        side={tooltipSide}
         render={
           <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
             {icon}
@@ -244,7 +248,11 @@ function SidebarUtilityItem({
   );
 }
 
-const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
+const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
+  layout,
+}: {
+  layout: "footer" | "rail";
+}) {
   const navigate = useNavigate();
   const navigateToMainApp = useNavigateToMainApp();
   const gt = useGT();
@@ -257,6 +265,8 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
   const [hiddenEntries] = useHiddenNavigationEntries();
+  const isRail = layout === "rail";
+  const tooltipSide = isRail ? "right" : "top";
   const closeMobileSidebar = () => {
     if (isMobile) {
       setOpenMobile(false);
@@ -297,19 +307,35 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
 
   return (
     // Keep room for undo and updates at the minimum sidebar width.
-    <SidebarMenu className="flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
+    <SidebarMenu
+      className={
+        isRail
+          ? "items-center"
+          : "flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6"
+      }
+    >
       {isOnUtilityPage ? (
-        <SidebarMenuItem className="min-w-0 flex-1">
-          <SidebarMenuButton onClick={handleBackClick}>
-            <ArrowLeftIcon />
-            <span>
-              <T>Back</T>
-            </span>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
+        isRail ? (
+          <SidebarUtilityItem
+            tooltipSide={tooltipSide}
+            icon={<ArrowLeftIcon />}
+            label={gt`Back`}
+            onClick={handleBackClick}
+          />
+        ) : (
+          <SidebarMenuItem className="min-w-0 flex-1">
+            <SidebarMenuButton onClick={handleBackClick}>
+              <ArrowLeftIcon />
+              <span>
+                <T>Back</T>
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        )
       ) : (
         <>
           <SidebarUtilityItem
+            tooltipSide={tooltipSide}
             icon={
               <>
                 <SettingsIcon />
@@ -326,6 +352,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           />
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
+              tooltipSide={tooltipSide}
               icon={<PullRequestGlyph.pullRequest />}
               label={gt`Pull requests`}
               onClick={handlePullRequestsClick}
@@ -333,6 +360,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
           {issuesSupported && !hiddenEntries.includes("issues") ? (
             <SidebarUtilityItem
+              tooltipSide={tooltipSide}
               icon={<IssueGlyph.issue />}
               label={gt({ context: "sidebar link to the list of issues" })`Issues`}
               onClick={handleIssuesClick}
@@ -340,6 +368,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           ) : null}
           {!hiddenEntries.includes("usage") ? (
             <SidebarUtilityItem
+              tooltipSide={tooltipSide}
               icon={<ChartNoAxesColumnIcon />}
               label={gt`Usage`}
               onClick={handleUsageClick}
@@ -362,12 +391,21 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu() {
           />
         </>
       )}
-      <SidebarThreadUndoNotice />
-      <SidebarHostPressureWarning />
-      <SidebarUpdatePill />
-      <FrontendUpdatePill />
+      {isRail ? null : (
+        <>
+          <SidebarThreadUndoNotice />
+          <SidebarHostPressureWarning />
+          <SidebarUpdatePill />
+          <FrontendUpdatePill />
+        </>
+      )}
     </SidebarMenu>
   );
+});
+
+/** The utility pages, stacked at the foot of the project rail. */
+export const SidebarRailUtilityMenu = memo(function SidebarRailUtilityMenu() {
+  return <SidebarUtilityMenu layout="rail" />;
 });
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
@@ -375,6 +413,24 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
 }: {
   isElectron: boolean;
 }) {
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
+  if (projectRailEnabled) {
+    return (
+      <SidebarFooter className="@container not-has-[>:not(:empty)]:hidden">
+        <div className="flex flex-col gap-2 empty:hidden">
+          <SidebarProviderUpdatePill />
+          <SidebarUpdateArchitectureWarning />
+          <FrontendUpdatePill />
+        </div>
+        {/* Keep room for undo and updates at the minimum sidebar width. */}
+        <SidebarMenu className="flex-row items-center justify-end empty:hidden @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
+          <SidebarThreadUndoNotice />
+          <SidebarUpdatePill />
+          <SidebarHostPressureWarning />
+        </SidebarMenu>
+      </SidebarFooter>
+    );
+  }
   return (
     <SidebarFooter className="@container">
       {/* Half the footer's gap: the icon buttons below already have space above their icons. */}
@@ -383,7 +439,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
         <SidebarUpdateArchitectureWarning />
       </div>
       <div className={cn(isElectron && "drag-region")}>
-        <SidebarUtilityMenu />
+        <SidebarUtilityMenu layout="footer" />
       </div>
     </SidebarFooter>
   );

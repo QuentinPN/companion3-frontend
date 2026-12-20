@@ -13756,5 +13756,12 @@
   "dda0b75fc5854fda": "Löschen",
   "c2fce7ef099d906d": "Nutzungsringe",
   "a4842f7c61caf318": "Zeigt die Nutzungslimit-Ringe jedes Anbieters unter dem Thread-Titel an.",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles seitenleisten profile usage rings limits quota nutzungsringe limits kontingent update rebase"
+  "c1231b32f9415bee": [["count"], " Projekte"],
+  "c1f58595167fac07": "Projekt-Leiste in der Seitenleiste",
+  "133ef446ff6aba47": "Teilt die Seitenleiste auf: Eine Leiste aus großen Projekt-Monogrammen filtert die Thread-Spalte daneben, deren Zeilen nur Titel und Zeit oder Status zeigen. Die Footer-Symbole wandern an das untere Ende der Leiste. Monochrom, sodass jedes Theme sie einfärbt.",
+  "7665707a3b37bb53": "fork bild chip ausblenden stoppen bestätigen cache timer ordner öffnen board kanban seitenleiste profile nutzungsringe limits kontingent update rebase projekt leiste monogramme",
+  "a83a8f439d47df08": ", braucht dich",
+  "8406a254265399f2": ", fehlgeschlagen",
+  "4e8e49176ee0f1dd": ", fertig",
+  "5a8aed24a1b67eb2": ", arbeitet"
 }

@@ -13561,5 +13561,12 @@
   "dda0b75fc5854fda": "Supprimer",
   "c2fce7ef099d906d": "Anneaux d’utilisation",
   "a4842f7c61caf318": "Affiche les anneaux de limite d’utilisation de chaque fournisseur sous le titre du fil.",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profils barre latérale usage rings limits quota anneaux utilisation limites update rebase"
+  "c1231b32f9415bee": [["count"], " projets"],
+  "c1f58595167fac07": "Barre latérale avec rail de projets",
+  "133ef446ff6aba47": "La barre latérale divisée en deux : un rail de grands monogrammes de projet filtre la colonne de fils voisine, dont les lignes ne gardent que le titre et l’heure ou le statut. Les icônes du pied de page descendent au bas du rail. Monochrome, afin que chaque thème le colore.",
+  "7665707a3b37bb53": "fork masquer puce image confirmer arrêter cache minuteur ouvrir dossier tableau kanban profils barre latérale anneaux utilisation limites quota mise à jour rebase rail projets monogrammes",
+  "a83a8f439d47df08": ", a besoin de vous",
+  "8406a254265399f2": ", échec",
+  "4e8e49176ee0f1dd": ", terminé",
+  "5a8aed24a1b67eb2": ", en cours"
 }

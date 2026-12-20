@@ -12583,5 +12583,12 @@
   "dda0b75fc5854fda": "删除",
   "c2fce7ef099d906d": "用量环",
   "a4842f7c61caf318": "在对话标题下方显示每个提供商的用量上限环。",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles 侧边栏 配置文件 usage rings limits quota 用量环 上限 配额 update rebase"
+  "c1231b32f9415bee": [["count"], " 个项目"],
+  "c1f58595167fac07": "项目导轨侧边栏",
+  "133ef446ff6aba47": "将侧边栏分为两栏：左侧大号项目字母导轨用于筛选旁边的线程列，线程行仅保留标题与时间或状态，底部图标移至导轨底部。单色设计，可随任意主题着色。",
+  "7665707a3b37bb53": "fork 隐藏图片标签 确认停止 缓存计时器 打开文件夹 看板 侧边栏配置文件 用量圆环 限额 配额 更新 变基 项目导轨 字母图标",
+  "a83a8f439d47df08": "，需要你处理",
+  "8406a254265399f2": "，失败",
+  "4e8e49176ee0f1dd": "，已完成",
+  "5a8aed24a1b67eb2": "，进行中"
 }

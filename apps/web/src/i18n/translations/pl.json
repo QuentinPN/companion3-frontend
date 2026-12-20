@@ -14309,5 +14309,12 @@
   "dda0b75fc5854fda": "Usuń",
   "c2fce7ef099d906d": "Pierścienie użycia",
   "a4842f7c61caf318": "Pokazuj pierścienie limitów użycia każdego dostawcy pod tytułem wątku.",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles profile paska bocznego usage rings limits quota pierścienie użycia limity kwota update rebase"
+  "c1231b32f9415bee": ["Projekty: ", ["count"]],
+  "c1f58595167fac07": "Pasek boczny z szyną projektów",
+  "133ef446ff6aba47": "Pasek boczny podzielony na dwie części: szyna dużych monogramów projektów filtruje sąsiednią kolumnę wątków, której wiersze pokazują tylko tytuł oraz czas lub status. Ikony stopki trafiają na dół szyny. Monochromatyczny, więc każdy motyw nadaje mu kolory.",
+  "7665707a3b37bb53": "fork ukryj chip obrazu potwierdź zatrzymanie timer cache otwórz folder tablica kanban profile paska bocznego pierścienie użycia limity kwota aktualizacja rebase szyna projektów monogramy",
+  "a83a8f439d47df08": ", wymaga uwagi",
+  "8406a254265399f2": ", niepowodzenie",
+  "4e8e49176ee0f1dd": ", gotowe",
+  "5a8aed24a1b67eb2": ", pracuje"
 }

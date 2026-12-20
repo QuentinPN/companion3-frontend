@@ -13502,5 +13502,12 @@
   "dda0b75fc5854fda": "Eliminar",
   "c2fce7ef099d906d": "Anillos de uso",
   "a4842f7c61caf318": "Muestra los anillos de límite de uso de cada proveedor debajo del título del hilo.",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfiles barra lateral usage rings limits quota anillos de uso límites cuota update rebase"
+  "c1231b32f9415bee": [["count"], " proyectos"],
+  "c1f58595167fac07": "Barra lateral con rail de proyectos",
+  "133ef446ff6aba47": "La barra lateral dividida en dos: un rail de monogramas grandes de proyecto filtra la columna de hilos contigua, cuyas filas conservan solo el título y la hora o el estado. Los iconos del pie pasan al fondo del rail. Monocromático, para que cualquier tema le dé color.",
+  "7665707a3b37bb53": "fork ocultar chip imagen confirmar detener cache temporizador abrir carpeta tablero kanban perfiles barra lateral anillos uso límites cuota actualizar rebase rail proyectos monogramas",
+  "a83a8f439d47df08": ", te necesita",
+  "8406a254265399f2": ", falló",
+  "4e8e49176ee0f1dd": ", listo",
+  "5a8aed24a1b67eb2": ", trabajando"
 }

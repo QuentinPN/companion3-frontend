@@ -13462,5 +13462,12 @@
   "dda0b75fc5854fda": "Excluir",
   "c2fce7ef099d906d": "Anéis de uso",
   "a4842f7c61caf318": "Mostra os anéis de limite de uso de cada provedor abaixo do título da thread.",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles perfis barra lateral usage rings limits quota anéis de uso limites cota update rebase"
+  "c1231b32f9415bee": [["count"], " projetos"],
+  "c1f58595167fac07": "Barra lateral com trilho de projetos",
+  "133ef446ff6aba47": "A barra lateral dividida em duas: um trilho de grandes monogramas de projeto filtra a coluna de threads ao lado, cujas linhas mantêm apenas o título e a hora ou o status. Os ícones do rodapé vão para a base do trilho. Monocromático, para que qualquer tema dê cor a ele.",
+  "7665707a3b37bb53": "fork ocultar chip imagem confirmar parar timer cache abrir pasta quadro kanban perfis barra lateral anéis uso limites cota atualizar rebase trilho projetos monogramas",
+  "a83a8f439d47df08": ", precisa de você",
+  "8406a254265399f2": ", falhou",
+  "4e8e49176ee0f1dd": ", concluído",
+  "5a8aed24a1b67eb2": ", trabalhando"
 }

@@ -145,6 +145,7 @@ import {
   setOpenSideThreadsFloating,
   useOpenSideThreadsFloating,
 } from "../../fork/floatingSideThreadPref";
+import { useForkExtensionEnabled } from "../../fork/extensions";
 import { confirmAndInstallLocalUpdate, downloadLocalUpdate } from "../sidebar/SidebarUpdatePill";
 import { useUpdateEverythingRun } from "../sidebar/updateEverythingRun";
 import { awaitsTrackSwitch, channelSwitchLabel } from "../sidebar/updateEverything.logic";
@@ -474,6 +475,7 @@ export function useSettingsRestore(onRestored?: () => void) {
   const gt = useGT();
   const [hiddenNavigationEntries, setHiddenNavigationEntries] = useHiddenNavigationEntries();
   const [resizeImageAttachments, setResizeImageAttachments] = useResizeImageAttachments();
+  const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   const {
     theme,
     setTheme,
@@ -576,7 +578,10 @@ export function useSettingsRestore(onRestored?: () => void) {
       ? [gt`Shared panel width`]
       : []),
     ...getChangedTypographySettingLabels(settings, messages),
-    ...(!isDefaultSidebarRowLayout(resolveSidebarRowLayout(settings.sidebarRowLayout))
+    ...(!isDefaultSidebarRowLayout(
+      resolveSidebarRowLayout(settings.sidebarRowLayout, projectRailEnabled),
+      projectRailEnabled,
+    )
       ? [gt`Sidebar thread rows`]
       : []),
     ...(!isDefaultThreadDetailsVisibility(resolveThreadDetailsVisibility(settings)) ||

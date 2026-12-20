@@ -12970,5 +12970,12 @@
   "dda0b75fc5854fda": "Delete",
   "c2fce7ef099d906d": "Usage rings",
   "a4842f7c61caf318": "Show every provider's usage limit rings under the thread title.",
-  "7fcee7da2bfe4c69": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles usage rings limits quota update rebase"
+  "c1231b32f9415bee": [["count"], " projects"],
+  "c1f58595167fac07": "Project rail sidebar",
+  "133ef446ff6aba47": "The sidebar split in two: a rail of large project monograms filters the thread column beside it, whose rows keep only the title and the time or status. The footer icons move to the foot of the rail. Monochrome, so any theme colors it.",
+  "7665707a3b37bb53": "fork hide image chip confirm stop cache timer open folder board kanban sidebar profiles usage rings limits quota update rebase project rail sidebar monograms",
+  "a83a8f439d47df08": ", needs you",
+  "8406a254265399f2": ", failed",
+  "4e8e49176ee0f1dd": ", done",
+  "5a8aed24a1b67eb2": ", working"
 }
