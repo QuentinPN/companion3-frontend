@@ -283,6 +283,25 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
     void navigateToMainApp();
   };
 
+  const settingsItem = (
+    <SidebarUtilityItem
+      tooltipSide={tooltipSide}
+      icon={
+        <>
+          <SettingsIcon />
+          {hasMcpFailures ? (
+            <span
+              aria-hidden
+              className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
+            />
+          ) : null}
+        </>
+      }
+      label={gt`Settings`}
+      onClick={handleSettingsClick}
+    />
+  );
+
   return (
     // Keep room for undo and updates at the minimum sidebar width.
     <SidebarMenu
@@ -312,22 +331,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
         )
       ) : (
         <>
-          <SidebarUtilityItem
-            tooltipSide={tooltipSide}
-            icon={
-              <>
-                <SettingsIcon />
-                {hasMcpFailures ? (
-                  <span
-                    aria-hidden
-                    className="absolute right-1 top-1 size-2 rounded-full bg-warning ring-2 ring-sidebar"
-                  />
-                ) : null}
-              </>
-            }
-            label={gt`Settings`}
-            onClick={handleSettingsClick}
-          />
+          {isRail ? null : settingsItem}
           {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
             <SidebarUtilityItem
               tooltipSide={tooltipSide}
@@ -352,6 +356,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
               onClick={handleUsageClick}
             />
           ) : null}
+          {isRail ? settingsItem : null}
         </>
       )}
       {isRail ? null : (
