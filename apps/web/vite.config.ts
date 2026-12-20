@@ -15,8 +15,8 @@ import { DEV_PROXIED_PATH_PREFIXES } from "@t3tools/shared/devProxy";
 
 import { cliTestFiles } from "../../scripts/lib/cli-test-files";
 import { loadRepoEnv } from "../../scripts/lib/public-config";
-import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version";
 import { testWorkerLimit } from "../../packages/shared/src/testing/workerLimit";
+import { resolveCustomFrontendVersion } from "./vite/customFrontendVersion";
 import { thirdPartyLicensesPlugin } from "../../scripts/lib/third-party-licenses";
 import { desktopFrontendPlugin } from "./vite/desktopFrontend";
 import { tailwindPlugins } from "./vite/tailwind";
@@ -414,7 +414,7 @@ export default defineConfig(({ command, mode }) => {
   const configuredAppVersion =
     process.env.APP_VERSION?.trim() ||
     (command === "build" && !builtDev
-      ? resolveTaggedSourceVersion(`${import.meta.dirname}/../..`, pkg.version)
+      ? resolveCustomFrontendVersion(`${import.meta.dirname}/../..`, pkg.version)
       : pkg.version);
   return {
     run: {
