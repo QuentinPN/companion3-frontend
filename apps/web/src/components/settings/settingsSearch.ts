@@ -42,6 +42,8 @@ export type SettingsPath =
   | "/settings/secrets"
   | "/settings/maintenance"
   | "/settings/labs"
+  | "/settings/extensions"
+  | "/settings/companion"
   | "/settings/about"
   | "/settings/archived";
 
@@ -125,6 +127,8 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string | Msg
   "/settings/secrets": msg("Secrets"),
   "/settings/maintenance": msg("Maintenance"),
   "/settings/labs": msg("Labs"),
+  "/settings/extensions": msg("Extensions"),
+  "/settings/companion": msg("Companion3"),
   "/settings/about": msg("About"),
   "/settings/voice": msg("Voice"),
   "/settings/archived": msg({
@@ -182,7 +186,14 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
   {
     heading: msg("More"),
     headingHidden: true,
-    paths: ["/settings/maintenance", "/settings/labs", "/settings/about", "/settings/archived"],
+    paths: [
+      "/settings/maintenance",
+      "/settings/labs",
+      "/settings/extensions",
+      "/settings/companion",
+      "/settings/about",
+      "/settings/archived",
+    ],
   },
 ];
 
@@ -646,6 +657,20 @@ const SETTINGS_SEARCH_ITEMS = [
     to: "/settings/labs",
     scope: "environment-defaults",
     searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
+  },
+  {
+    id: "extensions",
+    title: msg("Extensions"),
+    to: "/settings/extensions",
+    searchTerms: [
+      msg("fork hide image chip confirm stop cache timer open folder board kanban update rebase"),
+    ],
+  },
+  {
+    id: "companion",
+    title: msg("Companion3"),
+    to: "/settings/companion",
+    searchTerms: [msg("c3 companion3 daemon ntfy memory memories dream routing pools quota mcp")],
   },
   {
     id: "workflows-beta",
@@ -1847,6 +1872,8 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/tools": null,
   "/settings/maintenance": null,
   "/settings/labs": null,
+  "/settings/extensions": null,
+  "/settings/companion": null,
   "/settings/about": null,
   "/settings/archived": "project-defaults",
 };
