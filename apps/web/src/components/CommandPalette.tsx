@@ -74,10 +74,12 @@ import {
   FolderGit2Icon,
   FolderIcon,
   FolderPlusIcon,
+  InboxIcon,
   MessageSquareDashedIcon,
   LinkIcon,
   MessageSquareIcon,
   PaletteIcon,
+  PictureInPicture2Icon,
   RotateCcwIcon,
   SettingsIcon,
   MonitorIcon,
@@ -194,8 +196,10 @@ import {
   ISSUES_PANEL_REF,
   PULL_REQUESTS_PANEL_REF,
   selectActiveRightPanel,
+  selectActiveRightPanelSurface,
   useRightPanelStore,
 } from "../rightPanelStore";
+import { canDetachSurface, detachPanelSurface } from "./floating/detachPanelSurface";
 import { getLatestThreadForProject, sortThreads } from "@t3tools/client-runtime/state/thread-sort";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import {
@@ -274,6 +278,7 @@ import {
   useCommandPaletteThreadItems,
 } from "./CommandPaletteThreadItems";
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
+import { useBoardPaletteItem } from "../fork/kanban/useBoardPaletteItem";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
 import {
   PORT_FORWARD_GROUP_PREFIX,
@@ -579,6 +584,7 @@ function OpenCommandPaletteDialog(props: {
   const desktopLocalBootstraps = useDesktopLocalBootstraps();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const settingsSearchItems = useCommandPaletteSettingsItems(deferredQuery.trim().length > 0);
+  const boardItem = useBoardPaletteItem();
   const { activeDraftThread, activeThread, defaultProjectRef, handleNewThread } =
     useHandleNewThread();
   const paletteRouteTarget = useThreadRouteTarget();
@@ -938,6 +944,9 @@ function OpenCommandPaletteDialog(props: {
     : activeDraftThread
       ? scopeThreadRef(activeDraftThread.environmentId, activeDraftThread.threadId)
       : null;
+  const activePanelSurface = useRightPanelStore((state) =>
+    selectActiveRightPanelSurface(state.byThreadKey, previewPanelThreadRef),
+  );
   const activeThreadPreviewOpen = useRightPanelStore(
     (state) => selectActiveRightPanel(state.byThreadKey, previewPanelThreadRef) === "preview",
   );
@@ -1847,6 +1856,18 @@ function OpenCommandPaletteDialog(props: {
         useRightPanelStore.getState().open(threadRef, "pull-requests");
       },
     });
+    if (activePanelSurface && canDetachSurface(activePanelSurface)) {
+      actionItems.push({
+        kind: "action",
+        value: "action:detach-panel-tab",
+        searchTerms: ["detach", "float", "window", "panel", "tab", "pop out"],
+        title: gt`Detach active panel tab`,
+        icon: <PictureInPicture2Icon className={ITEM_ICON_CLASS} />,
+        run: async () => {
+          detachPanelSurface(threadRef, activePanelSurface);
+        },
+      });
+    }
   }
 
   if (activeThread != null) {
@@ -2126,6 +2147,17 @@ function OpenCommandPaletteDialog(props: {
     shortcutCommand: "usage.open",
     run: async () => {
       await navigate({ to: "/usage" });
+    },
+  });
+  if (boardItem) actionItems.push(boardItem);
+  actionItems.push({
+    kind: "action",
+    value: "action:inbox",
+    searchTerms: ["inbox", "decisions", "approvals", "questions", "plans", "queue"],
+    title: gt`Open inbox`,
+    icon: <InboxIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/inbox" });
     },
   });
 
