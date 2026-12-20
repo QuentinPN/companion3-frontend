@@ -21,14 +21,116 @@ const ERROR_TAIL_LINES = 6;
 const ERROR_TAIL_MAX_CHARS = 500;
 
 const ANSI_OSC_PATTERN = /\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)/g;
+const ANSI_CURSOR_POSITION_PATTERN = /\x1b\[(\d*)(?:;(\d*))?[Hf]/g;
+const ANSI_NEXT_LINE_PATTERN = /\x1b\[\d*E/g;
+const ANSI_CURSOR_FORWARD_PATTERN = /\x1b\[(\d*)C/g;
 const ANSI_CSI_PATTERN = /\x1b\[[0-?]*[ -/]*[@-~]/g;
+const ANSI_INCOMPLETE_ESCAPE_PATTERN = /\x1b(?:\[[0-?]*[ -/]*|\][^\x07\x1b]*\x1b?|[ -/]*)$/;
+const ANSI_OTHER_ESCAPE_PATTERN = /\x1b[ -/]*[0-~]/g;
+const CONTROL_CHAR_PATTERN = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
+const SHELL_PROMPT_OR_EXIT_PATTERN = /^(?:(?:PS\s+[^>]+>|[A-Za-z]:\\[^>]*>)\s*(?:exit)?|exit)$/i;
 const PHASE_MARKER_PATTERN = /__T3_CUSTOM_FRONTEND_REBUILD__:(INSTALLING|BUILDING)/g;
 const EXIT_MARKER_PATTERN = /__T3_CUSTOM_FRONTEND_REBUILD__:EXIT:(\d+)/g;
 
 type RebuildStatus = "idle" | "pulling" | "installing" | "building" | "succeeded" | "failed";
 
+export interface RebuildProjectCandidate {
+  readonly id: string;
+  readonly environmentId: EnvironmentId;
+  readonly title: string;
+  readonly workspaceRoot: string;
+  readonly archivedAt?: string | null | undefined;
+  readonly isScratch?: true | undefined;
+  readonly repositoryIdentity?:
+    | {
+        readonly canonicalKey: string;
+        readonly origin?: { readonly canonicalKey: string } | undefined;
+      }
+    | null
+    | undefined;
+}
+
+function repoKeys(project: RebuildProjectCandidate): ReadonlyArray<string> {
+  const keys: string[] = [];
+  const canonical = project.repositoryIdentity?.canonicalKey.trim().toLowerCase();
+  const origin = project.repositoryIdentity?.origin?.canonicalKey.trim().toLowerCase();
+  if (canonical) keys.push(canonical);
+  if (origin && origin !== canonical) keys.push(origin);
+  return keys;
+}
+
+/**
+ * Picks the checkout that Pull & rebuild operates on. Desktop watches a local build folder, so
+ * when the update-agent project lives on a remote server we resolve a matching active checkout on
+ * `localEnvironmentId` instead of pulling on the remote host.
+ */
+export function resolveRebuildProject<T extends RebuildProjectCandidate>(input: {
+  readonly projects: ReadonlyArray<T>;
+  readonly selectedUpdateProject: T | undefined;
+  readonly configuredRebuild: {
+    readonly environmentId?: string;
+    readonly projectId?: string;
+  };
+  readonly localEnvironmentId: EnvironmentId | null;
+}): T | undefined {
+  const { projects, selectedUpdateProject, configuredRebuild, localEnvironmentId } = input;
+
+  if (configuredRebuild.environmentId && configuredRebuild.projectId) {
+    const matched = projects.find(
+      (project) =>
+        project.environmentId === configuredRebuild.environmentId &&
+        project.id === configuredRebuild.projectId,
+    );
+    if (matched && (localEnvironmentId === null || matched.environmentId === localEnvironmentId)) {
+      return matched;
+    }
+  }
+
+  if (selectedUpdateProject === undefined) return undefined;
+  if (localEnvironmentId === null || selectedUpdateProject.environmentId === localEnvironmentId) {
+    return selectedUpdateProject;
+  }
+
+  const localCandidates = projects.filter(
+    (candidate) =>
+      candidate.environmentId === localEnvironmentId &&
+      candidate.archivedAt == null &&
+      candidate.isScratch !== true,
+  );
+  const selectedOrigin = selectedUpdateProject.repositoryIdentity?.origin?.canonicalKey
+    .trim()
+    .toLowerCase();
+  if (selectedOrigin) {
+    const byOrigin = localCandidates.find((candidate) =>
+      repoKeys(candidate).includes(selectedOrigin),
+    );
+    if (byOrigin) return byOrigin;
+  }
+
+  const selectedCanonical = selectedUpdateProject.repositoryIdentity?.canonicalKey
+    .trim()
+    .toLowerCase();
+  if (selectedCanonical) {
+    const byCanonical = localCandidates.find((candidate) =>
+      repoKeys(candidate).includes(selectedCanonical),
+    );
+    if (byCanonical) return byCanonical;
+  }
+
+  const selectedTitle = selectedUpdateProject.title.trim().toLowerCase();
+  if (selectedTitle) {
+    const byTitle = localCandidates.find(
+      (candidate) => candidate.title.trim().toLowerCase() === selectedTitle,
+    );
+    if (byTitle) return byTitle;
+  }
+
+  return undefined;
+}
+
 interface RebuildState {
   readonly status: RebuildStatus;
+  readonly environmentId: EnvironmentId | null;
   readonly projectId: string | null;
   readonly branch: string | null;
   readonly pullStatus: "pulled" | "skipped_up_to_date" | null;
@@ -38,6 +140,7 @@ interface RebuildState {
 
 const INITIAL_STATE: RebuildState = {
   status: "idle",
+  environmentId: null,
   projectId: null,
   branch: null,
   pullStatus: null,
@@ -61,7 +164,30 @@ function subscribe(listener: () => void): () => void {
 }
 
 function stripAnsi(raw: string): string {
-  return raw.replace(ANSI_OSC_PATTERN, "").replace(ANSI_CSI_PATTERN, "").replaceAll("\r", "");
+  let lastRow: number | null = null;
+  return raw
+    .replace(ANSI_OSC_PATTERN, "")
+    .replace(ANSI_CURSOR_POSITION_PATTERN, (_match, rowStr: string) => {
+      if (!rowStr) {
+        lastRow = null;
+        return "\n";
+      }
+      const row = Number.parseInt(rowStr, 10);
+      if (row !== lastRow) {
+        lastRow = row;
+        return "\n";
+      }
+      return " ";
+    })
+    .replace(ANSI_NEXT_LINE_PATTERN, "\n")
+    .replace(ANSI_CURSOR_FORWARD_PATTERN, (_match, countStr: string) =>
+      " ".repeat(Math.min(Math.max(1, Number.parseInt(countStr || "1", 10)), 8)),
+    )
+    .replace(ANSI_CSI_PATTERN, "")
+    .replace(ANSI_INCOMPLETE_ESCAPE_PATTERN, "")
+    .replace(ANSI_OTHER_ESCAPE_PATTERN, "")
+    .replaceAll("\r", "")
+    .replace(CONTROL_CHAR_PATTERN, "");
 }
 
 export function parseRebuildOutput(raw: string): {
@@ -90,7 +216,7 @@ export function extractRebuildErrorTail(raw: string): string | null {
         line.length > 0 &&
         !line.includes(`${MARKER_PREFIX}:`) &&
         !line.includes(REBUILD_COMMAND) &&
-        line !== "exit",
+        !SHELL_PROMPT_OR_EXIT_PATTERN.test(line),
     );
   if (lines.length === 0) return null;
   const tail = lines.slice(-ERROR_TAIL_LINES).join("\n").trim();
@@ -118,6 +244,7 @@ interface RebuildOutcome {
 }
 
 function failRefresh(
+  environmentId: EnvironmentId,
   projectId: string,
   branch: string | null,
   pullStatus: "pulled" | "skipped_up_to_date" | null,
@@ -127,6 +254,7 @@ function failRefresh(
 ): void {
   setState({
     status: "failed",
+    environmentId,
     projectId,
     branch,
     pullStatus,
@@ -152,6 +280,7 @@ export async function rebuildCustomFrontend(
 
   setState({
     status: "pulling",
+    environmentId: project.environmentId,
     projectId: project.id,
     branch: null,
     pullStatus: null,
@@ -167,7 +296,7 @@ export async function rebuildCustomFrontend(
     const error =
       thrownErrorMessage(squashAtomCommandFailure(pullResult), messages) ??
       messages(msg("Failed to pull latest commits."));
-    failRefresh(project.id, null, null, error, null, messages);
+    failRefresh(project.environmentId, project.id, null, null, error, null, messages);
     return;
   }
 
@@ -176,6 +305,7 @@ export async function rebuildCustomFrontend(
 
   setState({
     status: "building",
+    environmentId: project.environmentId,
     projectId: project.id,
     branch,
     pullStatus,
@@ -190,15 +320,16 @@ export async function rebuildCustomFrontend(
       threadId: REBUILD_THREAD_ID,
       terminalId,
       cwd: project.workspaceRoot,
-      cols: 120,
+      cols: 200,
       rows: 30,
+      env: { COLORTERM: "", NO_COLOR: "1", FORCE_COLOR: "0" },
     },
   });
   if (openResult._tag !== "Success") {
     const error =
       thrownErrorMessage(squashAtomCommandFailure(openResult), messages) ??
       messages(msg("Failed to open a rebuild terminal."));
-    failRefresh(project.id, branch, pullStatus, error, null, messages);
+    failRefresh(project.environmentId, project.id, branch, pullStatus, error, null, messages);
     return;
   }
 
@@ -278,7 +409,7 @@ export async function rebuildCustomFrontend(
     const error =
       thrownErrorMessage(squashAtomCommandFailure(writeResult), messages) ??
       messages(msg("Failed to start the rebuild command."));
-    failRefresh(project.id, branch, pullStatus, error, null, messages);
+    failRefresh(project.environmentId, project.id, branch, pullStatus, error, null, messages);
     return;
   }
 
@@ -291,6 +422,7 @@ export async function rebuildCustomFrontend(
   if (outcome.exitCode === 0) {
     setState({
       status: "succeeded",
+      environmentId: project.environmentId,
       projectId: project.id,
       branch,
       pullStatus,
@@ -313,6 +445,7 @@ export async function rebuildCustomFrontend(
         ? messages(msg`Rebuild exited with code ${{ code: outcome.exitCode }}.`)
         : messages(msg("Failed to rebuild apps/web/dist."));
   failRefresh(
+    project.environmentId,
     project.id,
     branch,
     pullStatus,

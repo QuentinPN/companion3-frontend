@@ -13,17 +13,30 @@ const stampPath = NodePath.join(nodeModulesDir, ".t3-custom-frontend-lock.sha256
 const PREFIX = "__T3_CUSTOM_FRONTEND_REBUILD__";
 
 const env = { ...process.env };
-delete env.VITE_HTTP_URL;
-delete env.VITE_WS_URL;
+for (const key of Object.keys(env)) {
+  if (/^vite_(?:http|ws)_url$/i.test(key)) {
+    delete env[key];
+  }
+}
 
 function runVp(args, cwd) {
-  const result = NodeChildProcess.spawnSync("vp", args, {
+  const options = {
     cwd,
     env,
-    stdio: "inherit",
+    stdio: ["ignore", "inherit", "inherit"],
+  };
+  let result = NodeChildProcess.spawnSync("vp", args, options);
+  if (
     // oxlint-disable-next-line t3code/no-global-process-runtime -- standalone Node script run directly via vp node
-    shell: process.platform === "win32",
-  });
+    process.platform === "win32" &&
+    (result.error?.code === "ENOENT" || result.error?.code === "EINVAL")
+  ) {
+    result = NodeChildProcess.spawnSync(
+      env.ComSpec || env.COMSPEC || "cmd.exe",
+      ["/d", "/s", "/c", ["vp", ...args].join(" ")],
+      options,
+    );
+  }
   if (result.error) {
     console.error(result.error.message);
     return 1;
@@ -92,4 +105,4 @@ if (exitCode === 0) {
 }
 
 console.log(`${PREFIX}:EXIT:${exitCode}`);
-process.exit(exitCode);
+process.exitCode = exitCode;

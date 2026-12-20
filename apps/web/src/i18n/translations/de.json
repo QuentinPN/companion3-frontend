@@ -13688,11 +13688,6 @@
   "da0535c420f55bed": "Bauen…",
   "f9c84973dbec94e2": "Pull & Rebuild",
   "33a7846997f7d973": "Eigenes Frontend aktualisieren",
-  "1cd6a12dec64f34d": [
-    "Neueste Commits in ",
-    ["project"],
-    " pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
-  ],
   "6526c43bad6a7f74": "Wähle oben ein Projekt aus, um dieses eigene Frontend zu pullen und neu zu bauen.",
   "f36719127db6459f": "Aktualisierung des eigenen Frontends fehlgeschlagen",
   "1543df36cc7dc85c": "Neueste Commits konnten nicht gepullt werden.",
@@ -13702,5 +13697,42 @@
   "6835578d9659200d": "Desktop lädt automatisch neu, wenn dieser Build-Ordner überwacht wird.",
   "4715abd24ccaef10": "Build-Zeitüberschreitung nach 5 Minuten.",
   "4c21e07eda4dd3a3": ["Build mit Code ", ["code"], " beendet."],
-  "459c0536ef7a006d": "apps/web/dist konnte nicht neu gebaut werden."
+  "459c0536ef7a006d": "apps/web/dist konnte nicht neu gebaut werden.",
+  "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
+  "12084c7bdf477173": "Checkout auf diesem Gerät",
+  "f2badad3fa188e42": [
+    "Pull & Rebuild läuft lokal auf ",
+    ["environment"],
+    ", damit Desktop nach Abschluss des Builds neu lädt."
+  ],
+  "a7a7d4e5bfb5d81f": "Pull & Rebuild läuft auf diesem Gerät, damit Desktop nach Abschluss des Builds neu lädt.",
+  "c2f3050571215a4f": "Lokalen Checkout wählen",
+  "a5efece78d5e36d2": [
+    "Neueste Commits in ",
+    ["project"],
+    " auf ",
+    ["environment"],
+    " (",
+    ["path"],
+    ") pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
+  ],
+  "44d4e4419bb0c468": [
+    "Neueste Commits in ",
+    ["project"],
+    " (",
+    ["path"],
+    ") pullen und apps/web/dist neu bauen. Desktop lädt nach Abschluss automatisch neu."
+  ],
+  "7f14edbc86b11781": [
+    "Wähle oben einen Checkout auf ",
+    ["environment"],
+    ", um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen."
+  ],
+  "6590c639ad4dd124": "Wähle oben einen Checkout, um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen.",
+  "5764a71de61d62d6": [
+    "Füge deinen lokalen Checkout auf ",
+    ["environment"],
+    " hinzu, um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen."
+  ],
+  "eded63cf21d93817": "Füge deinen lokalen Checkout hinzu, um apps/web/dist auf diesem Gerät zu pullen und neu zu bauen."
 }

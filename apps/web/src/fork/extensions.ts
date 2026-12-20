@@ -127,6 +127,8 @@ export function setForkExtensionConfig(id: ForkExtensionId, config: unknown) {
 const FrontendUpdatesConfig = Schema.Struct({
   environmentId: Schema.optionalKey(Schema.String),
   projectId: Schema.optionalKey(Schema.String),
+  rebuildEnvironmentId: Schema.optionalKey(Schema.String),
+  rebuildProjectId: Schema.optionalKey(Schema.String),
 });
 export type FrontendUpdatesConfig = typeof FrontendUpdatesConfig.Type;
 
