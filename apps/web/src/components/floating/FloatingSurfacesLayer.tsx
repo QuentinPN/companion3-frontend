@@ -64,7 +64,7 @@ export function FloatingSurfacesLayer(props: {
     ...(detailsEntry ? [detailsEntry.z] : []),
   ].toSorted((left, right) => left - right);
   const store = useRightPanelStore.getState;
-  // On the body: the chat column is its own stacking context, under the right panel.
+  // On the body, so chat overlays must stay under FLOATING_WINDOW_BASE_Z_INDEX (30).
   return createPortal(
     <>
       {surfaces.map(({ surface, entry }) => (
