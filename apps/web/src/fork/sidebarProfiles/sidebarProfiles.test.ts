@@ -495,3 +495,54 @@ describe("resolveProfileBadges", () => {
     });
   });
 });
+
+describe("placeCreatedProjects", () => {
+  const projectRef = { environmentId, projectId: projectBId };
+  const groups = [makeProjectGroup("a", projectAId), makeProjectGroup("b", projectBId)];
+
+  it("adds a created project to its profile and to the active scope, so it is not hidden", async () => {
+    const { placeCreatedProjects } = await import("./createdProjectProfile");
+    const placed = placeCreatedProjects({
+      entries: [{ profileId: "work", projectRef, projectKey: null }],
+      groups,
+      profiles: [{ id: "work", projectKeys: ["a"] }],
+      activeProfileId: "work",
+      scopeKeys: ["a"],
+    });
+    expect(placed?.profileKeys.get("work")).toEqual(["a", "b"]);
+    expect(placed?.scopeKeys).toEqual(["a", "b"]);
+    expect(placed?.entries).toEqual([{ profileId: "work", projectRef, projectKey: "b" }]);
+  });
+
+  it("waits for the project to sync, then follows a key change unless the user removed it", async () => {
+    const { placeCreatedProjects } = await import("./createdProjectProfile");
+    const entries = [{ profileId: "work", projectRef, projectKey: "b" }];
+    const base = { activeProfileId: null, scopeKeys: [] };
+    expect(
+      placeCreatedProjects({
+        ...base,
+        entries: [{ ...entries[0]!, projectKey: null }],
+        groups: [groups[0]!],
+        profiles: [{ id: "work", projectKeys: ["a"] }],
+      }),
+    ).toBeNull();
+
+    const published = [groups[0]!, { ...groups[1]!, projectKey: "github.com/me/b" }];
+    expect(
+      placeCreatedProjects({
+        ...base,
+        entries,
+        groups: published,
+        profiles: [{ id: "work", projectKeys: ["a", "b"] }],
+      })?.profileKeys.get("work"),
+    ).toEqual(["a", "github.com/me/b"]);
+    const removed = placeCreatedProjects({
+      ...base,
+      entries,
+      groups: published,
+      profiles: [{ id: "work", projectKeys: ["a"] }],
+    });
+    expect(removed?.profileKeys.size).toBe(0);
+    expect(removed?.entries[0]?.projectKey).toBe("github.com/me/b");
+  });
+});
