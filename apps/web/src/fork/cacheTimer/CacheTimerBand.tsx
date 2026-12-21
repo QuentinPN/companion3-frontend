@@ -1,5 +1,5 @@
-import { latestProviderTurnTokenUsage } from "@t3tools/client-runtime/state/context-window";
 import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { keptProviderTurns } from "@t3tools/client-runtime/state/context-window";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { useGT } from "gt-react";
 import { useEffect, type ReactNode } from "react";
@@ -14,8 +14,8 @@ import { useForkExtensionEnabled } from "../extensions";
 import {
   cacheRemainingMs,
   cacheTone,
-  cacheWindowOf,
   formatRemaining,
+  threadCacheWindow,
   type CacheTone,
   type CacheWindow,
 } from "./cacheWindow";
@@ -62,7 +62,8 @@ function LiveBand({ cache }: { readonly cache: CacheWindow }) {
   const formattingLocale = useFormattingLocale();
   const remainingMs = cacheRemainingMs(cache, useNowSecond());
   const tokens = formatContextWindowTokens(cache.tokens, formattingLocale);
-  const parts = [gt`Cache ${{ time: formatRemaining(remainingMs) }}`];
+  const time = formatRemaining(remainingMs);
+  const parts = [cache.estimated ? gt`Cache ~${{ time }}` : gt`Cache ${{ time }}`];
   if (cache.hitRate !== null)
     parts.push(gt`${{ percent: Math.round(cache.hitRate * 100) }}% cached`);
   parts.push(gt`${{ tokens }} context`);
@@ -81,7 +82,9 @@ function CacheLine({ cache }: { readonly cache: CacheWindow }) {
   const tokens = formatContextWindowTokens(cache.tokens, formattingLocale);
   return (
     <Band tone="expired" fraction={0}>
-      {gt`Cache expired. Your next message re-writes ${{ tokens }} tokens. Consider a new thread.`}
+      {cache.estimated
+        ? gt`Cache likely expired. Your next message may re-write ${{ tokens }} tokens. Consider a new thread.`
+        : gt`Cache expired. Your next message re-writes ${{ tokens }} tokens. Consider a new thread.`}
     </Band>
   );
 }
@@ -90,21 +93,19 @@ function OpenThreadCache({ threadRef }: { readonly threadRef: ScopedThreadRef })
   const structure = useQuietThreadProjection(threadRef);
   const projection = structure?.projection ?? null;
   // The source thread's usage is a different conversation's cache, so a fork shows nothing yet.
-  const cache = cacheWindowOf(
+  const cache =
     projection === null
       ? null
-      : latestProviderTurnTokenUsage(
-          projection.providerTurns,
-          null,
+      : threadCacheWindow(
+          keptProviderTurns(projection),
           projection.providerThreads.find(
             (thread) => thread.id === projection.thread.activeProviderThreadId,
           ),
-        ),
-  );
+        );
   const key = scopedThreadKey(threadRef);
 
   const loaded = projection !== null;
-  const { expiresAt, ttlMs, tokens, hitRate } = cache ?? {};
+  const { expiresAt, ttlMs, tokens, hitRate, estimated } = cache ?? {};
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes the open thread's cache window to the sidebar dots' external store
   useEffect(() => {
     if (!loaded) return;
@@ -112,14 +113,14 @@ function OpenThreadCache({ threadRef }: { readonly threadRef: ScopedThreadRef })
       key,
       expiresAt === undefined
         ? null
-        : { expiresAt, ttlMs: ttlMs!, tokens: tokens!, hitRate: hitRate! },
+        : { expiresAt, ttlMs: ttlMs!, tokens: tokens!, hitRate: hitRate!, estimated: estimated! },
     );
-  }, [key, loaded, expiresAt, ttlMs, tokens, hitRate]);
+  }, [key, loaded, expiresAt, ttlMs, tokens, hitRate, estimated]);
 
   return cache === null ? null : <CacheLine cache={cache} />;
 }
 
-/** The Claude prompt-cache countdown above the composer of the open thread. */
+/** The prompt-cache countdown (exact for Claude, estimated for Codex and Antigravity) above the composer of the open thread. */
 export function CacheTimerBand({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
   return useForkExtensionEnabled("cache-timer") ? <OpenThreadCache threadRef={threadRef} /> : null;
 }
