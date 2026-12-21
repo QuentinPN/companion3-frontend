@@ -16,6 +16,7 @@ import { type M, msg, useMessages } from "gt-react";
 import { useContext } from "react";
 
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
+import { captureProfileForCreatedProject } from "~/fork/sidebarProfiles/createdProjectProfile";
 import {
   buildNamedProjectIconSvg,
   buildNamedProjectReadme,
@@ -95,6 +96,7 @@ export function useNewProject() {
     },
     openProject: (projectRef: ScopedProjectRef, project: EnvironmentProject) => Promise<void>,
   ): Promise<boolean> => {
+    const addToProfile = captureProfileForCreatedProject();
     const useCustomLocation =
       typeof input.parentDirectory === "string" &&
       input.parentDirectory.trim().length > 0 &&
@@ -220,6 +222,7 @@ export function useNewProject() {
     }
 
     const projectRef = scopeProjectRef(input.environmentId, projectId);
+    addToProfile(projectRef);
     // Wait for the stored project path; drafts use it as their key.
     const project = await waitForProject(projectRef).catch((error: unknown) => {
       toastManager.add(

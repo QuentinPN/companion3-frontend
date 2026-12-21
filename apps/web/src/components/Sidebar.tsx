@@ -290,6 +290,7 @@ import {
   SidebarProfileBar,
 } from "../fork/sidebarProfiles/SidebarProfileBar";
 import { resolveProfileProjectScope } from "../fork/sidebarProfiles/profileProjectFilter";
+import { useCreatedProjectsInProfiles } from "../fork/sidebarProfiles/createdProjectProfile";
 import { useSidebarProfilesStore } from "../fork/sidebarProfiles/sidebarProfilesStore";
 import {
   composerDraftHasUserContent,
@@ -945,6 +946,7 @@ function useSidebarLookups(excludedEnvironmentIds: ReadonlySet<EnvironmentId>) {
       : new Map([...allServerConfigs].filter(([id]) => !excludedEnvironmentIds.has(id)));
   const providerEntriesByEnvironment = useAtomValue(sidebarProviderEntriesAtom);
   const projectGroups = useSidebarProjectGroups(excludedEnvironmentIds);
+  useCreatedProjectsInProfiles(projectGroups);
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
   const projectIconFallbacksByKey = useAtomValue(projectIconFallbacksByKeyAtom(groupingSettings));
   const environmentLabelById = new Map(

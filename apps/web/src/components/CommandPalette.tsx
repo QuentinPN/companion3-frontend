@@ -284,6 +284,7 @@ import {
 } from "./CommandPaletteThreadItems";
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
 import { useBoardPaletteItem } from "../fork/kanban/useBoardPaletteItem";
+import { captureProfileForCreatedProject } from "../fork/sidebarProfiles/createdProjectProfile";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
 import {
   PORT_FORWARD_GROUP_PREFIX,
@@ -2505,6 +2506,7 @@ function OpenCommandPaletteDialog(props: {
     closeProjectView: () => void,
     onProjectOpen: (claim: () => void) => void,
   ) => {
+    const addToProfile = captureProfileForCreatedProject();
     const environment = environments.find(
       (candidate) => candidate.environmentId === input.environmentId,
     );
@@ -2635,6 +2637,7 @@ function OpenCommandPaletteDialog(props: {
       }
       return;
     }
+    addToProfile(scopeProjectRef(input.environmentId, projectId));
 
     const navigationResult = await settlePromise(() =>
       openAddedProject(
@@ -2948,6 +2951,7 @@ function OpenCommandPaletteDialog(props: {
     const flowGeneration = cloneLookupGeneration.current;
     using projectOpen = captureProjectOpen();
     setIsRemoteProjectCloning(true);
+    const addToProfile = captureProfileForCreatedProject();
     const startResult = await startProjectClone({
       environmentId: addProjectCloneFlow.environmentId,
       input: {
@@ -2971,6 +2975,7 @@ function OpenCommandPaletteDialog(props: {
       }
       return;
     }
+    addToProfile(scopeProjectRef(addProjectCloneFlow.environmentId, startResult.value.projectId));
     void suggestAppAccessForRemote(
       addProjectCloneFlow.environmentId,
       addProjectCloneFlow.remoteUrl,
