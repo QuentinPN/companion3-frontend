@@ -17,6 +17,7 @@ import {
   PullRequestLabelChip,
   PullRequestActorAvatar,
 } from "../pullRequest/pullRequestPresentation";
+import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 import { IssueStateGlyph, issueTrackerPresentation } from "./issuePresentation";
 
 export type IssueRowTarget = Pick<
@@ -31,6 +32,7 @@ function IssueRowImpl({
   showScope,
   showTracker,
   environmentLabel,
+  project,
   onSelect,
   onIntent,
 }: {
@@ -42,6 +44,8 @@ function IssueRowImpl({
   showTracker: boolean;
   /** Names the server this row was read from, where the list spans more than one. */
   environmentLabel?: string | undefined;
+  /** The local project the issue was read through; its title alone when not loaded yet. */
+  project?: ProjectFaviconProject | undefined;
   onSelect: (entry: IssueRowTarget) => void;
   onIntent?: (entry: IssueRowTarget | null) => void;
 }) {
@@ -103,6 +107,10 @@ function IssueRowImpl({
           }
           meta={
             <>
+              <span className="inline-flex min-w-0 max-w-48 shrink-0 items-center gap-1 font-medium text-foreground/80">
+                {project ? <ProjectFavicon project={project} className="size-3.5" defer /> : null}
+                <span className="truncate">{entry.projectTitle}</span>
+              </span>
               <PullRequestRowAuthor actor={entry.author} />
               {showTracker ? (
                 <span className="inline-flex shrink-0 items-center gap-1">

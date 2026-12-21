@@ -244,6 +244,9 @@ export function IssuesPage() {
     (environment) => environment.serverConfig?.environment.capabilities.issues === true,
   );
   const environmentLabels = new Map(environments.map((e) => [e.environmentId, e.label] as const));
+  const projectsByKey = new Map(
+    projects.map((project) => [`${project.environmentId}:${project.id}`, project] as const),
+  );
   const profileFilter = useProfileProjectFilter();
   const appliedProfile = appliedProfileProjectFilter(profileFilter);
   const capableProjects = projects.filter((project) =>
@@ -814,6 +817,7 @@ export function IssuesPage() {
                     {...(capableEnvironments.length > 1 && environmentLabels.has(row.environmentId)
                       ? { environmentLabel: environmentLabels.get(row.environmentId) }
                       : {})}
+                    project={projectsByKey.get(`${row.environmentId}:${row.projectId}`)}
                     onSelect={selectEntry}
                     onIntent={prefetchEntry}
                   />
