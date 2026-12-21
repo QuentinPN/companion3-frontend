@@ -25,7 +25,7 @@ export const FORK_EXTENSIONS = [
     id: "cache-timer",
     name: msg("Prompt cache timer"),
     description: msg(
-      "Show the Claude prompt cache countdown above the composer, and a dot on sidebar threads whose cache expired.",
+      "Show the prompt cache countdown above the composer for Claude, Codex, and Antigravity (estimated for the last two), and a dot on sidebar threads whose cache expired.",
     ),
   },
   {

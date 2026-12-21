@@ -25,10 +25,17 @@ function Dot({ cache }: { readonly cache: CacheWindow }) {
 
   const tokens = formatContextWindowTokens(cache.tokens, formattingLocale);
   // The time left is read on hover, so the dot itself never re-renders for it.
-  const titleNow = () =>
-    expired
-      ? gt`Cache expired · ${{ tokens }} to re-write`
-      : gt`Cache ${{ time: formatRemaining(cacheRemainingMs(cache, Date.now())) }} left · ${{ tokens }} context`;
+  const titleNow = () => {
+    if (expired) {
+      return cache.estimated
+        ? gt`Cache likely expired · ${{ tokens }} to re-write`
+        : gt`Cache expired · ${{ tokens }} to re-write`;
+    }
+    const time = formatRemaining(cacheRemainingMs(cache, Date.now()));
+    return cache.estimated
+      ? gt`Cache ~${{ time }} left · ${{ tokens }} context`
+      : gt`Cache ${{ time }} left · ${{ tokens }} context`;
+  };
   const refreshTitle = (element: HTMLElement) => {
     element.title = titleNow();
   };
@@ -36,7 +43,13 @@ function Dot({ cache }: { readonly cache: CacheWindow }) {
   return (
     <span
       role="img"
-      aria-label={expired ? gt`Prompt cache expired` : gt`Prompt cache live`}
+      aria-label={
+        expired
+          ? cache.estimated
+            ? gt`Prompt cache likely expired`
+            : gt`Prompt cache expired`
+          : gt`Prompt cache live`
+      }
       onPointerEnter={(event) => refreshTitle(event.currentTarget)}
       className={cn(
         "size-1.5 shrink-0 self-center rounded-full",
