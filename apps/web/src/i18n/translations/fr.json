@@ -23331,6 +23331,25 @@
   ],
   "628f427e6f1e88b5": [["count"], " réveillé"],
   "9e716153081383b7": "Choisir l’icône du profil",
+  "825ae50f97033b6d": [
+    "Tous les projets sont affichés. Cliquez pour n’afficher que ",
+    ["profile"],
+    "."
+  ],
+  "3946e7068373f0fc": [
+    "Seul ",
+    ["profile"],
+    " est affiché. Cliquez pour afficher tous les projets."
+  ],
+  "7704fec2b561b825": ["N’afficher que les projets de ", ["profile"]],
+  "1ce21171b812c68f": [
+    "Aucun projet dans ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1572a8bfd7a472c5": "Ajoutez des projets à ce profil depuis la barre latérale, ou affichez tous les projets.",
   "970b485c0df86bbd": "Nom du profil",
   "08743794f3ed21ca": "Couleur du profil",
   "4fa6fc3f5dc00dd9": "Projets (aucun pour l'instant)",

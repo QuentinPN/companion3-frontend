@@ -5,6 +5,7 @@ import {
 } from "@t3tools/contracts";
 import {
   assignProjectsToEnvironments,
+  pullRequestProjectQueries,
   rememberPullRequestHosts,
   type AssignableProject,
 } from "@t3tools/client-runtime/pull-request-list-merge";
@@ -143,6 +144,16 @@ describe("one server per repository", () => {
       "env-1" as EnvironmentId,
     );
     expect(plain(assignment)).toEqual({ "env-1": ["a1", "a1-wt"] });
+  });
+
+  it("names a profile's projects instead of reading the whole server", () => {
+    const projects = [project("a1", "env-1", "github.com/acme/app")];
+    expect(pullRequestProjectQueries(projects, envs("env-1"))).toEqual([
+      { environmentId: "env-1" },
+    ]);
+    expect(pullRequestProjectQueries(projects, envs("env-1"), undefined, undefined, true)).toEqual([
+      { environmentId: "env-1", projectIds: ["a1"] },
+    ]);
   });
 });
 

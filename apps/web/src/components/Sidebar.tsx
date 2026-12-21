@@ -284,6 +284,7 @@ import {
   resolveProfileBadges,
   SidebarProfileBar,
 } from "../fork/sidebarProfiles/SidebarProfileBar";
+import { resolveProfileProjectScope } from "../fork/sidebarProfiles/profileProjectFilter";
 import { useSidebarProfilesStore } from "../fork/sidebarProfiles/sidebarProfilesStore";
 import {
   composerDraftHasUserContent,
@@ -1248,9 +1249,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const canClearMissingScope = allProjectSnapshotsReady && allProjectConfigsReady;
   const activeProfileScope =
     activeProfile !== null
-      ? resolveSidebarProjectScope({
+      ? resolveProfileProjectScope({
+          profile: activeProfile,
           groups: projectGroups,
-          keys: activeProfile.projectKeys,
           settings: projectGroupingSettings,
           canClearMissingScope,
         })
@@ -1365,12 +1366,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       ? []
       : chosenProjectGroups;
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
-  const emptyProfile =
-    effectiveActiveProfile !== null &&
-    (effectiveActiveProfile.projectKeys.length === 0 ||
-      (canClearMissingScope && effectiveProfileScope!.projectGroups.length === 0))
-      ? effectiveActiveProfile
-      : null;
+  const emptyProfile = effectiveProfileScope?.empty === true ? effectiveActiveProfile : null;
   const scopedProjectKeys =
     emptyProfile !== null
       ? NO_PROJECT_KEYS

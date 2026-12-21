@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon, ChartNoAxesColumnIcon, SettingsIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import { T, useGT } from "gt-react";
+import { useGT } from "gt-react";
 import { memo } from "react";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 
@@ -206,15 +206,27 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
   );
 }
 
+type SidebarUtilityEntry = "pullRequests" | "issues" | "usage" | "settings";
+
+function activeUtilityEntry(pathname: string): SidebarUtilityEntry | null {
+  if (/^\/pull-requests\/?$/.test(pathname)) return "pullRequests";
+  if (/^\/issues\/?$/.test(pathname)) return "issues";
+  if (/^\/usage\/?$/.test(pathname)) return "usage";
+  if (pathname === "/settings" || pathname.startsWith("/settings/")) return "settings";
+  return null;
+}
+
 function SidebarUtilityItem({
   icon,
   label,
   onClick,
+  active = false,
   tooltipSide = "top",
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
+  active?: boolean;
   tooltipSide?: "top" | "right";
 }) {
   return (
@@ -222,7 +234,13 @@ function SidebarUtilityItem({
       <SharedTooltipTrigger
         side={tooltipSide}
         render={
-          <SidebarMenuButton aria-label={label} onClick={onClick} size="icon">
+          <SidebarMenuButton
+            aria-label={label}
+            aria-current={active ? "page" : undefined}
+            isActive={active}
+            onClick={onClick}
+            size="icon"
+          >
             {icon}
           </SidebarMenuButton>
         }
@@ -244,6 +262,7 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
   const isOnUtilityPage = useLocation({
     select: (location) => isSidebarUtilityPage(location.pathname),
   });
+  const activeEntry = useLocation({ select: (location) => activeUtilityEntry(location.pathname) });
   const hasMcpFailures = useAtomValue(hasMcpFailuresAtom);
   const pullRequestsSupported = usePullRequestsSupported();
   const issuesSupported = useIssuesSupported();
@@ -298,72 +317,65 @@ const SidebarUtilityMenu = memo(function SidebarUtilityMenu({
         </>
       }
       label={gt`Settings`}
+      active={activeEntry === "settings"}
       onClick={handleSettingsClick}
     />
   );
 
+  const backItem = isOnUtilityPage ? (
+    <SidebarUtilityItem
+      tooltipSide={tooltipSide}
+      icon={<ArrowLeftIcon />}
+      label={gt`Back`}
+      onClick={handleBackClick}
+    />
+  ) : null;
+
   return (
-    // Keep room for undo and updates at the minimum sidebar width.
+    // Keep room for Back, undo and updates at the minimum sidebar width. The same rules apply on
+    // every page, so the icons do not move when a utility page opens.
     <SidebarMenu
       className={
         isRail
           ? "items-center"
-          : "flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6"
+          : "flex-row items-center @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-5.5 @max-[14.5rem]:has-[[data-sidebar-update]]:[&_[data-size=icon]]:max-w-5.5"
       }
     >
-      {isOnUtilityPage ? (
-        isRail ? (
-          <SidebarUtilityItem
-            tooltipSide={tooltipSide}
-            icon={<ArrowLeftIcon />}
-            label={gt`Back`}
-            onClick={handleBackClick}
-          />
-        ) : (
-          <SidebarMenuItem className="min-w-0 flex-1">
-            <SidebarMenuButton onClick={handleBackClick}>
-              <ArrowLeftIcon />
-              <span>
-                <T>Back</T>
-              </span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        )
-      ) : (
-        <>
-          {isRail ? null : settingsItem}
-          {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
-            <SidebarUtilityItem
-              tooltipSide={tooltipSide}
-              icon={<PullRequestGlyph.pullRequest />}
-              label={gt`Pull requests`}
-              onClick={handlePullRequestsClick}
-            />
-          ) : null}
-          {issuesSupported && !hiddenEntries.includes("issues") ? (
-            <SidebarUtilityItem
-              tooltipSide={tooltipSide}
-              icon={<IssueGlyph.issue />}
-              label={gt({ context: "sidebar link to the list of issues" })`Issues`}
-              onClick={handleIssuesClick}
-            />
-          ) : null}
-          {!hiddenEntries.includes("usage") ? (
-            <SidebarUtilityItem
-              tooltipSide={tooltipSide}
-              icon={<ChartNoAxesColumnIcon />}
-              label={gt`Usage`}
-              onClick={handleUsageClick}
-            />
-          ) : null}
-          {isRail ? settingsItem : null}
-        </>
-      )}
+      {/* Back sits where it never moves the other icons: above them in the bottom-anchored rail,
+          after them in the footer row. */}
+      {isRail ? backItem : settingsItem}
+      {pullRequestsSupported && !hiddenEntries.includes("pullRequests") ? (
+        <SidebarUtilityItem
+          tooltipSide={tooltipSide}
+          icon={<PullRequestGlyph.pullRequest />}
+          label={gt`Pull requests`}
+          active={activeEntry === "pullRequests"}
+          onClick={activeEntry === "pullRequests" ? handleBackClick : handlePullRequestsClick}
+        />
+      ) : null}
+      {issuesSupported && !hiddenEntries.includes("issues") ? (
+        <SidebarUtilityItem
+          tooltipSide={tooltipSide}
+          icon={<IssueGlyph.issue />}
+          label={gt({ context: "sidebar link to the list of issues" })`Issues`}
+          active={activeEntry === "issues"}
+          onClick={activeEntry === "issues" ? handleBackClick : handleIssuesClick}
+        />
+      ) : null}
+      {!hiddenEntries.includes("usage") ? (
+        <SidebarUtilityItem
+          tooltipSide={tooltipSide}
+          icon={<ChartNoAxesColumnIcon />}
+          label={gt`Usage`}
+          active={activeEntry === "usage"}
+          onClick={handleUsageClick}
+        />
+      ) : null}
+      {isRail ? settingsItem : backItem}
       {isRail ? null : (
         <>
           <SidebarThreadUndoNotice />
           <SidebarUpdatePill />
-          <FrontendUpdatePill />
           <SidebarHostPressureWarning />
         </>
       )}
@@ -405,6 +417,7 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
       <div className="-mb-1 flex flex-col gap-2 empty:hidden">
         <SidebarProviderUpdatePill />
         <SidebarUpdateArchitectureWarning />
+        <FrontendUpdatePill />
       </div>
       <div className={cn(isElectron && "drag-region")}>
         <SidebarUtilityMenu layout="footer" />

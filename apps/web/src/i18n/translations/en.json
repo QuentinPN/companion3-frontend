@@ -22925,6 +22925,17 @@
   ],
   "628f427e6f1e88b5": [["count"], " woke"],
   "9e716153081383b7": "Choose profile icon",
+  "825ae50f97033b6d": ["Showing all projects. Click to show only ", ["profile"], "."],
+  "3946e7068373f0fc": ["Showing only ", ["profile"], ". Click to show all projects."],
+  "7704fec2b561b825": ["Only show projects in ", ["profile"]],
+  "1ce21171b812c68f": [
+    "No projects in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1572a8bfd7a472c5": "Add projects to this profile from the sidebar, or show every project.",
   "970b485c0df86bbd": "Profile name",
   "08743794f3ed21ca": "Profile color",
   "4fa6fc3f5dc00dd9": "Projects (none yet)",

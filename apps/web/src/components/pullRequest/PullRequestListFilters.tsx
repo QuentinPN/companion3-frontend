@@ -575,6 +575,7 @@ export function PullRequestFiltersMenu({
   projects,
   projectId,
   projectEnvironmentId,
+  allProjectsLabel,
   unavailable,
   onProject,
 }: {
@@ -599,6 +600,7 @@ export function PullRequestFiltersMenu({
   projects: ReadonlyArray<ProjectFaviconProject & { readonly id: ProjectId }>;
   projectId: ProjectId | undefined;
   projectEnvironmentId: EnvironmentId | undefined;
+  allProjectsLabel?: string;
   unavailable: ReadonlyMap<string, string>;
   onProject: (projectId: ProjectId | undefined, environmentId: EnvironmentId | undefined) => void;
 }) {
@@ -633,7 +635,7 @@ export function PullRequestFiltersMenu({
       ? ALL_PROJECTS_VALUE
       : pullRequestProjectKey({ id: projectId, environmentId: projectEnvironmentId });
   const projectOptions: ReadonlyArray<PullRequestFilterOption<string>> = [
-    { value: ALL_PROJECTS_VALUE, label: gt`All projects`, Icon: LayersIcon },
+    { value: ALL_PROJECTS_VALUE, label: allProjectsLabel ?? gt`All projects`, Icon: LayersIcon },
     ...projects
       .toSorted(
         (left, right) =>

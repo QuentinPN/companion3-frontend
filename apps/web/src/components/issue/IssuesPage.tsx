@@ -117,7 +117,15 @@ import {
 } from "~/rightPanelStore";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
-import { useProjects } from "~/state/entities";
+import { useAllEnvironmentShellsBootstrapped, useProjects } from "~/state/entities";
+import {
+  appliedProfileProjectFilter,
+  useProfileProjectFilter,
+} from "~/fork/sidebarProfiles/profileProjectFilter";
+import {
+  ProfileProjectFilterToggle,
+  ProfileProjectsEmptyState,
+} from "~/fork/sidebarProfiles/ProfileProjectFilterControls";
 import { useEnvironments, useIssuesSupported } from "~/state/environments";
 import { issueEnvironment, useIssueList } from "~/state/issues";
 import { environmentSummaries } from "~/state/presentation";
@@ -220,6 +228,7 @@ export function IssuesPage() {
   const search = useSearch({ from: "/_chat/issues" });
   const { environments } = useEnvironments();
   const projects = useProjects();
+  const projectsKnown = useAllEnvironmentShellsBootstrapped();
   const issuesSupported = useIssuesSupported();
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
 
@@ -227,13 +236,53 @@ export function IssuesPage() {
     (environment) => environment.serverConfig?.environment.capabilities.issues === true,
   );
   const environmentLabels = new Map(environments.map((e) => [e.environmentId, e.label] as const));
+  const profileFilter = useProfileProjectFilter();
+  const appliedProfile = appliedProfileProjectFilter(profileFilter);
+  const capableProjects = projects.filter((project) =>
+    capableEnvironments.some((e) => e.environmentId === project.environmentId),
+  );
+  const outsideProfile =
+    appliedProfile === null
+      ? []
+      : capableProjects.filter(
+          (project) => !appliedProfile.projectKeys.has(pullRequestProjectKey(project)),
+        );
   const filterProjects = issueFilterProjects(
-    projects.filter((project) =>
-      capableEnvironments.some((e) => e.environmentId === project.environmentId),
-    ),
+    appliedProfile === null
+      ? capableProjects
+      : capableProjects.filter((project) =>
+          appliedProfile.projectKeys.has(pullRequestProjectKey(project)),
+        ),
     environmentLabels,
   );
-  const hiddenProjects = issueProjectKeys(search.hideProjects);
+  // The profile's exclusions are derived here and never saved, so the URL and saved views keep
+  // only what the user hid.
+  const userHiddenProjects = issueProjectKeys(search.hideProjects);
+  const menuHiddenProjects =
+    appliedProfile === null
+      ? userHiddenProjects
+      : new Set([...userHiddenProjects].filter((key) => appliedProfile.projectKeys.has(key)));
+  const hiddenProjectPairs: IssuesSearch["hideProjects"] =
+    appliedProfile === null
+      ? search.hideProjects
+      : [
+          ...(search.hideProjects ?? []),
+          ...outsideProfile.map((project) => [project.environmentId, project.id] as const),
+        ];
+  const hiddenProjects = issueProjectKeys(hiddenProjectPairs);
+  // Projects not loaded yet are not in `hiddenProjects`, so the profile is also an allowlist.
+  const isProjectHidden = (environmentId: EnvironmentId, projectId: ProjectId) => {
+    const key = pullRequestProjectKey({ environmentId, id: projectId });
+    return (
+      hiddenProjects.has(key) || (appliedProfile !== null && !appliedProfile.projectKeys.has(key))
+    );
+  };
+  const emptyProfile =
+    appliedProfile !== null &&
+    (appliedProfile.empty ||
+      (projectsKnown && filterProjects.length === 0 && capableProjects.length > 0))
+      ? appliedProfile
+      : null;
 
   const debouncedQuery = useDebouncedValue(search.q ?? "", 300);
   const listInput: IssueListInput = {
@@ -249,14 +298,17 @@ export function IssuesPage() {
   const everyProjectHidden =
     filterProjects.length > 0 &&
     filterProjects.every((project) => hiddenProjects.has(pullRequestProjectKey(project)));
-  const eligibleTargets = everyProjectHidden
-    ? []
-    : issueListTargets(
-        capableEnvironments.map((e) => e.environmentId),
-        filterProjects,
-        search.hideProjects,
-        listInput,
-      );
+  // Until projects load, a profile cannot name what to leave out, so nothing is read yet.
+  const profileLoading = appliedProfile !== null && !projectsKnown;
+  const eligibleTargets =
+    everyProjectHidden || emptyProfile !== null || profileLoading
+      ? []
+      : issueListTargets(
+          capableEnvironments.map((e) => e.environmentId),
+          capableProjects,
+          hiddenProjectPairs,
+          listInput,
+        );
   const connections = useAtomValue(environmentSummaries.environmentsAtom);
   const targetIds = new Set(eligibleTargets.map((target) => target.environmentId));
   const leftOut = leftOutEnvironmentIds(
@@ -334,31 +386,22 @@ export function IssuesPage() {
   const chosenHost = search.host?.toLowerCase();
   // A server older than `excludeProjectIds` still answers for hidden projects.
   const shown =
-    chosenHost || hiddenProjects.size > 0
+    chosenHost || hiddenProjects.size > 0 || appliedProfile !== null
       ? new Map(
           [...held].map(([environmentId, page]) => [
             environmentId,
             {
               ...page,
               entries: page.entries.filter(
-                (entry) =>
-                  !hiddenProjects.has(
-                    pullRequestProjectKey({ environmentId, id: entry.projectId }),
-                  ),
+                (entry) => !isProjectHidden(environmentId, entry.projectId),
               ),
               errors: page.errors.filter(
-                (error) =>
-                  !hiddenProjects.has(
-                    pullRequestProjectKey({ environmentId, id: error.projectId }),
-                  ),
+                (error) => !isProjectHidden(environmentId, error.projectId),
               ),
               answer: {
                 ...page.answer,
                 scopes: page.answer.scopes?.filter(
-                  (scope) =>
-                    !hiddenProjects.has(
-                      pullRequestProjectKey({ environmentId, id: scope.projectId }),
-                    ),
+                  (scope) => !isProjectHidden(environmentId, scope.projectId),
                 ),
                 trackers: chosenHost
                   ? page.answer.trackers.filter(
@@ -373,7 +416,7 @@ export function IssuesPage() {
   const groups = groupIssues(shown, debouncedQuery, projects, search.order ?? "updated");
   const filterScopes = issueFilterScopes(
     shown,
-    projects.filter((project) => !hiddenProjects.has(pullRequestProjectKey(project))),
+    projects.filter((project) => !isProjectHidden(project.environmentId, project.id)),
   );
 
   const hostOptions = hostOptionsFor(
@@ -599,13 +642,22 @@ export function IssuesPage() {
       title={gt`Issues unavailable`}
       error={gt`Update this environment's T3 Code server to browse issues.`}
     />
-  ) : noneAnswered && list.isPending ? (
+  ) : profileLoading || (noneAnswered && list.isPending) ? (
     <PullRequestListGhost />
   ) : noneAnswered && list.error ? (
     <PullRequestsUnavailableState
       error={list.error}
       onRetry={list.retry}
       refreshing={list.isPending}
+    />
+  ) : emptyProfile !== null ? (
+    <ProfileProjectsEmptyState
+      filter={emptyProfile}
+      media={
+        <EmptyMedia variant="icon">
+          <IssueGlyph.issue />
+        </EmptyMedia>
+      }
     />
   ) : everyProjectHidden ? (
     <Empty>
@@ -618,7 +670,19 @@ export function IssuesPage() {
         </EmptyTitle>
       </EmptyHeader>
       <EmptyContent>
-        <Button variant="outline" onClick={() => updateSearch({ hideProjects: undefined })}>
+        <Button
+          variant="outline"
+          onClick={() =>
+            updateSearch({
+              hideProjects:
+                appliedProfile === null
+                  ? undefined
+                  : search.hideProjects?.filter(
+                      (pair) => !appliedProfile.projectKeys.has(JSON.stringify(pair)),
+                    ),
+            })
+          }
+        >
           <T>Show all projects</T>
         </Button>
       </EmptyContent>
@@ -818,6 +882,7 @@ export function IssuesPage() {
                     updateSearch({ order: order === "created" ? "created" : undefined })
                   }
                 />
+                <ProfileProjectFilterToggle filter={profileFilter} />
                 <IssueFiltersMenu
                   state={search.status}
                   stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
@@ -831,8 +896,23 @@ export function IssuesPage() {
                   assignee={search.assignee}
                   onAssignee={(assignee) => updateSearch({ assignee })}
                   projects={filterProjects}
-                  hiddenProjects={hiddenProjects}
-                  onHiddenProjects={(hideProjects) => updateSearch({ hideProjects })}
+                  hiddenProjects={menuHiddenProjects}
+                  {...(appliedProfile === null
+                    ? {}
+                    : { allProjectsLabel: appliedProfile.profile.name })}
+                  onHiddenProjects={(hideProjects) =>
+                    updateSearch({
+                      hideProjects:
+                        appliedProfile === null
+                          ? hideProjects
+                          : [
+                              ...(search.hideProjects ?? []).filter(
+                                (pair) => !appliedProfile.projectKeys.has(JSON.stringify(pair)),
+                              ),
+                              ...hideProjects,
+                            ],
+                    })
+                  }
                 />
                 <SavedViewsMenu
                   kind={ISSUE_SAVED_VIEWS}

@@ -24892,6 +24892,25 @@
   ],
   "628f427e6f1e88b5": [["count"], " obudzony"],
   "9e716153081383b7": "Wybierz ikonę profilu",
+  "825ae50f97033b6d": [
+    "Wyświetlane są wszystkie projekty. Kliknij, aby pokazać tylko ",
+    ["profile"],
+    "."
+  ],
+  "3946e7068373f0fc": [
+    "Wyświetlany jest tylko ",
+    ["profile"],
+    ". Kliknij, aby pokazać wszystkie projekty."
+  ],
+  "7704fec2b561b825": ["Pokaż tylko projekty z ", ["profile"]],
+  "1ce21171b812c68f": [
+    "Brak projektów w ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1572a8bfd7a472c5": "Dodaj projekty do tego profilu z paska bocznego lub pokaż wszystkie projekty.",
   "970b485c0df86bbd": "Nazwa profilu",
   "08743794f3ed21ca": "Kolor profilu",
   "4fa6fc3f5dc00dd9": "Projekty (jeszcze brak)",

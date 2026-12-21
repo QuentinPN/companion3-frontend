@@ -129,6 +129,16 @@ import {
   type RightPanelSurface,
 } from "~/rightPanelStore";
 import { useSidebarProjectGroups } from "~/hooks/useSidebarProjectGroups";
+import { EmptyMedia } from "~/components/ui/empty";
+import { PullRequestGlyph } from "./pullRequestIcons";
+import {
+  appliedProfileProjectFilter,
+  useProfileProjectFilter,
+} from "~/fork/sidebarProfiles/profileProjectFilter";
+import {
+  ProfileProjectFilterToggle,
+  ProfileProjectsEmptyState,
+} from "~/fork/sidebarProfiles/ProfileProjectFilterControls";
 import {
   pullRequestEnvironment,
   withObservedMergeability,
@@ -217,6 +227,8 @@ export function PullRequestsPage() {
   const [hostReads, setHostReads] = useState<ReadonlyMap<EnvironmentId, PullRequestHostRead>>(
     () => new Map(),
   );
+  const profileFilter = useProfileProjectFilter();
+  const appliedProfile = appliedProfileProjectFilter(profileFilter);
   const {
     capableEnvironments,
     scopedEnvironmentId,
@@ -224,6 +236,7 @@ export function PullRequestsPage() {
     capabilityKnown,
     pullRequestsSupported,
     projects,
+    workspaceProjects,
     environmentLabels,
     scopedProjectId,
     scopedProject,
@@ -236,7 +249,13 @@ export function PullRequestsPage() {
     linkedSelection,
     expectedHosts,
     projectsKnown,
-  } = usePullRequestScope(search, hostReads);
+  } = usePullRequestScope(search, hostReads, appliedProfile?.projectKeys ?? null);
+  const emptyProfile =
+    appliedProfile !== null &&
+    (appliedProfile.empty ||
+      (projectsKnown && projects.length === 0 && workspaceProjects.length > 0))
+      ? appliedProfile
+      : null;
   const rightPanelRef = capableEnvironments.length === 0 ? null : PULL_REQUESTS_PANEL_REF;
   const readActiveCopyTarget = useActiveCopyReferenceReader({
     panelRef: rightPanelRef,
@@ -556,15 +575,31 @@ export function PullRequestsPage() {
     },
   );
   const { close: closeBatch, closingKeys } = usePullRequestCloseBatch(onBatchClosed);
+  // Remembered and carried rows can predate the profile, so they are narrowed to its projects.
+  const inProfile = <Entry extends EnvironmentPullRequestEntry>(entries: ReadonlyArray<Entry>) =>
+    appliedProfile === null
+      ? entries
+      : entries.filter((entry) =>
+          appliedProfile.projectKeys.has(
+            pullRequestProjectKey({ environmentId: entry.environmentId, id: entry.projectId }),
+          ),
+        );
   const [snapshotEnvironmentKey, setSnapshotEnvironmentKey] = useState("");
   if (environmentKey.length > 0 && snapshotEnvironmentKey !== environmentKey) {
     setSnapshotEnvironmentKey(environmentKey);
     if (loaded?.environmentKey !== environmentKey) {
-      const restored = restoredPullRequestList(baselineTargets);
-      const restoredPartition = (involvement: PullRequestInvolvement) =>
-        restoredPullRequestList(
+      const restoredAll = restoredPullRequestList(baselineTargets);
+      const restoredEntries = restoredAll === null ? [] : inProfile(restoredAll.entries);
+      const restored =
+        restoredAll === null || restoredEntries.length === 0
+          ? null
+          : { ...restoredAll, entries: restoredEntries };
+      const restoredPartition = (involvement: PullRequestInvolvement) => {
+        const entries = restoredPullRequestList(
           baselineTargets.map((target) => ({ ...target, input: { ...target.input, involvement } })),
         )?.entries;
+        return entries === undefined ? undefined : inProfile(entries);
+      };
       const authored = partitionsWanted ? restoredPartition("authored") : undefined;
       const reviewing = partitionsWanted ? restoredPartition("reviewing") : undefined;
       setLoaded(
@@ -626,7 +661,7 @@ export function PullRequestsPage() {
     if (loaded === null || loaded.environmentKey !== environmentKey || loaded.scope === scopeKey) {
       return null;
     }
-    const entries = narrowPullRequestsToFilters(loaded.data.entries, {
+    const entries = narrowPullRequestsToFilters(inProfile(loaded.data.entries), {
       state: search.state,
       projectId: scopedProjectId,
       host: search.host,
@@ -1051,7 +1086,7 @@ export function PullRequestsPage() {
     allHostsAnswered:
       !sentCursors && !activeQuery.isPending && !activeQuery.error && activeQuery.data !== null,
     host: search.host,
-    hostScopeKey: `${environmentKey}:${scopedProject ? pullRequestProjectKey(scopedProject) : (scopedProjectId ?? "")}`,
+    hostScopeKey: `${environmentKey}:${appliedProfile?.profile.id ?? ""}:${scopedProject ? pullRequestProjectKey(scopedProject) : (scopedProjectId ?? "")}`,
     expectedHosts,
     groups,
     statsByRow,
@@ -1373,7 +1408,16 @@ export function PullRequestsPage() {
           title={gt`Pull requests unavailable`}
           error={gt`Update your T3 Code servers to browse pull requests.`}
         />
-      ) : firstLoad ? (
+      ) : emptyProfile !== null ? (
+        <ProfileProjectsEmptyState
+          filter={emptyProfile}
+          media={
+            <EmptyMedia variant="icon">
+              <PullRequestGlyph.pullRequest />
+            </EmptyMedia>
+          }
+        />
+      ) : firstLoad || (appliedProfile !== null && !projectsKnown) ? (
         <PullRequestListGhost rows={7} caption={gt`Loading pull requests…`} />
       ) : listError && shownCount === 0 ? (
         <PullRequestsUnavailableState
@@ -1395,6 +1439,7 @@ export function PullRequestsPage() {
             search.state !== "open" ||
             search.involvement !== "all" ||
             scopedProjectId !== undefined ||
+            appliedProfile !== null ||
             search.host !== undefined
           }
           searching={typedQuery.length > 0 && (!querySettled || showingCarried)}
@@ -1501,47 +1546,53 @@ export function PullRequestsPage() {
     />
   );
   const filtersMenu = (
-    <PullRequestFiltersMenuInSidebarOrder
-      onOpenChange={setFiltersOpen}
-      state={search.state}
-      stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
-      onState={(state) => updateListScope({ state })}
-      involvement={search.involvement}
-      involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
-      onInvolvement={(involvement) => updateListScope({ involvement })}
-      filters={pullRequestMenuFilters(typedParsed.filters, menuFilters)}
-      onFilters={(value) => {
-        const { query, filters: next } = applyPullRequestFilterChange(
-          typedQuery,
-          menuFilters,
-          value,
-        );
-        updateListScope({
-          ...(query === typedQuery ? {} : { q: query || undefined }),
-          draft: next.draft,
-          review: next.review,
-          checks: next.checks,
-          author: next.author,
-          labels: next.labels?.flatMap((group) => group),
-        });
-      }}
-      authorOptions={facets.authors}
-      labelOptions={facets.labels}
-      optionScope={filterOptionScope}
-      host={search.host}
-      hostOptions={hostMenuOptions}
-      onHost={(host) => updateListScope({ host })}
-      server={scopedEnvironmentId ?? undefined}
-      serverOptions={serverMenuOptions}
-      onServer={(server) => updateListScope({ environmentId: server, projectId: undefined })}
-      projects={scopedProjects}
-      projectId={scopedProjectId}
-      projectEnvironmentId={scopedProject?.environmentId}
-      unavailable={unavailableProjects}
-      onProject={(projectId, environmentId) =>
-        updateListScope(environmentId === undefined ? { projectId } : { projectId, environmentId })
-      }
-    />
+    <>
+      <ProfileProjectFilterToggle filter={profileFilter} />
+      <PullRequestFiltersMenuInSidebarOrder
+        onOpenChange={setFiltersOpen}
+        state={search.state}
+        stateOptions={resolveFilterOptions(STATE_TABS, resolve)}
+        onState={(state) => updateListScope({ state })}
+        involvement={search.involvement}
+        involvementOptions={resolveFilterOptions(INVOLVEMENT_TABS, resolve)}
+        onInvolvement={(involvement) => updateListScope({ involvement })}
+        filters={pullRequestMenuFilters(typedParsed.filters, menuFilters)}
+        onFilters={(value) => {
+          const { query, filters: next } = applyPullRequestFilterChange(
+            typedQuery,
+            menuFilters,
+            value,
+          );
+          updateListScope({
+            ...(query === typedQuery ? {} : { q: query || undefined }),
+            draft: next.draft,
+            review: next.review,
+            checks: next.checks,
+            author: next.author,
+            labels: next.labels?.flatMap((group) => group),
+          });
+        }}
+        authorOptions={facets.authors}
+        labelOptions={facets.labels}
+        optionScope={filterOptionScope}
+        host={search.host}
+        hostOptions={hostMenuOptions}
+        onHost={(host) => updateListScope({ host })}
+        server={scopedEnvironmentId ?? undefined}
+        serverOptions={serverMenuOptions}
+        onServer={(server) => updateListScope({ environmentId: server, projectId: undefined })}
+        projects={scopedProjects}
+        projectId={scopedProjectId}
+        projectEnvironmentId={scopedProject?.environmentId}
+        {...(appliedProfile === null ? {} : { allProjectsLabel: appliedProfile.profile.name })}
+        unavailable={unavailableProjects}
+        onProject={(projectId, environmentId) =>
+          updateListScope(
+            environmentId === undefined ? { projectId } : { projectId, environmentId },
+          )
+        }
+      />
+    </>
   );
   const columnProps = {
     refreshing,

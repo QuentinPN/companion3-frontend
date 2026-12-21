@@ -59,6 +59,7 @@ export function IssueFiltersMenu(props: {
   onAssignee: (assignee: string | undefined) => void;
   projects: ReadonlyArray<ProjectFaviconProject & { readonly id: ProjectId }>;
   hiddenProjects: ReadonlySet<string>;
+  allProjectsLabel?: string;
   onHiddenProjects: (hidden: ReadonlyArray<readonly [EnvironmentId, ProjectId]>) => void;
 }) {
   const gt = useGT();
@@ -105,7 +106,7 @@ export function IssueFiltersMenu(props: {
               <span className="flex-1">{gt`Projects`}</span>
               <span className="min-w-0 max-w-32 truncate text-xs text-muted-foreground">
                 {props.hiddenProjects.size === 0
-                  ? gt`All projects`
+                  ? (props.allProjectsLabel ?? gt`All projects`)
                   : gt`${{ hidden: props.hiddenProjects.size }} hidden`}
               </span>
             </MenuSubTrigger>

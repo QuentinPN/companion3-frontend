@@ -23236,6 +23236,25 @@
   ],
   "628f427e6f1e88b5": [["count"], " despertou"],
   "9e716153081383b7": "Escolher ícone do perfil",
+  "825ae50f97033b6d": [
+    "Mostrando todos os projetos. Clique para mostrar apenas ",
+    ["profile"],
+    "."
+  ],
+  "3946e7068373f0fc": [
+    "Mostrando apenas ",
+    ["profile"],
+    ". Clique para mostrar todos os projetos."
+  ],
+  "7704fec2b561b825": ["Mostrar apenas projetos de ", ["profile"]],
+  "1ce21171b812c68f": [
+    "Nenhum projeto em ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1572a8bfd7a472c5": "Adicione projetos a este perfil pela barra lateral ou mostre todos os projetos.",
   "970b485c0df86bbd": "Nome do perfil",
   "08743794f3ed21ca": "Cor do perfil",
   "4fa6fc3f5dc00dd9": "Projetos (nenhum ainda)",

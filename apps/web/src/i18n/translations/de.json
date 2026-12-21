@@ -23292,6 +23292,25 @@
   ],
   "628f427e6f1e88b5": [["count"], " aufgeweckt"],
   "9e716153081383b7": "Profilsymbol auswählen",
+  "825ae50f97033b6d": [
+    "Alle Projekte werden angezeigt. Klicken, um nur ",
+    ["profile"],
+    " anzuzeigen."
+  ],
+  "3946e7068373f0fc": [
+    "Nur ",
+    ["profile"],
+    " wird angezeigt. Klicken, um alle Projekte anzuzeigen."
+  ],
+  "7704fec2b561b825": ["Nur Projekte in ", ["profile"], " anzeigen"],
+  "1ce21171b812c68f": [
+    "Keine Projekte in ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1572a8bfd7a472c5": "Füge diesem Profil in der Seitenleiste Projekte hinzu oder zeige alle Projekte an.",
   "970b485c0df86bbd": "Profilname",
   "08743794f3ed21ca": "Profilfarbe",
   "4fa6fc3f5dc00dd9": "Projekte (noch keine)",

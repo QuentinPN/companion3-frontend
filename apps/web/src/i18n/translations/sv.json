@@ -23065,6 +23065,17 @@
   ],
   "628f427e6f1e88b5": [["count"], " väckt"],
   "9e716153081383b7": "Välj profilikon",
+  "825ae50f97033b6d": ["Visar alla projekt. Klicka för att bara visa ", ["profile"], "."],
+  "3946e7068373f0fc": ["Visar bara ", ["profile"], ". Klicka för att visa alla projekt."],
+  "7704fec2b561b825": ["Visa bara projekt i ", ["profile"]],
+  "1ce21171b812c68f": [
+    "Inga projekt i ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
+  "1572a8bfd7a472c5": "Lägg till projekt i den här profilen från sidofältet, eller visa alla projekt.",
   "970b485c0df86bbd": "Profilnamn",
   "08743794f3ed21ca": "Profilfärg",
   "4fa6fc3f5dc00dd9": "Projekt (inga ännu)",
