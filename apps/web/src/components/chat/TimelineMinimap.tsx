@@ -290,12 +290,13 @@ export function TimelineMinimap({
       </div>
     </div>
   );
+  // z-25: above the composer overlay (z-20), below floating windows (z-30+) portaled to the body.
   return (
     <>
       {createPortal(
         <div
           data-timeline-minimap-portal
-          className="pointer-events-none visible sticky bottom-0 z-40 h-0"
+          className="pointer-events-none visible sticky bottom-0 z-25 h-0"
         >
           {hitArea}
         </div>,
@@ -304,7 +305,7 @@ export function TimelineMinimap({
       {/* Everything visible is painted outside the scroller, or macOS scroll bounce drags it with the messages. */}
       <div
         className={cn(
-          "pointer-events-none absolute bottom-0 left-0 top-[calc(-1*var(--chat-header-height,0px))] z-40 select-none",
+          "pointer-events-none absolute bottom-0 left-0 top-[calc(-1*var(--chat-header-height,0px))] z-25 select-none",
           !hasPersistentGutter &&
             "hidden transition-opacity duration-150 [@media(pointer:fine)]:block",
           !hasPersistentGutter && hoveredControl === null && focus === null && "opacity-0",
