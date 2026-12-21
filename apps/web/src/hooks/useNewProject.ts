@@ -1,21 +1,32 @@
+import { RegistryContext } from "@effect/atom-react";
 import { scopeProjectRef } from "@t3tools/client-runtime/environment";
 import {
+  getNewProjectPathPreview,
   getNewProjectRepository,
   type NewProjectPublishTarget,
 } from "@t3tools/client-runtime/operations/projects";
 import {
   isAtomCommandInterrupted,
+  runAtomCommand,
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId, ScopedProjectRef } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId, ScopedProjectRef } from "@t3tools/contracts";
 import { type M, msg, useMessages } from "gt-react";
+import { useContext } from "react";
 
 import { stackedThreadToast, toastManager } from "~/components/ui/toast";
+import {
+  buildNamedProjectIconSvg,
+  buildNamedProjectReadme,
+  isDefaultServerNewProjectsRoot,
+} from "~/fork/newProjectLocation";
+import { newProjectId, randomUUID } from "~/lib/utils";
 import { waitForProject } from "~/state/entities";
 import { projectEnvironment } from "~/state/projects";
 import { sourceControlEnvironment } from "~/state/sourceControl";
 import { useAtomCommand } from "~/state/use-atom-command";
+import { vcsActionManager, vcsEnvironment } from "~/state/vcs";
 import { suggestAppAccessForRemote } from "../components/sourceControlAppAccessToast";
 
 function errorMessage(error: unknown, m: M): string {
@@ -26,7 +37,11 @@ function errorMessage(error: unknown, m: M): string {
 
 export function useNewProject() {
   const m = useMessages();
+  const registry = useContext(RegistryContext);
   const createNew = useAtomCommand(projectEnvironment.createNew, { reportFailure: false });
+  const createProject = useAtomCommand(projectEnvironment.create, { reportFailure: false });
+  const writeProjectFile = useAtomCommand(projectEnvironment.writeFile, { reportFailure: false });
+  const initVcs = useAtomCommand(vcsEnvironment.init, { reportFailure: false });
   const publishRepository = useAtomCommand(sourceControlEnvironment.publishRepository, {
     reportFailure: false,
   });
@@ -75,27 +90,110 @@ export function useNewProject() {
       readonly environmentId: EnvironmentId;
       readonly name: string;
       readonly publishTo: NewProjectPublishTarget | null;
+      readonly parentDirectory?: string | null;
+      readonly serverNewProjectsRoot?: string | null;
     },
     openProject: (projectRef: ScopedProjectRef, project: EnvironmentProject) => Promise<void>,
   ): Promise<boolean> => {
-    const result = await createNew({
-      environmentId: input.environmentId,
-      input: { name: input.name },
-    });
-    if (result._tag === "Failure") {
-      if (!isAtomCommandInterrupted(result)) {
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: m(msg("Could not create the project")),
-            description: errorMessage(squashAtomCommandFailure(result), m),
-          }),
-        );
-      }
-      return false;
-    }
+    const useCustomLocation =
+      typeof input.parentDirectory === "string" &&
+      input.parentDirectory.trim().length > 0 &&
+      !isDefaultServerNewProjectsRoot(input.parentDirectory, input.serverNewProjectsRoot);
 
-    const { projectId, workspaceRoot, commitError } = result.value;
+    let projectId: ProjectId;
+    let workspaceRoot: string;
+    let commitError: string | undefined;
+
+    if (!useCustomLocation) {
+      const result = await createNew({
+        environmentId: input.environmentId,
+        input: { name: input.name },
+      });
+      if (result._tag === "Failure") {
+        if (!isAtomCommandInterrupted(result)) {
+          toastManager.add(
+            stackedThreadToast({
+              type: "error",
+              title: m(msg("Could not create the project")),
+              description: errorMessage(squashAtomCommandFailure(result), m),
+            }),
+          );
+        }
+        return false;
+      }
+      ({ projectId, workspaceRoot, commitError } = result.value);
+    } else {
+      const targetWorkspaceRoot = getNewProjectPathPreview(input.parentDirectory!, input.name);
+      const requestedProjectId = newProjectId();
+      const createResult = await createProject({
+        environmentId: input.environmentId,
+        input: {
+          projectId: requestedProjectId,
+          title: input.name,
+          workspaceRoot: targetWorkspaceRoot,
+          createWorkspaceRootIfMissing: true,
+          defaultModelSelection: null,
+        },
+      });
+      if (createResult._tag === "Failure") {
+        if (!isAtomCommandInterrupted(createResult)) {
+          toastManager.add(
+            stackedThreadToast({
+              type: "error",
+              title: m(msg("Could not create the project")),
+              description: errorMessage(squashAtomCommandFailure(createResult), m),
+            }),
+          );
+        }
+        return false;
+      }
+      projectId = createResult.value.id;
+      workspaceRoot = createResult.value.workspaceRoot;
+
+      const initResult = await initVcs({
+        environmentId: input.environmentId,
+        input: { cwd: workspaceRoot },
+      });
+      if (initResult._tag === "Failure") {
+        if (!isAtomCommandInterrupted(initResult)) {
+          commitError = errorMessage(squashAtomCommandFailure(initResult), m);
+        }
+      } else {
+        await writeProjectFile({
+          environmentId: input.environmentId,
+          input: {
+            cwd: workspaceRoot,
+            relativePath: "assets/icon.svg",
+            contents: buildNamedProjectIconSvg(input.name),
+          },
+        });
+        await writeProjectFile({
+          environmentId: input.environmentId,
+          input: {
+            cwd: workspaceRoot,
+            relativePath: "README.md",
+            contents: buildNamedProjectReadme(input.name),
+          },
+        });
+        const commitResult = await runAtomCommand(
+          registry,
+          vcsActionManager.runStackedAction({
+            environmentId: input.environmentId,
+            cwd: workspaceRoot,
+          }),
+          {
+            actionId: randomUUID(),
+            action: "commit",
+            // oxlint-disable-next-line t3code/no-untranslated-copy -- standard git commit message matching server ManagedProjectFolders
+            commitMessage: "Initial commit",
+          },
+          { reportFailure: false },
+        );
+        if (commitResult._tag === "Failure" && !isAtomCommandInterrupted(commitResult)) {
+          commitError = errorMessage(squashAtomCommandFailure(commitResult), m);
+        }
+      }
+    }
     toastManager.add(
       stackedThreadToast(
         commitError === undefined
