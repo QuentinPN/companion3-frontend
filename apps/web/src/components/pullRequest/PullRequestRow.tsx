@@ -36,6 +36,7 @@ import {
 } from "./pullRequestPresentation";
 import type { PullRequestGlyphIcon } from "./pullRequestIcons";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { ProjectFavicon, type ProjectFaviconProject } from "../ProjectFavicon";
 
 const LABEL_SLOTS = [
   { overflow: "@xl/pr-row-meta:hidden" },
@@ -178,6 +179,7 @@ function PullRequestRowImpl({
   showProjectTitle,
   showProvider,
   environmentLabel,
+  project,
   matchedElsewhere,
   statsKey,
   statsRef,
@@ -194,6 +196,8 @@ function PullRequestRowImpl({
   showProjectTitle: boolean;
   showProvider: boolean;
   environmentLabel?: string;
+  /** The local project the pull request was read through, once loaded. */
+  project?: ProjectFaviconProject | undefined;
   matchedElsewhere?: boolean;
   /** Visibility key for deferred line-count reads. */
   statsKey?: string;
@@ -329,12 +333,20 @@ function PullRequestRowImpl({
                   <Icon aria-label={providerName} className="size-3" />
                 </SharedTooltipTrigger>
               ) : null}
+              {project ? (
+                <span className="inline-flex min-w-0 max-w-48 shrink-0 items-center gap-1 font-medium text-foreground/80">
+                  <ProjectFavicon project={project} className="size-3.5" defer />
+                  <span className="truncate">{project.title}</span>
+                </span>
+              ) : null}
               <PullRequestRowAuthor
                 actor={entry.author}
                 className="min-w-3.5 max-w-40"
                 labelClassName="sr-only @xs/pr-row-meta:not-sr-only @xs/pr-row-meta:truncate"
               />
-              {showProjectTitle ? <span className="truncate">{entry.repository}</span> : null}
+              {showProjectTitle && !project ? (
+                <span className="truncate">{entry.repository}</span>
+              ) : null}
               {environmentLabel ? (
                 <span className="min-w-0 max-w-32 truncate">{environmentLabel}</span>
               ) : null}
