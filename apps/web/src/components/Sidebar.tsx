@@ -275,6 +275,7 @@ import {
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { InboxSidebarRow } from "../fork/inbox/InboxSidebarRow";
+import { NewThreadSidebarRow } from "../fork/NewThreadSidebarRow";
 import { SidebarProjectRail } from "../fork/projectRail/SidebarProjectRail";
 import { collectUnreadProjectThreads } from "../fork/projectRail/projectRailStatus";
 import { resolveOpenFolderTarget, useOpenFolderCommand } from "../fork/openFolder/useOpenFolder";
@@ -4054,6 +4055,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
               onClearSearch={clearThreadSearch}
             />
             <InboxSidebarRow />
+            <NewThreadSidebarRow
+              onNewThread={handleNewThreadClick}
+              disabled={projects.length === 0}
+              shortcutLabel={newThreadShortcutLabel}
+            />
             {filterProjectGroups.length > 0 && !showEmptyState ? (
               <div className="mt-1 flex px-2">
                 <SharedTooltipTrigger
