@@ -5,6 +5,7 @@ import { useMessages } from "gt-react";
 import { Fragment, useDeferredValue, type RefCallback } from "react";
 
 import { cn } from "~/lib/utils";
+import type { ProjectFaviconProject } from "../ProjectFavicon";
 import { Separator } from "../ui/separator";
 import {
   pullRequestEntryKey,
@@ -59,6 +60,7 @@ function PullRequestGroupHeader({
 export function PullRequestListGroups({
   groups,
   environmentLabels,
+  projectsByKey,
   query,
   selected,
   showProvider,
@@ -74,6 +76,8 @@ export function PullRequestListGroups({
   groups: ReadonlyArray<PullRequestGroup<EnvironmentPullRequestEntry>>;
   /** Only when rows come from more than one server, so each says which. */
   environmentLabels: ReadonlyMap<EnvironmentId, string> | null;
+  /** Local projects keyed by `environmentId:projectId`. */
+  projectsByKey: ReadonlyMap<string, ProjectFaviconProject>;
   query: string;
   selected: {
     readonly environmentId: string | undefined;
@@ -119,6 +123,7 @@ export function PullRequestListGroups({
                     showProjectTitle
                     showProvider={showProvider}
                     {...(environmentLabel !== undefined ? { environmentLabel } : {})}
+                    project={projectsByKey.get(`${entry.environmentId}:${entry.projectId}`)}
                     matchedElsewhere={
                       query.length > 0 &&
                       scorePullRequestMatch(entry, query) <= MATCHED_ELSEWHERE_SCORE

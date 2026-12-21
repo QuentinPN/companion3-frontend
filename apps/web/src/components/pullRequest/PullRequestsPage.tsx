@@ -250,6 +250,11 @@ export function PullRequestsPage() {
     expectedHosts,
     projectsKnown,
   } = usePullRequestScope(search, hostReads, appliedProfile?.projectKeys ?? null);
+  const projectsByKey = new Map(
+    workspaceProjects.map(
+      (project) => [`${project.environmentId}:${project.id}`, project] as const,
+    ),
+  );
   const emptyProfile =
     appliedProfile !== null &&
     (appliedProfile.empty ||
@@ -1452,6 +1457,7 @@ export function PullRequestsPage() {
         <PullRequestListGroups
           groups={displayGroups}
           environmentLabels={capableEnvironments.length > 1 ? environmentLabels : null}
+          projectsByKey={projectsByKey}
           query={typedParsed.text}
           selected={selected}
           showProvider={showProvider}
