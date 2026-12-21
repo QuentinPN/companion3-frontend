@@ -14,11 +14,10 @@ import {
 } from "@t3tools/contracts";
 import {
   IssueTrackerError,
+  type IssueInvolvementFilter,
   type IssueTrackerApi,
   type TrackerIssueSummary,
 } from "@t3tools/source-control-core/server/IssueTracker";
-
-import * as MergedListing from "@t3tools/source-control-core/server/mergedListing";
 
 import * as GitLabCli from "./GitLabCli.ts";
 import {
@@ -144,16 +143,8 @@ function query(params: ReadonlyArray<readonly [string, string]>): string {
   return params.map(([key, value]) => `${key}=${encodeURIComponent(value)}`).join("&");
 }
 
-/** What "me" merges: GitLab has no `OR` across these filters, and none for mentions. */
-const ME_LEGS = ["assigned", "authored"] as const;
-
-/** One listing GitLab can ask for itself, which "me" is not. */
-type ListingFilter =
-  | { readonly involvement: "all" }
-  | { readonly involvement: "assigned" | "authored" | "mentioned"; readonly viewer: string };
-
 function involvementParams(
-  input: ListingFilter & { readonly assignee?: string | undefined },
+  input: IssueInvolvementFilter & { readonly assignee?: string | undefined },
 ): ReadonlyArray<readonly [string, string]> {
   switch (input.involvement) {
     case "authored":
@@ -486,93 +477,50 @@ export const make: Effect.Effect<IssueTrackerApi, never, GitLabCli.GitLabCli> = 
       getViewer: (input) => viewer({ cwd: input.cwd, host: input.host, operation: "getViewer" }),
 
       listIssues: Effect.fn("GitLabIssueTracker.listIssues")(function* (input) {
-        const perPage = Math.min(Math.max(input.limit, 1), PAGE_SIZE);
-        const text = input.query?.trim() ?? "";
-        const listPage = (filter: ListingFilter, page: number) =>
-          read({
-            cwd: input.cwd,
-            host: input.host,
-            operation: "listIssues",
-            path: `projects/${projectPath(input.scope)}/issues?${query([
-              ["state", input.state === "open" ? "opened" : input.state],
-              ...involvementParams({ ...filter, assignee: input.assignee }),
-              // GitLab's own `search` matches title and description, URL-encoded like every other
-              // value here, so no text in it can become a parameter of its own.
-              ...(text.length === 0 ? [] : [["search", text] as const]),
-              ...(input.labels === undefined || input.labels.length === 0
-                ? []
-                : [["labels", input.labels.join(",")] as const]),
-              ...(input.assignee === undefined
-                ? []
-                : [["assignee_username", input.assignee] as const]),
-              ["order_by", input.sort === "created" ? "created_at" : "updated_at"],
-              ["sort", "desc"],
-              ["with_labels_details", "true"],
-              ["per_page", String(perPage)],
-              ["page", String(page)],
-            ])}`,
-            decode: decodeIssueListJson,
-          }).pipe(
-            Effect.map((list) => ({
-              items: list.items,
-              next: list.rawCount < perPage ? null : String(page + 1),
-            })),
-          );
-        // A named assignee takes GitLab's one assignee parameter, so being assigned to the viewer
-        // too is checked on the rows.
-        const assignedToViewer = (issue: TrackerIssueSummary, viewer: string) =>
-          input.assignee === undefined ||
-          issue.assignees.some((actor) => actor.login.toLowerCase() === viewer.toLowerCase());
-
-        if (input.involvement === "me") {
-          const { viewer } = input;
-          if (
-            input.cursor !== undefined &&
-            MergedListing.decodeCursor(input.cursor, ME_LEGS) === null
-          ) {
-            return yield* refused("listIssues", "The cursor was not one GitLab handed out.");
-          }
-          const field = input.sort === "created" ? "createdAt" : "updatedAt";
-          const listing = yield* MergedListing.readMerged({
-            legs: ME_LEGS,
-            cursor: input.cursor,
-            limit: perPage,
-            maxPages: 1,
-            readPage: (leg, token) => {
-              const page = parsePage(token ?? undefined);
-              return page === null
-                ? Effect.fail(refused("listIssues", "The cursor was not one GitLab handed out."))
-                : listPage(
-                    { involvement: leg === "authored" ? "authored" : "assigned", viewer },
-                    page,
-                  );
-            },
-            position: (issue) => ({
-              time: MergedListing.isoTime(issue[field]),
-              number: Number(issue.key),
-            }),
-            keep: (issue, leg) => leg !== "assigned" || assignedToViewer(issue, viewer),
-          });
-          return { items: listing.items, nextCursor: listing.next };
-        }
-
         const page = parsePage(input.cursor);
         if (page === null) {
           return yield* refused("listIssues", "The cursor was not one GitLab handed out.");
         }
-        const list = yield* listPage(
-          input.involvement === "all"
-            ? input
-            : { involvement: input.involvement, viewer: input.viewer },
-          page,
+        const perPage = Math.min(Math.max(input.limit, 1), PAGE_SIZE);
+        const text = input.query?.trim() ?? "";
+        const alsoAssignedTo =
+          input.involvement === "assigned" && input.assignee !== undefined
+            ? input.viewer.toLowerCase()
+            : null;
+        return yield* read({
+          cwd: input.cwd,
+          host: input.host,
+          operation: "listIssues",
+          path: `projects/${projectPath(input.scope)}/issues?${query([
+            ["state", input.state === "open" ? "opened" : input.state],
+            ...involvementParams(input),
+            // GitLab's own `search` matches title and description, URL-encoded like every other
+            // value here, so no text in it can become a parameter of its own.
+            ...(text.length === 0 ? [] : [["search", text] as const]),
+            ...(input.labels === undefined || input.labels.length === 0
+              ? []
+              : [["labels", input.labels.join(",")] as const]),
+            ...(input.assignee === undefined
+              ? []
+              : [["assignee_username", input.assignee] as const]),
+            ["order_by", input.sort === "created" ? "created_at" : "updated_at"],
+            ["sort", "desc"],
+            ["with_labels_details", "true"],
+            ["per_page", String(perPage)],
+            ["page", String(page)],
+          ])}`,
+          decode: decodeIssueListJson,
+        }).pipe(
+          Effect.map((list) => ({
+            items:
+              alsoAssignedTo === null
+                ? list.items
+                : list.items.filter((issue) =>
+                    issue.assignees.some((actor) => actor.login.toLowerCase() === alsoAssignedTo),
+                  ),
+            nextCursor: list.rawCount < perPage ? null : String(page + 1),
+          })),
         );
-        return {
-          items:
-            input.involvement === "assigned"
-              ? list.items.filter((issue) => assignedToViewer(issue, input.viewer))
-              : list.items,
-          nextCursor: list.next,
-        };
       }),
 
       getIssueSummaries: Effect.fn("GitLabIssueTracker.getIssueSummaries")(function* (input) {

@@ -188,8 +188,8 @@ describe("LinearIssueTracker", () => {
             team: { key: { eq: "ENG" } },
             state: { type: { nin: ["completed", "canceled", "duplicate"] } },
             // "Assigned to me" survives an assignee filter: both must hold.
+            assignee: { displayName: { eq: "julius" } },
             and: [
-              { assignee: { displayName: { eq: "julius" } } },
               { assignee: { displayName: { eq: "theo" } } },
               { labels: { some: { name: { eq: "Bug" } } } },
             ],

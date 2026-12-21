@@ -71,7 +71,6 @@ const STATES = {
 } as const satisfies Record<IssueListState, string | Msg>;
 const INVOLVEMENT = {
   all: msg({ context: "issue filter" })`Everyone`,
-  me: msg({ context: "issue filter" })`Me`,
   assigned: msg("Assigned to you"),
   authored: msg("Opened by you"),
   mentioned: msg("Mentioning you"),
@@ -460,13 +459,7 @@ export function IssuesScreen(
                 read={(preferences) => preferences.issueSavedViews}
                 write={(issueSavedViews) => ({ issueSavedViews })}
                 list="issue"
-                suggestedName={
-                  involvement === "me"
-                    ? gt`My Issues`
-                    : involvement === "assigned"
-                      ? gt`Issues Assigned to Me`
-                      : ""
-                }
+                suggestedName={involvement === "assigned" ? gt`Issues Assigned to Me` : ""}
                 matches={issueViewMatches}
                 scope={{
                   query: tab.searchMode === "resting" ? "" : tab.query,

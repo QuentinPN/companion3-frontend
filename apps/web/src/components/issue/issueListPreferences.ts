@@ -3,10 +3,11 @@ import * as Schema from "effect/Schema";
 import {
   EnvironmentId,
   ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
-  IssueInvolvement,
   IssueListState,
   ProjectId,
 } from "@t3tools/contracts";
+
+import { WebIssueInvolvement } from "~/fork/issueMeInvolvement";
 
 /**
  * What the issues page remembers between visits; the selection in the URL is not part of it.
@@ -15,7 +16,7 @@ import {
  * its own literal unions with this page's values.
  */
 export interface IssueListPreferences {
-  readonly who: IssueInvolvement;
+  readonly who: WebIssueInvolvement;
   readonly status: IssueListState;
   /** Projects left out of the list, so a project added later shows. */
   readonly hideProjects?: ReadonlyArray<readonly [EnvironmentId, ProjectId]> | undefined;
@@ -50,7 +51,7 @@ export function boundIssueFilterText(value: string): string {
   return value.slice(0, end);
 }
 export const IssueListPreferencesSchema = Schema.Struct({
-  who: IssueInvolvement,
+  who: WebIssueInvolvement,
   status: IssueListState,
   hideProjects: Schema.optional(
     Schema.Array(Schema.Tuple([EnvironmentId, ProjectId])).check(
@@ -73,7 +74,7 @@ function storage(): PreferenceStorage | undefined {
 
 /** Only list controls are remembered. The selected issue remains a URL and right-panel concern. */
 export function issueListPreferences(search: {
-  readonly who: IssueInvolvement;
+  readonly who: WebIssueInvolvement;
   readonly status: IssueListState;
   readonly hideProjects?: ReadonlyArray<readonly [EnvironmentId, ProjectId]> | undefined;
   readonly host?: string | undefined;

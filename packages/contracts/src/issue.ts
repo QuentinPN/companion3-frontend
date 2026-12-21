@@ -67,7 +67,7 @@ export type IssueState = typeof IssueState.Type;
 export const IssueListState = Schema.Literals(["all", "open", "closed"]);
 export type IssueListState = typeof IssueListState.Type;
 
-export const IssueInvolvement = Schema.Literals(["all", "me", "assigned", "authored", "mentioned"]);
+export const IssueInvolvement = Schema.Literals(["all", "assigned", "authored", "mentioned"]);
 export type IssueInvolvement = typeof IssueInvolvement.Type;
 
 /** Newest first by the named date. */

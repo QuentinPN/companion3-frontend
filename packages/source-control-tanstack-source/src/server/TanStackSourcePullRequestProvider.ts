@@ -24,7 +24,7 @@ import * as TanStackSourceApi from "./TanStackSourceApi.ts";
 import * as Events from "./tanStackSourceEvents.ts";
 import * as Hosts from "./tanStackSourceHosts.ts";
 import * as Json from "./tanStackSourceJson.ts";
-import * as Listing from "@t3tools/source-control-core/server/mergedListing";
+import * as Listing from "./tanStackSourceListing.ts";
 
 const KIND = definition.kind;
 
@@ -350,7 +350,7 @@ export const make = Effect.gen(function* () {
         const limit = Math.max(1, input.limit);
         const readListing = (cursor: string | undefined) =>
           Listing.readMerged({
-            legs: listState(input.state),
+            states: listState(input.state),
             cursor,
             limit,
             maxPages: PAGE_LIMIT,
@@ -365,7 +365,6 @@ export const make = Effect.gen(function* () {
                 Json.SourcePulls,
               );
             },
-            position: (pull) => ({ time: pull.createdAt, number: pull.number }),
             keep: (pull) => input.state === "all" || pull.state === input.state,
           });
         // Scan ahead so callers usually get a visible row before they need to request another page.

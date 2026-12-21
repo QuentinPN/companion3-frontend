@@ -17,8 +17,6 @@ import {
   type TrackerIssueSummary,
 } from "@t3tools/source-control-core/server/IssueTracker";
 
-import * as MergedListing from "@t3tools/source-control-core/server/mergedListing";
-
 import * as GitCafeApi from "./GitCafeApi.ts";
 import * as GitCafeHosts from "./gitCafeHosts.ts";
 import * as Json from "./gitCafePullRequestJson.ts";
@@ -221,17 +219,6 @@ export const make: Effect.Effect<IssueTrackerApi, never, GitCafeApi.GitCafeApi> 
       listIssues: Effect.fn("GitCafeIssueTracker.listIssues")(function* (input) {
         // GitCafe cannot tell who an issue mentions.
         if (input.involvement === "mentioned") return { items: [], nextCursor: null };
-        if (
-          input.involvement === "me" &&
-          input.cursor !== undefined &&
-          MergedListing.decodeCursor(input.cursor, ["assigned", "authored"]) === null
-        ) {
-          return yield* failure(
-            "listIssues",
-            "failed",
-            "The cursor was not one GitCafe handed out.",
-          );
-        }
         const query = new URLSearchParams({
           limit: String(Math.min(PAGE_SIZE, Math.max(1, input.limit))),
           sort: input.sort,
@@ -240,10 +227,10 @@ export const make: Effect.Effect<IssueTrackerApi, never, GitCafeApi.GitCafeApi> 
         if (input.state !== "all") query.set("statuses", input.state);
         const text = input.query?.trim() ?? "";
         if (text.length > 0) query.set("q", text);
-        const actorId =
-          input.involvement === "all"
-            ? null
-            : (yield* read("listIssues", input, "/auth/principal", Principal)).actorId;
+        if (input.involvement !== "all") {
+          const viewer = yield* read("listIssues", input, "/auth/principal", Principal);
+          query.set(input.involvement === "authored" ? "author" : "assignee", viewer.actorId);
+        }
         const labels = input.labels ?? [];
         if (labels.length > 0) {
           // Without the label list, the rows below still apply every label.
@@ -253,57 +240,27 @@ export const make: Effect.Effect<IssueTrackerApi, never, GitCafeApi.GitCafeApi> 
           if (narrow === null) return { items: [], nextCursor: null };
           if (narrow !== undefined) query.set("labels", narrow);
         }
-        const listPage = (
-          involvement: "assigned" | "authored" | null,
-          after: string | undefined,
-        ) => {
-          const params = new URLSearchParams(query);
-          if (involvement !== null && actorId !== null) {
-            params.set(involvement === "authored" ? "author" : "assignee", actorId);
-          }
-          if (after !== undefined) params.set("after", after);
-          return read(
-            "listIssues",
-            input,
-            `/repos/${input.scope}/issues/?${params}`,
-            IssuePage,
-          ).pipe(
-            Effect.map((page) => ({
-              items: page.items.map((issue) => toSummary(issue, input)),
-              next: page.next === after ? null : page.next,
-            })),
-          );
-        };
+        if (input.cursor !== undefined) query.set("after", input.cursor);
+
+        const page = yield* read(
+          "listIssues",
+          input,
+          `/repos/${input.scope}/issues/?${query}`,
+          IssuePage,
+        );
         // GitCafe filters by id, so label and assignee names are matched on the rows.
         const assignee = input.assignee ?? null;
-        const keep = (issue: TrackerIssueSummary) =>
-          labels.every((name) => issue.labels.some((label) => sameName(label.name, name))) &&
-          (assignee === null || issue.assignees.some((actor) => sameName(actor.login, assignee)));
-
-        if (input.involvement === "me") {
-          // No mentions to read, and no `OR` across author and assignee: two listings, merged.
-          const field = input.sort === "created" ? "createdAt" : "updatedAt";
-          const listing = yield* MergedListing.readMerged({
-            legs: ["assigned", "authored"],
-            cursor: input.cursor,
-            limit: Math.min(PAGE_SIZE, Math.max(1, input.limit)),
-            maxPages: 1,
-            readPage: (leg: string, after: string | null) =>
-              listPage(leg === "authored" ? "authored" : "assigned", after ?? undefined),
-            position: (issue) => ({
-              time: MergedListing.isoTime(issue[field]),
-              number: Number(issue.key),
-            }),
-            keep,
-          });
-          return { items: listing.items, nextCursor: listing.next };
-        }
-
-        const page = yield* listPage(
-          input.involvement === "all" ? null : input.involvement,
-          input.cursor,
-        );
-        return { items: page.items.filter(keep), nextCursor: page.next };
+        return {
+          items: page.items
+            .map((issue) => toSummary(issue, input))
+            .filter(
+              (issue) =>
+                labels.every((name) => issue.labels.some((label) => sameName(label.name, name))) &&
+                (assignee === null ||
+                  issue.assignees.some((actor) => sameName(actor.login, assignee))),
+            ),
+          nextCursor: page.next === input.cursor ? null : page.next,
+        };
       }),
 
       getIssue: Effect.fn("GitCafeIssueTracker.getIssue")(function* (input) {

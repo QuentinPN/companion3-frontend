@@ -9,9 +9,23 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { useMessages } from "gt-react";
 import { selectEnvironmentQueryData } from "@t3tools/client-runtime/state/runtime";
-import type { EnvironmentId, IssueState, ThreadIssueLink } from "@t3tools/contracts";
-import { Atom } from "effect/reactivity";
+import type * as Cause from "effect/Cause";
+import * as Option from "effect/Option";
+import { AsyncResult, Atom } from "effect/reactivity";
+import type {
+  EnvironmentId,
+  IssueListResult,
+  IssueState,
+  ThreadIssueLink,
+} from "@t3tools/contracts";
 
+import {
+  ME_INVOLVEMENT_LEGS,
+  expandIssueListTargets,
+  mergeMeIssueListResults,
+  type MeInvolvementLeg,
+  type WebIssueListTarget,
+} from "../fork/issueMeInvolvement";
 import { connectionAtomRuntime } from "../connection/runtime";
 import { appAtomRegistry } from "../rpc/atomRegistry";
 import { environmentPresentations } from "./presentation";
@@ -92,8 +106,51 @@ export function useSidebarLinkedIssueState(
 
 const mergedIssueLists = createMergedIssueListAtoms(issueEnvironment);
 
+const meIssueListFamily = Atom.family((key: string) =>
+  Atom.make((get): MergedIssueList => {
+    const answers: Array<readonly [EnvironmentId, IssueListResult]> = [];
+    let failure: Cause.Cause<unknown> | null = null;
+    let isPending = false;
+    for (const target of JSON.parse(key) as ReadonlyArray<WebIssueListTarget>) {
+      if (target.input.involvement === "me") {
+        const legAnswers: Array<readonly [MeInvolvementLeg, IssueListResult]> = [];
+        let legFailure: Cause.Cause<unknown> | null = null;
+        for (const leg of ME_INVOLVEMENT_LEGS) {
+          const result = get(
+            issueEnvironment.list({
+              environmentId: target.environmentId,
+              input: { ...target.input, involvement: leg },
+            }),
+          );
+          isPending ||= result.waiting;
+          if (result._tag === "Failure" && legFailure === null) legFailure = result.cause;
+          const value = Option.getOrNull(AsyncResult.value(result));
+          if (value !== null) legAnswers.push([leg, value]);
+        }
+        if (legAnswers.length > 0) {
+          answers.push([
+            target.environmentId,
+            mergeMeIssueListResults(legAnswers, target.input.sort),
+          ]);
+        } else if (legFailure !== null && failure === null) {
+          failure = legFailure;
+        }
+      } else {
+        const result = get(issueEnvironment.list(target as IssueListTarget));
+        isPending ||= result.waiting;
+        if (result._tag === "Failure" && failure === null) failure = result.cause;
+        const value = Option.getOrNull(AsyncResult.value(result));
+        if (value !== null) answers.push([target.environmentId, value]);
+      }
+    }
+    return { answers, failure, isPending };
+  }).pipe(Atom.withLabel(`issues:me-merged-list:${key}`)),
+);
+
+const meTargetsOf = new WeakMap<Atom.Atom<MergedIssueList>, ReadonlyArray<IssueListTarget>>();
+
 /** The same listing read across every connected environment, as the pull-request page does. */
-export function useIssueList(targets: ReadonlyArray<IssueListTarget>): Omit<
+export function useIssueList(targets: ReadonlyArray<WebIssueListTarget>): Omit<
   MergedIssueList,
   "failure"
 > & {
@@ -103,22 +160,33 @@ export function useIssueList(targets: ReadonlyArray<IssueListTarget>): Omit<
   readonly reload: () => void;
   readonly retry: () => void;
 } {
-  const list = mergedIssueLists.atom(targets);
+  const hasMe = targets.some((target) => target.input.involvement === "me");
+  const expanded = hasMe
+    ? expandIssueListTargets(targets)
+    : (targets as ReadonlyArray<IssueListTarget>);
+  const list = hasMe ? meIssueListFamily(JSON.stringify(targets)) : mergedIssueLists.atom(expanded);
+  if (hasMe) meTargetsOf.set(list, expanded);
   const { failure, ...view } = useAtomValue(list);
   const m = useMessages();
   return {
     ...view,
     error: failure === null ? null : formatEnvironmentQueryError(failure, m),
     readAnswers: () => appAtomRegistry.get(list).answers,
-    refresh: () => mergedIssueLists.refresh(appAtomRegistry, targets, "manual"),
-    reload: () => mergedIssueLists.refresh(appAtomRegistry, targets, "background"),
-    retry: () => mergedIssueLists.retry(appAtomRegistry, targets),
+    refresh: () => mergedIssueLists.refresh(appAtomRegistry, expanded, "manual"),
+    reload: () => mergedIssueLists.refresh(appAtomRegistry, expanded, "background"),
+    retry: () => mergedIssueLists.retry(appAtomRegistry, expanded),
   };
 }
 
 /** After a write made beside the list, such as a state change in the detail panel. */
 export function refreshIssueLists(environmentId: EnvironmentId) {
   mergedIssueLists.refreshEnvironment(appAtomRegistry, environmentId);
+  for (const node of appAtomRegistry.getNodes().values()) {
+    const targets = meTargetsOf.get(node.atom as Atom.Atom<MergedIssueList>);
+    if (targets === undefined) continue;
+    const own = targets.filter((target) => target.environmentId === environmentId);
+    if (own.length > 0) mergedIssueLists.refresh(appAtomRegistry, own, "background");
+  }
 }
 
 const mergedIssueCandidates = createMergedIssueCandidatesAtoms(issueEnvironment.candidates);

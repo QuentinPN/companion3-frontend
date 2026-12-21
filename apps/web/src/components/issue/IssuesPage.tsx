@@ -15,15 +15,21 @@ import { issueEntryKey } from "@t3tools/client-runtime/state/issues";
 import { leftOutEnvironmentIds } from "@t3tools/client-runtime/state/workspace";
 import type {
   EnvironmentId,
-  IssueInvolvement,
   IssueListCursors,
-  IssueListInput,
+  IssueListResult,
   IssueListSort,
   IssueListState,
   IssueTrackerKind,
   IssueTrackerSummary,
   ProjectId,
 } from "@t3tools/contracts";
+import {
+  mergeMeIssueListResults,
+  splitMeCursors,
+  type MeInvolvementLeg,
+  type WebIssueInvolvement,
+  type WebIssueListInput,
+} from "~/fork/issueMeInvolvement";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
   ArrowDownUpIcon,
@@ -156,7 +162,7 @@ const INVOLVEMENT_TABS = [
   { value: "assigned", label: msg("Assigned to me"), Icon: UserCheckIcon },
   { value: "authored", label: msg("Opened by me"), Icon: PenLineIcon },
   { value: "mentioned", label: msg("Mentioning me"), Icon: AtSignIcon },
-] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<IssueInvolvement>>>;
+] as const satisfies ReadonlyArray<Unresolved<PullRequestFilterOption<WebIssueInvolvement>>>;
 
 const SORT_OPTIONS = [
   { value: "updated", label: msg("Recently updated"), Icon: ClockIcon },
@@ -287,7 +293,7 @@ export function IssuesPage() {
       : null;
 
   const debouncedQuery = useDebouncedValue(search.q ?? "", 300);
-  const listInput: IssueListInput = {
+  const listInput: WebIssueListInput = {
     state: search.status,
     involvement: search.who,
     limit: PAGE_SIZE,
@@ -349,7 +355,40 @@ export function IssuesPage() {
   const readPage = async (environmentId: EnvironmentId, cursors: IssueListCursors) => {
     const input = targets.find((target) => target.environmentId === environmentId)?.input;
     if (!input) return { failure: resolve(msg("The next page failed.")) };
-    const result = await loadPage({ environmentId, input: { ...input, cursors } });
+    if (input.involvement === "me") {
+      const legRequests = splitMeCursors(cursors);
+      if (legRequests.length === 0) return { failure: resolve(msg("The next page failed.")) };
+      const results = await Promise.all(
+        legRequests.map(
+          async ([leg, legCursors]) =>
+            [
+              leg,
+              await loadPage({
+                environmentId,
+                input: { ...input, involvement: leg, cursors: legCursors },
+              }),
+            ] as const,
+        ),
+      );
+      const ok: Array<readonly [MeInvolvementLeg, IssueListResult]> = [];
+      let firstFailure: string | null = null;
+      for (const [leg, result] of results) {
+        if (result._tag !== "Failure") ok.push([leg, result.value]);
+        else if (firstFailure === null) {
+          const failure = squashAtomCommandFailure(result);
+          firstFailure =
+            failure instanceof Error ? failure.message : resolve(msg("The next page failed."));
+        }
+      }
+      if (ok.length === 0) {
+        return { failure: firstFailure ?? resolve(msg("The next page failed.")) };
+      }
+      return mergeMeIssueListResults(ok, input.sort);
+    }
+    const result = await loadPage({
+      environmentId,
+      input: { ...input, involvement: input.involvement, cursors },
+    });
     if (result._tag !== "Failure") return result.value;
     const failure = squashAtomCommandFailure(result);
     return {

@@ -308,7 +308,7 @@ export function toTemplate(
   };
 }
 
-function involvementFilter(input: IssueInvolvementFilter): LinearApi.IssueFilter | null {
+function involvementFilter(input: IssueInvolvementFilter): LinearApi.IssueFilter {
   switch (input.involvement) {
     case "assigned":
       return { assignee: { displayName: { eq: input.viewer } } };
@@ -316,16 +316,8 @@ function involvementFilter(input: IssueInvolvementFilter): LinearApi.IssueFilter
       return { creator: { displayName: { eq: input.viewer } } };
     case "mentioned":
       return { subscribers: { some: { displayName: { eq: input.viewer } } } };
-    case "me":
-      return {
-        or: [
-          { assignee: { displayName: { eq: input.viewer } } },
-          { creator: { displayName: { eq: input.viewer } } },
-          { subscribers: { some: { displayName: { eq: input.viewer } } } },
-        ],
-      };
     case "all":
-      return null;
+      return {};
   }
 }
 
@@ -450,10 +442,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, LinearApi.Lin
             ? Number(reference[2])
             : undefined;
         // Each is its own clause: an assignee filter must narrow "assigned to me", not replace it.
-        // "Me" is an `or` of its own, so it is a clause too: the text query below is the filter's `or`.
-        const involvement = involvementFilter(input);
         const clauses: LinearApi.IssueFilter[] = [
-          ...(involvement === null ? [] : [involvement]),
           ...(input.assignee === undefined
             ? []
             : [{ assignee: { displayName: { eq: input.assignee } } }]),
@@ -461,6 +450,7 @@ export const make: Effect.Effect<StandaloneIssueTrackerApi, never, LinearApi.Lin
         ];
         const filter: LinearApi.IssueFilter = {
           team: { key: { eq: team } },
+          ...involvementFilter(input),
           ...(input.state === "all"
             ? {}
             : {

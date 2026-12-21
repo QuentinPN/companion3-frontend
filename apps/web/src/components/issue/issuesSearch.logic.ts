@@ -3,17 +3,19 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import * as Schema from "effect/Schema";
 import {
   ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
-  IssueInvolvement,
   type EnvironmentId,
-  type IssueListInput,
   type ProjectId,
 } from "@t3tools/contracts";
-import type { IssueListTarget } from "@t3tools/client-runtime/state/issues";
 
+import {
+  WebIssueInvolvement,
+  type WebIssueListInput,
+  type WebIssueListTarget,
+} from "~/fork/issueMeInvolvement";
 import { boundIssueFilterText } from "./issueListPreferences";
 import type { IssuesSearch } from "./IssuesPage";
 
-const isIssueInvolvement = Schema.is(IssueInvolvement);
+const isIssueInvolvement = Schema.is(WebIssueInvolvement);
 
 // The router reads a bare `key=42` as a number.
 const bounded = (value: unknown): string | undefined => {
@@ -86,8 +88,8 @@ export function issueListTargets(
   environmentIds: ReadonlyArray<EnvironmentId>,
   projects: ReadonlyArray<{ readonly id: ProjectId; readonly environmentId: EnvironmentId }>,
   hidden: IssuesSearch["hideProjects"],
-  input: IssueListInput,
-): ReadonlyArray<IssueListTarget> {
+  input: WebIssueListInput,
+): ReadonlyArray<WebIssueListTarget> {
   if (!hidden?.length) return environmentIds.map((environmentId) => ({ environmentId, input }));
   const keys = issueProjectKeys(hidden);
   return environmentIds.flatMap((environmentId) => {

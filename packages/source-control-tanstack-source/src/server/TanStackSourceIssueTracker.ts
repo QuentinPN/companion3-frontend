@@ -18,7 +18,7 @@ import { definition } from "../shared/definition.ts";
 import * as TanStackSourceApi from "./TanStackSourceApi.ts";
 import * as Hosts from "./tanStackSourceHosts.ts";
 import * as Json from "./tanStackSourceJson.ts";
-import * as Listing from "@t3tools/source-control-core/server/mergedListing";
+import * as Listing from "./tanStackSourceListing.ts";
 
 const KIND = IssueTrackerKind.make(definition.kind);
 
@@ -245,47 +245,27 @@ export const make = Effect.gen(function* () {
       // Source narrows by one label; the rest are matched below.
       const [label, ...moreLabels] = input.labels ?? [];
       if (label !== undefined) query.set("label", label);
-      // Source has no "involves" filter, so "me" merges what is assigned to, opened by and
-      // mentioning the viewer, each read as its own listing.
-      const roles =
-        input.involvement === "all"
-          ? [null]
-          : input.involvement === "me"
-            ? (["assigned", "authored", "mentioned"] as const)
-            : [input.involvement];
-      const legs = new Map(
-        (input.state === "all" ? (["open", "closed"] as const) : [input.state]).flatMap((state) =>
-          roles.map((role) => [
-            input.involvement === "me" ? `${state}${role}` : state,
-            { state, role },
-          ]),
-        ),
-      );
-      const legQuery = (leg: string, page: string | null) => {
-        const { state, role } = legs.get(leg)!;
-        const params = new URLSearchParams(query);
-        // An explicit assignee narrows on Source; being assigned too is checked on the rows.
-        if (input.assignee !== undefined) params.set("assignee", input.assignee);
-        else if (role === "assigned") params.set("assignee", "@me");
-        if (role === "authored") params.set("author", "@me");
-        if (role === "mentioned") params.set("mention", "@me");
-        params.set("state", state);
-        if (page !== null) params.set("cursor", page);
-        return params;
-      };
+      // An explicit assignee narrows on Source; being assigned too is checked on the rows.
+      if (input.assignee !== undefined) query.set("assignee", input.assignee);
+      else if (input.involvement === "assigned") query.set("assignee", "@me");
+      if (input.involvement === "authored") query.set("author", "@me");
+      if (input.involvement === "mentioned") query.set("mention", "@me");
       const viewer = input.involvement === "all" ? null : input.viewer.toLowerCase();
       const listing = yield* Listing.readMerged({
-        legs: [...legs.keys()],
+        states: input.state === "all" ? ["open", "closed"] : [input.state],
         cursor: input.cursor,
         limit: Math.max(1, input.limit),
         maxPages: PAGE_LIMIT,
-        readPage: (leg, page) =>
-          read("listIssues", input, { path: `${path}/issues?${legQuery(leg, page)}` }, IssueRows),
-        position: (issue) => ({ time: issue.createdAt, number: issue.number }),
-        keep: (issue, leg) =>
+        readPage: (state, page) => {
+          const params = new URLSearchParams(query);
+          params.set("state", state);
+          if (page !== null) params.set("cursor", page);
+          return read("listIssues", input, { path: `${path}/issues?${params}` }, IssueRows);
+        },
+        keep: (issue) =>
           (issue.moderation === undefined || issue.moderation === "visible") &&
           moreLabels.every((name) => issue.labels?.includes(name) === true) &&
-          (legs.get(leg)!.role !== "assigned" ||
+          (input.involvement !== "assigned" ||
             input.assignee === undefined ||
             (issue.assignees ?? []).some(
               (assignee) => assigneeLogin(assignee).toLowerCase() === viewer,

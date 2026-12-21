@@ -380,58 +380,6 @@ describe("GitLabIssueTracker", () => {
     }),
   );
 
-  it.effect(
-    "lists 'me' as assigned and opened issues merged, each once, beside a named assignee",
-    () =>
-      Effect.gen(function* () {
-        const row = (iid: number, updated: string, assignees: ReadonlyArray<string>) => ({
-          ...ISSUE,
-          iid,
-          updated_at: updated,
-          assignees: assignees.map((username, id) => ({ id, username, name: null })),
-        });
-        const both = row(42, "2026-07-03T00:00:00Z", ["julius", "theo"]);
-        const paths: string[] = [];
-        const api = yield* tracker((args) => {
-          const path = args[1]!;
-          paths.push(path);
-          if (path.includes("author_username=julius")) {
-            return encode(
-              path.endsWith("&page=1") ? [both, row(9, "2026-07-02T00:00:00Z", ["theo"])] : [],
-            );
-          }
-          return encode(
-            path.endsWith("&page=1")
-              ? [both, row(7, "2026-07-01T00:00:00Z", ["julius", "theo"])]
-              : [row(5, "2026-06-30T00:00:00Z", ["theo"])],
-          );
-        });
-        const list = (cursor: string | undefined) =>
-          api.listIssues({
-            cwd: "/w",
-            host: "gitlab.com",
-            scope: "acme/web",
-            state: "open",
-            involvement: "me",
-            viewer: "julius",
-            assignee: "theo",
-            sort: "updated",
-            limit: 2,
-            cursor,
-          });
-        const first = yield* list(undefined);
-        expect(paths.toSorted()).toEqual([
-          "projects/acme%2Fweb/issues?state=opened&assignee_username=theo&order_by=updated_at&sort=desc&with_labels_details=true&per_page=2&page=1",
-          "projects/acme%2Fweb/issues?state=opened&author_username=julius&assignee_username=theo&order_by=updated_at&sort=desc&with_labels_details=true&per_page=2&page=1",
-        ]);
-        expect(first.items.map((issue) => issue.key)).toEqual(["42", "9"]);
-        // #7 waited for the opened listing to be read past it; #5 is theo's alone.
-        const second = yield* list(first.nextCursor!);
-        expect(second.items.map((issue) => issue.key)).toEqual(["7"]);
-        expect(yield* list("3").pipe(Effect.flip)).toMatchObject({ reason: "failed" });
-      }),
-  );
-
   it.effect.each([
     { reason: "only the batch is too large", limit: 512, expected: ["8474", "8475", "8476"] },
     { reason: "one issue is too large on its own", limit: 256, expected: ["8475", "8476"] },
