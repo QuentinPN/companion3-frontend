@@ -110,6 +110,7 @@ vi.mock("../commandPaletteBus", () => ({
 vi.mock("./sidebar/SidebarChrome", () => ({
   SidebarChromeHeader: () => null,
   SidebarChromeFooter: () => null,
+  SidebarProfileBarActions: () => null,
   SidebarRailUtilityMenu: () => null,
 }));
 

@@ -388,10 +388,25 @@ export const SidebarRailUtilityMenu = memo(function SidebarRailUtilityMenu() {
   return <SidebarUtilityMenu layout="rail" />;
 });
 
+/** The undo notice, update control and host warning, on the profile bar's line. */
+export const SidebarProfileBarActions = memo(function SidebarProfileBarActions() {
+  return (
+    // Every item keeps an icon's width, so a long row of profiles scrolls instead of hiding it.
+    <SidebarMenu className="w-auto min-w-auto flex-1 flex-row items-center justify-end *:min-w-8 empty:hidden">
+      <SidebarThreadUndoNotice />
+      <SidebarUpdatePill />
+      <SidebarHostPressureWarning />
+    </SidebarMenu>
+  );
+});
+
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
+  actionsInProfileBar,
 }: {
   isElectron: boolean;
+  /** The profile bar already shows `SidebarProfileBarActions`. */
+  actionsInProfileBar: boolean;
 }) {
   const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   if (projectRailEnabled) {
@@ -402,12 +417,14 @@ export const SidebarChromeFooter = memo(function SidebarChromeFooter({
           <SidebarUpdateArchitectureWarning />
           <FrontendUpdatePill />
         </div>
-        {/* Keep room for undo and updates at the minimum sidebar width. */}
-        <SidebarMenu className="flex-row items-center justify-end empty:hidden @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
-          <SidebarThreadUndoNotice />
-          <SidebarUpdatePill />
-          <SidebarHostPressureWarning />
-        </SidebarMenu>
+        {actionsInProfileBar ? null : (
+          // Keep room for undo and updates at the minimum sidebar width.
+          <SidebarMenu className="flex-row items-center justify-end empty:hidden @max-[14.5rem]:has-[[data-host-pressure]]:[&_[data-size=icon]]:max-w-6">
+            <SidebarThreadUndoNotice />
+            <SidebarUpdatePill />
+            <SidebarHostPressureWarning />
+          </SidebarMenu>
+        )}
       </SidebarFooter>
     );
   }

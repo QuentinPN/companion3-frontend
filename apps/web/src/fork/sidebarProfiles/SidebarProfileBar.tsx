@@ -187,6 +187,8 @@ export interface SidebarProfileBarProps {
   readonly badges: ReadonlyMap<string | null, ProfileBadge>;
   readonly projectScopeKeys: readonly string[];
   readonly onSetProjectScopeKeys: (keys: readonly string[]) => void;
+  /** Sidebar notices and update controls that share the profiles' line. */
+  readonly actions?: ReactNode;
 }
 
 /**
@@ -199,6 +201,7 @@ export function SidebarProfileBar({
   badges,
   projectScopeKeys,
   onSetProjectScopeKeys,
+  actions,
 }: SidebarProfileBarProps) {
   const gt = useGT();
   const portalContainer = usePortalContainer();
@@ -345,67 +348,74 @@ export function SidebarProfileBar({
       ref={rootRef}
       data-sidebar-profile-bar
       // Lines up with the sidebar rows and footer, which pad by the same inset.
-      className="flex shrink-0 items-center gap-1 overflow-x-auto px-(--sidebar-content-inset) pt-1.5 pb-0.5 [scrollbar-width:none]"
+      className={cn(
+        "flex shrink-0 items-center gap-1 px-(--sidebar-content-inset)",
+        // Tall enough for the actions, so the list above does not move when one appears.
+        actions ? "h-11 pt-1 pb-2" : "pt-1.5 pb-0.5",
+      )}
     >
-      <ProfileChip
-        label={
-          allProjectsBadge ? (
-            <span className="flex flex-col gap-0.5">
-              <span>{allProjectsLabel}</span>
-              <BadgeSummary badge={allProjectsBadge} />
-            </span>
-          ) : (
-            allProjectsLabel
-          )
-        }
-        ariaLabel={allProjectsLabel}
-        active={activeProfileId === null}
-        badge={activeProfileId === null ? undefined : allProjectsBadge}
-        className="text-muted-foreground"
-        onClick={() => switchTo(null)}
-      >
-        <LayersIcon className="size-3.5" />
-      </ProfileChip>
-      {profiles.map((profile) => (
+      <div className="flex min-w-0 items-center gap-1 overflow-x-auto [scrollbar-width:none]">
         <ProfileChip
-          key={profile.id}
           label={
-            <span className="flex flex-col gap-0.5">
-              <span>{profile.name}</span>
-              <BadgeSummary badge={badges.get(profile.id)} />
-              <span className="text-muted-foreground">
-                {gt`Double-click or right-click to edit`}
+            allProjectsBadge ? (
+              <span className="flex flex-col gap-0.5">
+                <span>{allProjectsLabel}</span>
+                <BadgeSummary badge={allProjectsBadge} />
               </span>
-            </span>
+            ) : (
+              allProjectsLabel
+            )
           }
-          ariaLabel={profile.name}
-          active={profile.id === activeProfileId}
-          badge={profile.id === activeProfileId ? undefined : badges.get(profile.id)}
-          className={projectIconColorClassName(effectiveProfileColor(profile))}
-          tinted
-          onClick={() => switchTo(profile)}
-          onEdit={(anchor) => openEditor(profile.id, anchor)}
+          ariaLabel={allProjectsLabel}
+          active={activeProfileId === null}
+          badge={activeProfileId === null ? undefined : allProjectsBadge}
+          className="text-muted-foreground"
+          onClick={() => switchTo(null)}
         >
-          <ProfileIconGlyph profile={profile} size="sm" />
+          <LayersIcon className="size-3.5" />
         </ProfileChip>
-      ))}
-      <ProfileChip
-        label={gt`New profile`}
-        active={false}
-        className="text-muted-foreground"
-        onClick={(anchor) => {
-          // Starting from "All projects" with a filter applied turns that filter into the profile.
-          const profile = createProfile(
-            activeProfileId === null ? projectScopeKeys : [],
-            (number) => gt`Profile ${{ number }}`,
-          );
-          onSetProjectScopeKeys(profile.projectKeys);
-          showHud(profile);
-          openEditor(profile.id, anchor);
-        }}
-      >
-        <PlusIcon className="size-3.5" />
-      </ProfileChip>
+        {profiles.map((profile) => (
+          <ProfileChip
+            key={profile.id}
+            label={
+              <span className="flex flex-col gap-0.5">
+                <span>{profile.name}</span>
+                <BadgeSummary badge={badges.get(profile.id)} />
+                <span className="text-muted-foreground">
+                  {gt`Double-click or right-click to edit`}
+                </span>
+              </span>
+            }
+            ariaLabel={profile.name}
+            active={profile.id === activeProfileId}
+            badge={profile.id === activeProfileId ? undefined : badges.get(profile.id)}
+            className={projectIconColorClassName(effectiveProfileColor(profile))}
+            tinted
+            onClick={() => switchTo(profile)}
+            onEdit={(anchor) => openEditor(profile.id, anchor)}
+          >
+            <ProfileIconGlyph profile={profile} size="sm" />
+          </ProfileChip>
+        ))}
+        <ProfileChip
+          label={gt`New profile`}
+          active={false}
+          className="text-muted-foreground"
+          onClick={(anchor) => {
+            // Starting from "All projects" with a filter applied turns that filter into the profile.
+            const profile = createProfile(
+              activeProfileId === null ? projectScopeKeys : [],
+              (number) => gt`Profile ${{ number }}`,
+            );
+            onSetProjectScopeKeys(profile.projectKeys);
+            showHud(profile);
+            openEditor(profile.id, anchor);
+          }}
+        >
+          <PlusIcon className="size-3.5" />
+        </ProfileChip>
+      </div>
+      {actions}
       <Popover
         open={editingProfile != null}
         onOpenChange={(open) => {

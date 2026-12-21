@@ -268,7 +268,11 @@ import {
   SidebarThreadGroup,
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
-import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import {
+  SidebarChromeFooter,
+  SidebarChromeHeader,
+  SidebarProfileBarActions,
+} from "./sidebar/SidebarChrome";
 import { InboxSidebarRow } from "../fork/inbox/InboxSidebarRow";
 import { NewThreadSidebarRow } from "../fork/NewThreadSidebarRow";
 import { SidebarProjectRail } from "../fork/projectRail/SidebarProjectRail";
@@ -4781,9 +4785,13 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           }
           projectScopeKeys={projectScopeKeys}
           onSetProjectScopeKeys={applyProjectScopeKeys}
+          actions={projectRailEnabled ? <SidebarProfileBarActions /> : undefined}
         />
       ) : null}
-      <SidebarChromeFooter isElectron={isElectron} />
+      <SidebarChromeFooter
+        isElectron={isElectron}
+        actionsInProfileBar={projectRailEnabled && showSidebarProfileBar}
+      />
     </SidebarFolderDrop>
   );
 }
