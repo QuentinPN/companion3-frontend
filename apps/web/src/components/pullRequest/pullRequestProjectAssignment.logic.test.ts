@@ -2,11 +2,13 @@ import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { PullRequestProviderSummary } from "@t3tools/contracts/pullRequest";
 import {
   assignProjectsToEnvironments,
+  pullRequestProjectQueries,
   rememberPullRequestHosts,
   type AssignableProject,
 } from "@t3tools/client-runtime/pull-request-list-merge";
 import { describe, expect, it } from "vite-plus/test";
 
+import { namedPullRequestProjectQueries } from "~/fork/sidebarProfiles/namedPullRequestProjectQueries";
 import { resolvePickableEnvironments } from "./pullRequestProjectAssignment.logic";
 
 const project = (
@@ -140,6 +142,16 @@ describe("one server per repository", () => {
       "env-1" as EnvironmentId,
     );
     expect(plain(assignment)).toEqual({ "env-1": ["a1", "a1-wt"] });
+  });
+
+  it("names a profile's projects instead of reading the whole server", () => {
+    const projects = [project("a1", "env-1", "github.com/acme/app")];
+    expect(pullRequestProjectQueries(projects, envs("env-1"))).toEqual([
+      { environmentId: "env-1" },
+    ]);
+    expect(namedPullRequestProjectQueries(projects, envs("env-1"))).toEqual([
+      { environmentId: "env-1", projectIds: ["a1"] },
+    ]);
   });
 });
 

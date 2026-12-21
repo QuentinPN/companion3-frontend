@@ -289,6 +289,7 @@ import {
   resolveProfileBadges,
   SidebarProfileBar,
 } from "../fork/sidebarProfiles/SidebarProfileBar";
+import { resolveProfileProjectScope } from "../fork/sidebarProfiles/profileProjectFilter";
 import { useSidebarProfilesStore } from "../fork/sidebarProfiles/sidebarProfilesStore";
 import {
   composerDraftHasUserContent,
@@ -1259,7 +1260,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       canClearMissingScope,
     });
   const activeProfileScope =
-    activeProfile !== null ? resolveProjectScope(activeProfile.projectKeys) : null;
+    activeProfile !== null
+      ? resolveProfileProjectScope({
+          profile: activeProfile,
+          groups: projectGroups,
+          settings: projectGroupingSettings,
+          canClearMissingScope,
+        })
+      : null;
   const resolvedPersistedScope = resolveProjectScope(persistedProjectScopeKeys);
   const activeProfileKeySet =
     activeProfileScope !== null ? new Set(activeProfileScope.projectScopeKeys) : null;
@@ -1372,12 +1380,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     : resolveProjectScope(widenedProjectScopeKeys);
   const projectScopeKey = JSON.stringify([projectScopeKeys, excludedIds]);
   const scopedProjectRefs = scopedProjectGroups.flatMap((project) => project.memberProjectRefs);
-  const emptyProfile =
-    effectiveActiveProfile !== null &&
-    (effectiveActiveProfile.projectKeys.length === 0 ||
-      (canClearMissingScope && effectiveProfileScope!.projectGroups.length === 0))
-      ? effectiveActiveProfile
-      : null;
+  const emptyProfile = effectiveProfileScope?.empty === true ? effectiveActiveProfile : null;
   const scopedProjectKeys = emptyProfile !== null ? NO_PROJECT_KEYS : shownScopeProjectKeys;
   const visibleScopeGroups =
     effectiveProfileScope !== null ? effectiveProfileScope.projectGroups : scopeGroups;

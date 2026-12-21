@@ -42,10 +42,11 @@ import {
   type PullRequestGroup,
   type PullRequestListOverride,
 } from "./pullRequestList.logic";
-import type { PullRequestExpectedHost } from "./PullRequestListFilters";
+import { pullRequestProjectKey, type PullRequestExpectedHost } from "./PullRequestListFilters";
 import type { PullRequestListPreferences, PullRequestListSort } from "./pullRequestListPreferences";
 import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-project-filter";
 import { pullRequestListEntryId } from "./pullRequestListGroups.logic";
+import { namedPullRequestProjectQueries } from "~/fork/sidebarProfiles/namedPullRequestProjectQueries";
 
 export interface PullRequestsSearch extends PullRequestListPreferences {
   readonly selectedUrl?: string | undefined;
@@ -67,10 +68,15 @@ const UNREACHABLE_PHASES: ReadonlySet<EnvironmentConnectionPhase> = new Set([
   "unsupported",
 ]);
 
-/** Which servers and projects the page reads, from the URL and what this client knows. */
+/**
+ * Which servers and projects the page reads, from the URL and what this client knows. Given
+ * `profileProjectKeys`, the list reads only those projects; a linked pull request still resolves
+ * against every project.
+ */
 export function usePullRequestScope(
   search: PullRequestsSearch,
   hostAvailability: PullRequestHostAvailability,
+  profileProjectKeys: ReadonlySet<string> | null = null,
 ) {
   const { environments } = useEnvironments();
   const allProjects = useProjects();
@@ -78,9 +84,27 @@ export function usePullRequestScope(
   const capableEnvironments = environments
     .filter((environment) => environment.serverConfig !== null)
     .toSorted((left, right) => left.environmentId.localeCompare(right.environmentId));
-  const scopedEnvironmentId =
+  const requestedEnvironmentId =
     capableEnvironments.find((environment) => environment.environmentId === search.environmentId)
       ?.environmentId ?? null;
+  const holdsProfileProject = (environmentId: EnvironmentId) =>
+    profileProjectKeys !== null &&
+    allProjects.some(
+      (project) =>
+        !project.isScratch &&
+        project.environmentId === environmentId &&
+        profileProjectKeys.has(pullRequestProjectKey(project)),
+    );
+  // A server chosen before the profile is set aside, not cleared from the URL, while only other
+  // servers hold the profile's projects; it applies again once the profile is off.
+  const scopedEnvironmentId =
+    requestedEnvironmentId !== null &&
+    profileProjectKeys !== null &&
+    projectsKnown &&
+    !holdsProfileProject(requestedEnvironmentId) &&
+    capableEnvironments.some((environment) => holdsProfileProject(environment.environmentId))
+      ? null
+      : requestedEnvironmentId;
   const knownEnvironmentIds = new Set(environments.map((environment) => environment.environmentId));
   const environmentIds = capableEnvironments
     .filter(
@@ -91,13 +115,23 @@ export function usePullRequestScope(
   const environmentKey = pullRequestEnvironmentSetKey(environmentIds);
   const capabilityKnown = environments.some((environment) => environment.serverConfig !== null);
   const pullRequestsSupported = environmentIds.length > 0;
-  const projects = allProjects.filter(
+  const workspaceProjects = allProjects.filter(
     (project) => !project.isScratch && environmentIds.includes(project.environmentId),
   );
+  const projects =
+    profileProjectKeys === null
+      ? workspaceProjects
+      : workspaceProjects.filter((project) =>
+          profileProjectKeys.has(pullRequestProjectKey(project)),
+        );
   const environmentLabels = new Map(
     environments.map((environment) => [environment.environmentId, environment.label] as const),
   );
-  const scopedProjectId = resolveProjectScope(search.projectId, projects, projectsKnown);
+  const scopedProjectId = resolveProjectScope(
+    search.projectId,
+    projects,
+    projectsKnown || profileProjectKeys !== null,
+  );
   const scopedProject = findScopedProject(projects, scopedEnvironmentId, scopedProjectId);
   const scopedProjects = pullRequestFilterProjects(projects, environmentLabels, scopedProject);
 
@@ -113,18 +147,26 @@ export function usePullRequestScope(
   const projectForRepository =
     search.repository === undefined
       ? undefined
-      : findProjectForRepository(projects, {
+      : findProjectForRepository(workspaceProjects, {
           repository: search.repository,
           host: selectedHost,
           selectedEnvironmentId,
           scopedProjectId,
           scopedEnvironmentId,
         });
-  const linkedProjectId = resolveProjectScope(search.selectedProjectId, projects, projectsKnown);
+  const linkedProjectId = resolveProjectScope(
+    search.selectedProjectId,
+    workspaceProjects,
+    projectsKnown,
+  );
   const selectedProject =
     linkedProjectId === undefined && search.repository !== undefined
       ? projectForRepository
-      : findScopedProject(projects, selectedEnvironmentId, linkedProjectId ?? scopedProjectId);
+      : findScopedProject(
+          workspaceProjects,
+          selectedEnvironmentId,
+          linkedProjectId ?? scopedProjectId,
+        );
   const queryEnvironmentIds = resolveQueryEnvironmentIds(
     environmentIds,
     projects,
@@ -144,7 +186,16 @@ export function usePullRequestScope(
     readonly projectIds?: ReadonlyArray<ProjectId>;
   }> => {
     const plain = queryEnvironmentIds.map((environmentId) => ({ environmentId }));
-    if (!projectsKnown || scopedProjectId !== undefined) return plain;
+    if (scopedProjectId !== undefined) return plain;
+    if (profileProjectKeys !== null) {
+      return namedPullRequestProjectQueries(
+        projects,
+        queryEnvironmentIds,
+        availability,
+        unreachable,
+      );
+    }
+    if (!projectsKnown) return plain;
     return pullRequestProjectQueries(projects, queryEnvironmentIds, availability, unreachable);
   };
   const environmentQueries = queriesFor(hostAvailability);
@@ -194,6 +245,7 @@ export function usePullRequestScope(
     capabilityKnown,
     pullRequestsSupported,
     projects,
+    workspaceProjects,
     environmentLabels,
     scopedProjectId,
     scopedProject,
