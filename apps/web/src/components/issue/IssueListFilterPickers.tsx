@@ -3,9 +3,9 @@ import type { IssueCandidatesTarget } from "@t3tools/client-runtime/state/issues
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   ISSUE_CANDIDATES_QUERY_MAX_LENGTH,
-  type IssueInvolvement,
   type IssueListState,
 } from "@t3tools/contracts/issue";
+import type { WebIssueInvolvement } from "~/fork/issueMeInvolvement";
 import { FolderGit2Icon, LayersIcon, ListFilterIcon, TagIcon, UserIcon } from "lucide-react";
 import { T, useGT, plural, part } from "gt-react";
 import { useState, type ReactNode } from "react";
@@ -48,9 +48,9 @@ export function IssueFiltersMenu(props: {
   state: IssueListState;
   stateOptions: ReadonlyArray<PullRequestFilterOption<IssueListState>>;
   onState: (state: IssueListState) => void;
-  involvement: IssueInvolvement;
-  involvementOptions: ReadonlyArray<PullRequestFilterOption<IssueInvolvement>>;
-  onInvolvement: (involvement: IssueInvolvement) => void;
+  involvement: WebIssueInvolvement;
+  involvementOptions: ReadonlyArray<PullRequestFilterOption<WebIssueInvolvement>>;
+  onInvolvement: (involvement: WebIssueInvolvement) => void;
   scopes: ReadonlyArray<IssueCandidatesTarget>;
   labels: ReadonlyArray<string>;
   onLabels: (labels: ReadonlyArray<string>) => void;
