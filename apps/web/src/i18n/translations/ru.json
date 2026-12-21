@@ -14274,5 +14274,7 @@
   ],
   "1d0d4a0367366ce5": ["Cache likely expired · ", ["tokens"], " to re-write"],
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
-  "9755736bd3cf582e": "Prompt cache likely expired"
+  "9755736bd3cf582e": "Prompt cache likely expired",
+  "5add2acb511a7dfe": "Я",
+  "b4d7251a892e05b4": "Мои задачи"
 }

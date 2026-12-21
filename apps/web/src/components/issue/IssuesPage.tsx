@@ -34,6 +34,7 @@ import {
   PenLineIcon,
   Plug2Icon,
   UserCheckIcon,
+  UserIcon,
   UsersIcon,
 } from "lucide-react";
 import * as Atom from "effect/reactivity/Atom";
@@ -152,6 +153,7 @@ const STATE_TABS = [
 
 const INVOLVEMENT_TABS = [
   { value: "all", label: msg({ context: "issue filter" })`Everyone`, Icon: UsersIcon },
+  { value: "me", label: msg({ context: "issue filter" })`Me`, Icon: UserIcon },
   { value: "assigned", label: msg("Assigned to me"), Icon: UserCheckIcon },
   { value: "authored", label: msg("Opened by me"), Icon: PenLineIcon },
   { value: "mentioned", label: msg("Mentioning me"), Icon: AtSignIcon },
