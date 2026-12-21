@@ -272,6 +272,22 @@ export function SidebarProjectRail(props: {
             <LayersIcon aria-hidden className="size-5" />
           </SharedTooltipTrigger>
         </li>
+        <li className="list-none">
+          <SharedTooltipTrigger
+            side="right"
+            label={gt`Add project`}
+            render={
+              <button
+                type="button"
+                aria-label={gt`Add project`}
+                onClick={props.onAddProject}
+                className={cn(RAIL_TILE_CLASS_NAME, "border border-dashed border-sidebar-border")}
+              />
+            }
+          >
+            <PlusIcon aria-hidden className="size-4" />
+          </SharedTooltipTrigger>
+        </li>
         <li aria-hidden className="h-px w-6 shrink-0 list-none bg-sidebar-border" />
         {props.groups.map((group) => {
           const selected = props.scopeKeys.includes(group.projectKey);
@@ -293,22 +309,6 @@ export function SidebarProjectRail(props: {
             />
           );
         })}
-        <li className="list-none">
-          <SharedTooltipTrigger
-            side="right"
-            label={gt`Add project`}
-            render={
-              <button
-                type="button"
-                aria-label={gt`Add project`}
-                onClick={props.onAddProject}
-                className={cn(RAIL_TILE_CLASS_NAME, "border border-dashed border-sidebar-border")}
-              />
-            }
-          >
-            <PlusIcon aria-hidden className="size-4" />
-          </SharedTooltipTrigger>
-        </li>
       </ul>
       <div
         className={cn(
