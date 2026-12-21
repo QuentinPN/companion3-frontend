@@ -273,6 +273,10 @@ import { InboxSidebarRow } from "../fork/inbox/InboxSidebarRow";
 import { NewThreadSidebarRow } from "../fork/NewThreadSidebarRow";
 import { SidebarProjectRail } from "../fork/projectRail/SidebarProjectRail";
 import { collectUnreadProjectThreads } from "../fork/projectRail/projectRailStatus";
+import {
+  applyRailFolderProjectMenuChoice,
+  railFolderProjectMenuItems,
+} from "../fork/projectRail/railFolderProjectMenu";
 import { resolveOpenFolderTarget, useOpenFolderCommand } from "../fork/openFolder/useOpenFolder";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -1553,6 +1557,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       group: SidebarProjectSnapshot,
       position: { x: number; y: number },
       source: ContextMenuSource,
+      inRail = false,
     ) => {
       const api = readLocalApi();
       if (!api) return;
@@ -1591,12 +1596,20 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   ]
                 : []),
               { id: "project-settings", label: gt`Project settings`, icon: "settings" },
+              ...(inRail ? railFolderProjectMenuItems(group.projectKey, gt) : []),
             ],
             position,
             source,
           ),
         );
         if (clicked._tag === "Failure") return;
+        if (
+          inRail &&
+          clicked.value !== null &&
+          applyRailFolderProjectMenuChoice(clicked.value, group.projectKey)
+        ) {
+          return;
+        }
         switch (clicked.value) {
           case "new-thread":
             startThreadInProjectFolder(group);
@@ -1624,6 +1637,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         }
       })();
     },
+  );
+
+  const handleProjectRailContextMenu = useStableCallback(
+    (
+      group: SidebarProjectSnapshot,
+      position: { x: number; y: number },
+      source: ContextMenuSource,
+    ) => handleProjectFolderContextMenu(group, position, source, true),
   );
 
   const {
@@ -3944,7 +3965,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           onSelectProject={selectProjectRailProject}
           onToggleScopeKey={toggleProjectScopeKey}
           onAddProject={openAddProjectCommandPalette}
-          onContextMenu={handleProjectFolderContextMenu}
+          onContextMenu={handleProjectRailContextMenu}
         />
       ) : null}
       <SidebarContent

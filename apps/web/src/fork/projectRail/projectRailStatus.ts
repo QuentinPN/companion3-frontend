@@ -162,6 +162,27 @@ export function resolveProjectRailBadges(input: {
   return tallies;
 }
 
+/** One badge for a rail folder: its members' most urgent kind, with their counts summed. */
+export function combineProjectRailBadges(
+  badges: ReadonlyArray<ProjectRailBadge | undefined>,
+): ProjectRailBadge | null {
+  let combined: ProjectRailBadge | null = null;
+  for (const badge of badges) {
+    if (!badge) continue;
+    combined = combined
+      ? {
+          kind: BADGE_RANK[badge.kind] > BADGE_RANK[combined.kind] ? badge.kind : combined.kind,
+          attention: combined.attention + badge.attention,
+          failed: combined.failed + badge.failed,
+          done: combined.done + badge.done,
+          woke: combined.woke + badge.woke,
+          working: combined.working + badge.working,
+        }
+      : badge;
+  }
+  return combined;
+}
+
 function latestTimestamp(
   candidates: ReadonlyArray<string | null | undefined>,
   fallback: string,

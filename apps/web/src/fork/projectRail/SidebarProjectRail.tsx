@@ -1,13 +1,18 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import type { ContextMenuSource } from "@t3tools/contracts";
-import { CircleDashedIcon, LayersIcon, PlusIcon } from "lucide-react";
+import { CircleDashedIcon, FolderIcon, LayersIcon, PlusIcon } from "lucide-react";
 import { msg, part, plural, useGT, useMessages } from "gt-react";
-import { memo, type MouseEvent as ReactMouseEvent } from "react";
+import { settlePromise } from "@t3tools/client-runtime/state/runtime";
+import { memo, useState, type DragEvent, type MouseEvent as ReactMouseEvent } from "react";
 
 import { cn } from "~/lib/utils";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
+import { useStableCallback } from "../../hooks/useStableCallback";
+import { useMarkThreadVisited } from "../../hooks/useThreadActions";
+import { readLocalApi } from "../../localApi";
+import { projectIconColorClassName } from "../../projectIconColors";
 import { useUiStateStore } from "../../uiStateStore";
 import {
   AlarmClockFilledIcon,
@@ -21,7 +26,15 @@ import {
 import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import { SidebarRailUtilityMenu } from "../../components/sidebar/SidebarChrome";
-import { type ProjectRailBadgeKind, resolveProjectRailBadges } from "./projectRailStatus";
+import {
+  collectUnreadProjectThreads,
+  combineProjectRailBadges,
+  type ProjectRailBadge,
+  type ProjectRailBadgeKind,
+  resolveProjectRailBadges,
+} from "./projectRailStatus";
+import { RailFolderSettingsDialog } from "./RailFolderSettingsDialog";
+import { layoutRailEntries, type RailFolder, useRailFoldersStore } from "./railFoldersStore";
 
 const RAIL_TILE_CLASS_NAME =
   "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg text-sidebar-muted-foreground outline-none transition-[background-color,color,transform] duration-150 ease-out-strong hover:bg-sidebar-row-hover hover:text-sidebar-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring active:scale-[0.97] motion-reduce:transition-none motion-reduce:active:scale-100";
@@ -123,6 +136,13 @@ function RailBadgeSummary(props: {
 
 const isToggleClick = (event: ReactMouseEvent) => event.metaKey || event.ctrlKey || event.shiftKey;
 
+const RAIL_PROJECT_DRAG_TYPE = "application/x-t3-rail-project";
+const isRailProjectDrag = (event: DragEvent) =>
+  event.dataTransfer.types.includes(RAIL_PROJECT_DRAG_TYPE);
+
+/** The tint behind a folder, in its color. */
+const folderTintStyle = { backgroundColor: "color-mix(in srgb, currentColor 18%, transparent)" };
+
 type RailItemProps = {
   group: SidebarProjectSnapshot;
   selected: boolean;
@@ -132,8 +152,12 @@ type RailItemProps = {
   doneCount: number;
   wokeCount: number;
   workingCount: number;
+  /** Whether another rail project is being dragged, so this tile can take it. */
+  dropEnabled: boolean;
   onSelectProject: (group: SidebarProjectSnapshot) => void;
   onToggleScopeKey: (key: string) => void;
+  onDragProject: (key: string | null) => void;
+  onDropOnProject: (targetKey: string) => void;
   onContextMenu: (
     group: SidebarProjectSnapshot,
     position: { x: number; y: number },
@@ -146,6 +170,8 @@ type RailItemProps = {
 const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailItemProps) {
   const m = useMessages();
   const { group, selected, badgeKind } = props;
+  const [dragOver, setDragOver] = useState(false);
+  if (dragOver && !props.dropEnabled) setDragOver(false);
   const tooltipLabel =
     badgeKind === null ? (
       group.displayName
@@ -170,6 +196,7 @@ const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailI
         render={
           <button
             type="button"
+            draggable
             data-project-rail-item={group.projectKey}
             aria-pressed={selected}
             aria-label={
@@ -192,7 +219,33 @@ const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailI
                 contextMenuSourceOf(event),
               );
             }}
-            className={RAIL_TILE_CLASS_NAME}
+            onDragStart={(event) => {
+              event.dataTransfer.effectAllowed = "move";
+              event.dataTransfer.setData(RAIL_PROJECT_DRAG_TYPE, group.projectKey);
+              props.onDragProject(group.projectKey);
+            }}
+            onDragEnd={() => props.onDragProject(null)}
+            onDragOver={(event) => {
+              if (!props.dropEnabled || !isRailProjectDrag(event)) return;
+              event.preventDefault();
+              event.stopPropagation();
+              event.dataTransfer.dropEffect = "move";
+              if (!dragOver) setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={(event) => {
+              if (!props.dropEnabled || !isRailProjectDrag(event)) return;
+              event.preventDefault();
+              event.stopPropagation();
+              setDragOver(false);
+              props.onDropOnProject(group.projectKey);
+            }}
+            // The favicon <img> would otherwise start its own image drag instead of the tile's.
+            className={cn(
+              RAIL_TILE_CLASS_NAME,
+              "[&_img]:pointer-events-none",
+              dragOver && "bg-sidebar-row-hover ring-2 ring-ring",
+            )}
           />
         }
       >
@@ -208,9 +261,111 @@ const SidebarProjectRailItem = memo(function SidebarProjectRailItem(props: RailI
   );
 });
 
+function RailFolderTile(props: {
+  folder: RailFolder;
+  groups: readonly SidebarProjectSnapshot[];
+  badge: ProjectRailBadge | null;
+  dropEnabled: boolean;
+  onDrop: () => void;
+  onContextMenu: (event: ReactMouseEvent) => void;
+  onToggle: () => void;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const [dragOver, setDragOver] = useState(false);
+  if (dragOver && !props.dropEnabled) setDragOver(false);
+  const { folder, badge } = props;
+  const name = folder.name.trim() || gt`Folder`;
+  const label = folder.expanded
+    ? gt`Collapse ${{ name }}`
+    : badge
+      ? `${name}${m(RAIL_BADGE_LABEL[badge.kind])}`
+      : name;
+  return (
+    <SharedTooltipTrigger
+      side="right"
+      label={
+        badge && !folder.expanded ? (
+          <span className="flex flex-col gap-0.5">
+            <span>{name}</span>
+            <RailBadgeSummary
+              attentionCount={badge.attention}
+              failedCount={badge.failed}
+              doneCount={badge.done}
+              wokeCount={badge.woke}
+              workingCount={badge.working}
+            />
+          </span>
+        ) : (
+          name
+        )
+      }
+      render={
+        <button
+          type="button"
+          data-rail-folder={folder.id}
+          aria-expanded={folder.expanded}
+          aria-label={label}
+          onClick={props.onToggle}
+          onContextMenu={(event) => {
+            event.preventDefault();
+            props.onContextMenu(event);
+          }}
+          onDragOver={(event) => {
+            if (!props.dropEnabled || !isRailProjectDrag(event)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            event.dataTransfer.dropEffect = "move";
+            if (!dragOver) setDragOver(true);
+          }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={(event) => {
+            if (!props.dropEnabled || !isRailProjectDrag(event)) return;
+            event.preventDefault();
+            event.stopPropagation();
+            setDragOver(false);
+            props.onDrop();
+          }}
+          className={cn(RAIL_TILE_CLASS_NAME, dragOver && "ring-2 ring-ring")}
+        />
+      }
+    >
+      {folder.expanded ? (
+        <FolderIcon
+          aria-hidden
+          className={cn("size-5", projectIconColorClassName(folder.color))}
+          fill="currentColor"
+          fillOpacity={0.35}
+        />
+      ) : (
+        <span aria-hidden className="relative isolate grid size-7 grid-cols-2 grid-rows-2 gap-0.5">
+          <span
+            className={cn(
+              "absolute -inset-1.5 -z-10 rounded-lg",
+              projectIconColorClassName(folder.color),
+            )}
+            style={folderTintStyle}
+          />
+          {props.groups.slice(0, 4).map((group) => (
+            <ProjectFavicon
+              key={group.projectKey}
+              defer
+              project={group}
+              fallbackProjects={groupIconFallbacks(group.memberProjects, group)}
+              className="size-3.5"
+            />
+          ))}
+        </span>
+      )}
+      {badge && !folder.expanded ? <RailBadgeIcon kind={badge.kind} /> : null}
+    </SharedTooltipTrigger>
+  );
+}
+
 /**
  * A narrow column of project monograms beside the thread list. A project filters the list to its
  * threads and opens a new thread there; a modifier click toggles it in the filter, and All clears it.
+ * Dragging a project onto another groups them in a folder, Discord-style.
  */
 export function SidebarProjectRail(props: {
   className?: string | undefined;
@@ -234,6 +389,14 @@ export function SidebarProjectRail(props: {
 }) {
   const gt = useGT();
   const localLastVisitedAtById = useUiStateStore((state) => state.threadLastVisitedAtById);
+  const markThreadVisited = useMarkThreadVisited();
+  const folders = useRailFoldersStore((store) => store.folders);
+  const moveProject = useRailFoldersStore((store) => store.moveProject);
+  const createFolder = useRailFoldersStore((store) => store.createFolder);
+  const toggleFolder = useRailFoldersStore((store) => store.toggleFolder);
+  const deleteFolder = useRailFoldersStore((store) => store.deleteFolder);
+  const [draggedKey, setDraggedKey] = useState<string | null>(null);
+  const [settingsFolderId, setSettingsFolderId] = useState<string | null>(null);
   const badges = resolveProjectRailBadges({
     groups: props.groups,
     threads: props.threads,
@@ -241,8 +404,105 @@ export function SidebarProjectRail(props: {
     localLastVisitedAtById,
     now: props.snoozeNow,
   });
+  const entries = layoutRailEntries(props.groups, folders);
   const showsAll = props.scopeKeys.length === 0;
   const allLabel = props.allLabel ?? gt`All projects`;
+  const draggedFolderId =
+    draggedKey === null
+      ? null
+      : (folders.find((folder) => folder.projectKeys.includes(draggedKey))?.id ?? null);
+
+  const dropOnProject = useStableCallback((targetKey: string) => {
+    if (draggedKey === null || draggedKey === targetKey) return;
+    const targetFolder = folders.find((folder) => folder.projectKeys.includes(targetKey));
+    if (targetFolder) moveProject(draggedKey, targetFolder.id);
+    else createFolder([targetKey, draggedKey]);
+    setDraggedKey(null);
+  });
+  const dropOnFolder = (folderId: string) => {
+    if (draggedKey !== null) moveProject(draggedKey, folderId);
+    setDraggedKey(null);
+  };
+
+  const showFolderMenu = (
+    folder: RailFolder,
+    groups: readonly SidebarProjectSnapshot[],
+    event: ReactMouseEvent,
+  ) => {
+    const api = readLocalApi();
+    if (!api) return;
+    const now = new Date().toISOString();
+    const unread = groups.flatMap((group) =>
+      collectUnreadProjectThreads({
+        group,
+        threads: props.threads,
+        delegatedUnderParent: props.delegatedUnderParent,
+        localLastVisitedAtById,
+        now,
+      }),
+    );
+    const source = contextMenuSourceOf(event);
+    const position = { x: event.clientX, y: event.clientY };
+    void (async () => {
+      const clicked = await settlePromise(() =>
+        api.contextMenu.show(
+          [
+            {
+              id: "mark-read",
+              label: gt`Mark folder as read`,
+              icon: "check",
+              disabled: unread.length === 0,
+            },
+            { id: "settings", label: gt`Folder settings`, icon: "settings" },
+            {
+              id: "ungroup",
+              label: gt`Ungroup folder`,
+              icon: "ungroup",
+              destructive: true,
+              separatorBefore: true,
+            },
+          ],
+          position,
+          source,
+        ),
+      );
+      if (clicked._tag === "Failure") return;
+      switch (clicked.value) {
+        case "mark-read":
+          for (const entry of unread) markThreadVisited(entry.ref, entry.visitedAt);
+          return;
+        case "settings":
+          setSettingsFolderId(folder.id);
+          return;
+        case "ungroup":
+          deleteFolder(folder.id);
+          return;
+      }
+    })();
+  };
+
+  const renderProject = (group: SidebarProjectSnapshot) => {
+    const badge = badges.get(group.projectKey);
+    return (
+      <SidebarProjectRailItem
+        key={group.projectKey}
+        group={group}
+        selected={props.scopeKeys.includes(group.projectKey)}
+        badgeKind={badge?.kind ?? null}
+        attentionCount={badge?.attention ?? 0}
+        failedCount={badge?.failed ?? 0}
+        doneCount={badge?.done ?? 0}
+        wokeCount={badge?.woke ?? 0}
+        workingCount={badge?.working ?? 0}
+        dropEnabled={draggedKey !== null && draggedKey !== group.projectKey}
+        onSelectProject={props.onSelectProject}
+        onToggleScopeKey={props.onToggleScopeKey}
+        onDragProject={setDraggedKey}
+        onDropOnProject={dropOnProject}
+        onContextMenu={props.onContextMenu}
+      />
+    );
+  };
 
   return (
     <nav
@@ -253,7 +513,21 @@ export function SidebarProjectRail(props: {
         props.className,
       )}
     >
-      <ul className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-hidden px-2 pt-1 pb-2 [scrollbar-width:none]">
+      <ul
+        className="flex min-h-0 flex-1 flex-col items-center gap-1.5 overflow-y-auto overflow-x-hidden px-2 pt-1 pb-2 [scrollbar-width:none]"
+        // Dropping a folder's project on the rail itself takes it out of the folder.
+        onDragOver={(event) => {
+          if (draggedFolderId === null || !isRailProjectDrag(event)) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+        }}
+        onDrop={(event) => {
+          if (draggedKey === null || draggedFolderId === null || !isRailProjectDrag(event)) return;
+          event.preventDefault();
+          moveProject(draggedKey, null);
+          setDraggedKey(null);
+        }}
+      >
         <li className="relative list-none">
           <RailSelectionBar selected={showsAll} />
           <SharedTooltipTrigger
@@ -273,24 +547,59 @@ export function SidebarProjectRail(props: {
           </SharedTooltipTrigger>
         </li>
         <li aria-hidden className="h-px w-6 shrink-0 list-none bg-sidebar-border" />
-        {props.groups.map((group) => {
-          const selected = props.scopeKeys.includes(group.projectKey);
-          const badge = badges.get(group.projectKey);
-          return (
-            <SidebarProjectRailItem
-              key={group.projectKey}
-              group={group}
-              selected={selected}
-              badgeKind={badge?.kind ?? null}
-              attentionCount={badge?.attention ?? 0}
-              failedCount={badge?.failed ?? 0}
-              doneCount={badge?.done ?? 0}
-              wokeCount={badge?.woke ?? 0}
-              workingCount={badge?.working ?? 0}
-              onSelectProject={props.onSelectProject}
-              onToggleScopeKey={props.onToggleScopeKey}
-              onContextMenu={props.onContextMenu}
+        {entries.map((entry) => {
+          if (entry.kind === "project") return renderProject(entry.group);
+          const { folder, groups } = entry;
+          const tile = (
+            <RailFolderTile
+              folder={folder}
+              groups={groups}
+              badge={combineProjectRailBadges(groups.map((group) => badges.get(group.projectKey)))}
+              dropEnabled={draggedKey !== null && draggedFolderId !== folder.id}
+              onDrop={() => dropOnFolder(folder.id)}
+              onContextMenu={(event) => showFolderMenu(folder, groups, event)}
+              onToggle={() => toggleFolder(folder.id)}
             />
+          );
+          if (!folder.expanded) {
+            return (
+              <li key={folder.id} className="relative list-none">
+                <RailSelectionBar
+                  selected={groups.some((group) => props.scopeKeys.includes(group.projectKey))}
+                />
+                {tile}
+              </li>
+            );
+          }
+          return (
+            <li
+              key={folder.id}
+              className={cn("list-none rounded-xl", projectIconColorClassName(folder.color))}
+              style={folderTintStyle}
+              // A drop anywhere in an open folder joins it, and is a no-op for its own members.
+              onDragOver={(event) => {
+                if (draggedKey === null || !isRailProjectDrag(event)) return;
+                event.stopPropagation();
+                if (draggedFolderId === folder.id) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+              }}
+              onDrop={(event) => {
+                if (draggedKey === null || !isRailProjectDrag(event)) return;
+                event.stopPropagation();
+                if (draggedFolderId === folder.id) return;
+                event.preventDefault();
+                dropOnFolder(folder.id);
+              }}
+            >
+              <ul
+                aria-label={folder.name.trim() || gt`Folder`}
+                className="flex flex-col items-center gap-1.5 pb-1.5"
+              >
+                <li className="list-none">{tile}</li>
+                {groups.map(renderProject)}
+              </ul>
+            </li>
           );
         })}
         <li className="list-none">
@@ -318,6 +627,10 @@ export function SidebarProjectRail(props: {
       >
         <SidebarRailUtilityMenu />
       </div>
+      <RailFolderSettingsDialog
+        folder={folders.find((folder) => folder.id === settingsFolderId) ?? null}
+        onClose={() => setSettingsFolderId(null)}
+      />
     </nav>
   );
 }
