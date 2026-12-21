@@ -12817,5 +12817,7 @@
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",
   "5add2acb511a7dfe": "나",
-  "b4d7251a892e05b4": "내 이슈"
+  "b4d7251a892e05b4": "내 이슈",
+  "080d5a96f91edf31": "새 프로젝트를 생성할 위치 선택",
+  "931cf7aa1ae7e0a2": "새 프로젝트용 폴더 선택"
 }

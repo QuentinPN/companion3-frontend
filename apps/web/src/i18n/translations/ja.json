@@ -13631,5 +13631,7 @@
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",
   "5add2acb511a7dfe": "自分",
-  "b4d7251a892e05b4": "自分の Issue"
+  "b4d7251a892e05b4": "自分の Issue",
+  "080d5a96f91edf31": "新しいプロジェクトを作成する場所を選択",
+  "931cf7aa1ae7e0a2": "新しいプロジェクト用のフォルダーを選択"
 }

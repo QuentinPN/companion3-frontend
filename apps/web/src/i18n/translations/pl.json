@@ -14354,5 +14354,7 @@
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",
   "5add2acb511a7dfe": "Ja",
-  "b4d7251a892e05b4": "Moje zgłoszenia"
+  "b4d7251a892e05b4": "Moje zgłoszenia",
+  "080d5a96f91edf31": "Wybierz lokalizację dla nowych projektów",
+  "931cf7aa1ae7e0a2": "Wybierz folder dla nowych projektów"
 }

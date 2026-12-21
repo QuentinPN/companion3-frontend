@@ -13547,5 +13547,7 @@
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",
   "5add2acb511a7dfe": "Yo",
-  "b4d7251a892e05b4": "Mis incidencias"
+  "b4d7251a892e05b4": "Mis incidencias",
+  "080d5a96f91edf31": "Seleccionar dónde crear nuevos proyectos",
+  "931cf7aa1ae7e0a2": "Elegir una carpeta para nuevos proyectos"
 }

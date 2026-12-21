@@ -13279,5 +13279,7 @@
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",
   "5add2acb511a7dfe": "Jag",
-  "b4d7251a892e05b4": "Mina ärenden"
+  "b4d7251a892e05b4": "Mina ärenden",
+  "080d5a96f91edf31": "Välj var nya projekt ska skapas",
+  "931cf7aa1ae7e0a2": "Välj en mapp för nya projekt"
 }
