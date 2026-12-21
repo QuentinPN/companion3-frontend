@@ -77,6 +77,8 @@ function searchTerms(query: string): ReadonlyArray<string> {
 }
 
 const INVOLVEMENT_QUALIFIER: Record<Exclude<IssueInvolvement, "all">, string> = {
+  // Search has no `OR` across qualifiers; `involves` is author, assignee, mentions or commenter.
+  me: "involves",
   assigned: "assignee",
   authored: "author",
   mentioned: "mentions",

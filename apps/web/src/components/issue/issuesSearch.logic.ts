@@ -1,7 +1,9 @@
 import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-project-filter";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import * as Schema from "effect/Schema";
 import {
   ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
+  IssueInvolvement,
   type EnvironmentId,
   type IssueListInput,
   type ProjectId,
@@ -10,6 +12,8 @@ import type { IssueListTarget } from "@t3tools/client-runtime/state/issues";
 
 import { boundIssueFilterText } from "./issueListPreferences";
 import type { IssuesSearch } from "./IssuesPage";
+
+const isIssueInvolvement = Schema.is(IssueInvolvement);
 
 // The router reads a bare `key=42` as a number.
 const bounded = (value: unknown): string | undefined => {
@@ -37,8 +41,7 @@ const projectPairs = (raw: unknown): IssuesSearch["hideProjects"] => {
 // Every optional key is an own key, even when undefined: the router lays these over the parent
 // route's unvalidated search, where a key left out would keep its raw value.
 export const issuesSearchFromUrl = (raw: Record<string, unknown>): IssuesSearch => ({
-  who:
-    raw.who === "assigned" || raw.who === "authored" || raw.who === "mentioned" ? raw.who : "all",
+  who: isIssueInvolvement(raw.who) ? raw.who : "all",
   status: raw.status === "closed" || raw.status === "all" ? raw.status : "open",
   hideProjects: projectPairs(raw.hideProjects),
   host: bounded(raw.host),

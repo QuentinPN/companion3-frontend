@@ -22,6 +22,8 @@ import {
   type IssueTrackerApi,
 } from "@t3tools/source-control-core/server/IssueTracker";
 
+import * as MergedListing from "@t3tools/source-control-core/server/mergedListing";
+
 import * as ForgejoCli from "./ForgejoCli.ts";
 import {
   ForgejoIssue,
@@ -65,11 +67,14 @@ const PAGE_SIZE = 50;
 /** How many pages of a listing with no cursor of its own are read before giving up on the rest. */
 const MAX_PAGES = 10;
 
-const INVOLVEMENT_PARAM: Record<Exclude<IssueInvolvement, "all">, string> = {
+const INVOLVEMENT_PARAM: Record<Exclude<IssueInvolvement, "all" | "me">, string> = {
   assigned: "assigned_by",
   authored: "created_by",
   mentioned: "mentioned_by",
 };
+
+/** What "me" merges: Forgejo has no `OR` across these filters. */
+const ME_LEGS = ["assigned", "authored", "mentioned"] as const;
 
 const isForgejoCliError = Schema.is(ForgejoCli.ForgejoCliError);
 const repoPath = (scope: string) => `repos/${scope.split("/").map(encodeURIComponent).join("/")}`;
@@ -480,10 +485,6 @@ export const make: Effect.Effect<IssueTrackerApi, never, ForgejoCli.ForgejoCli> 
       getViewer: (input) => getViewer({ ...input, scope: "" }, "getViewer"),
 
       listIssues: Effect.fn("ForgejoIssueTracker.listIssues")(function* (input) {
-        const cursor = parseIssuesCursor(input.cursor);
-        if (cursor === null) {
-          return yield* refused("listIssues", "The cursor was not one Forgejo handed out.");
-        }
         const params = new URLSearchParams({
           type: "issues",
           state: input.state,
@@ -493,48 +494,107 @@ export const make: Effect.Effect<IssueTrackerApi, never, ForgejoCli.ForgejoCli> 
         if (labels.length > 0) params.set("labels", labels.join(","));
         const text = input.query?.trim() ?? "";
         if (text.length > 0) params.set("q", text);
-        if (input.involvement !== "all") {
-          params.set(INVOLVEMENT_PARAM[input.involvement], input.viewer);
-        }
         if (input.assignee !== undefined) params.set("assigned_by", input.assignee);
-        // `assigned_by` names one person, so "assigned to me" is kept here beside a named assignee.
-        const alsoAssignedTo =
-          input.involvement === "assigned" && input.assignee !== undefined
-            ? input.viewer.toLowerCase()
-            : null;
-        const { rows, nextCursor } = yield* readPage(
-          input,
-          "listIssues",
-          `${repoPath(input.scope)}/issues?${params}`,
-          cursor.page,
-          ForgejoIssue,
-          { seen: cursor.seen },
-        ).pipe(
-          // A repository whose issues live elsewhere answers 404 for its issue listing.
-          Effect.catchIf(
-            (error) => error.reason === "not-found",
-            (error) =>
-              getRepository(input, "listIssues").pipe(
-                Effect.mapError(() => error),
-                Effect.filterOrFail(
-                  (repository) => repository.has_issues === false || !!repository.external_tracker,
-                  () => error,
+        const listPage = (
+          narrow: {
+            readonly involvement: Exclude<IssueInvolvement, "all" | "me">;
+            readonly viewer: string;
+          } | null,
+          cursor: { readonly page: number; readonly seen: number },
+        ) => {
+          const query = new URLSearchParams(params);
+          // `assigned_by` names one person, so beside a named assignee "assigned to me" is kept
+          // on the rows instead.
+          if (
+            narrow !== null &&
+            !(narrow.involvement === "assigned" && input.assignee !== undefined)
+          ) {
+            query.set(INVOLVEMENT_PARAM[narrow.involvement], narrow.viewer);
+          }
+          return readPage(
+            input,
+            "listIssues",
+            `${repoPath(input.scope)}/issues?${query}`,
+            cursor.page,
+            ForgejoIssue,
+            { seen: cursor.seen },
+          ).pipe(
+            Effect.map(({ rows, nextCursor }) => ({
+              rows,
+              next: nextCursor === null ? null : `${nextCursor}:${cursor.seen + rows.length}`,
+            })),
+            // A repository whose issues live elsewhere answers 404 for its issue listing.
+            Effect.catchIf(
+              (error) => error.reason === "not-found",
+              (error) =>
+                getRepository(input, "listIssues").pipe(
+                  Effect.mapError(() => error),
+                  Effect.filterOrFail(
+                    (repository) =>
+                      repository.has_issues === false || !!repository.external_tracker,
+                    () => error,
+                  ),
+                  Effect.as({ rows: [], next: null }),
                 ),
-                Effect.as({ rows: [], nextCursor: null }),
-              ),
-          ),
+            ),
+          );
+        };
+        const viewerLogin = input.involvement === "all" ? null : input.viewer.toLowerCase();
+        const keep = (issue: typeof ForgejoIssue.Type, involvement: string) =>
+          !issue.pull_request &&
+          // Forgejo documents `labels` as matching any of them; every one is what was asked.
+          labels.every((label) => (issue.labels ?? []).some((carried) => carried.name === label)) &&
+          (involvement !== "assigned" ||
+            input.assignee === undefined ||
+            (issue.assignees ?? []).some((actor) => actor.login.toLowerCase() === viewerLogin));
+
+        if (input.involvement === "me") {
+          const { viewer } = input;
+          if (
+            input.cursor !== undefined &&
+            MergedListing.decodeCursor(input.cursor, ME_LEGS) === null
+          ) {
+            return yield* refused("listIssues", "The cursor was not one Forgejo handed out.");
+          }
+          const field = input.sort === "created" ? "created_at" : "updated_at";
+          const listing = yield* MergedListing.readMerged({
+            legs: ME_LEGS,
+            cursor: input.cursor,
+            limit: Math.max(1, input.limit),
+            maxPages: 1,
+            readPage: (leg: string, token: string | null) => {
+              const cursor = parseIssuesCursor(token ?? undefined);
+              const involvement = ME_LEGS.find((name) => name === leg);
+              return cursor === null || involvement === undefined
+                ? Effect.fail(refused("listIssues", "The cursor was not one Forgejo handed out."))
+                : listPage({ involvement, viewer }, cursor).pipe(
+                    Effect.map(({ rows, next }) => ({ items: rows, next })),
+                  );
+            },
+            position: (issue) => ({
+              time: MergedListing.isoTime(issue[field]),
+              number: issue.number,
+            }),
+            keep,
+          });
+          return { items: listing.items.map(forgejoIssue), nextCursor: listing.next };
+        }
+
+        const cursor = parseIssuesCursor(input.cursor);
+        if (cursor === null) {
+          return yield* refused("listIssues", "The cursor was not one Forgejo handed out.");
+        }
+        const { rows, next } = yield* listPage(
+          input.involvement === "all"
+            ? null
+            : { involvement: input.involvement, viewer: input.viewer },
+          cursor,
         );
         return {
           items: rows
-            .flatMap((issue) => (issue.pull_request ? [] : [forgejoIssue(issue)]))
-            // Forgejo documents `labels` as matching any of them; every one is what was asked.
-            .filter(
-              (issue) =>
-                labels.every((label) => issue.labels.some((carried) => carried.name === label)) &&
-                (alsoAssignedTo === null ||
-                  issue.assignees.some((actor) => actor.login.toLowerCase() === alsoAssignedTo)),
-            ),
-          nextCursor: nextCursor === null ? null : `${nextCursor}:${cursor.seen + rows.length}`,
+            .filter((issue) => keep(issue, input.involvement))
+            .map((issue) => forgejoIssue(issue)),
+          nextCursor: next,
         };
       }),
 

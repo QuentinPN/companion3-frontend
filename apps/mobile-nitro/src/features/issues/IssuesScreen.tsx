@@ -90,6 +90,7 @@ const STATES: ReadonlyArray<{ value: IssueListState; label: string | Msg }> = [
 ];
 const INVOLVEMENT: ReadonlyArray<{ value: IssueInvolvement; label: string | Msg }> = [
   { value: "all", label: msg({ context: "issue filter" })`Everyone` },
+  { value: "me", label: msg({ context: "issue filter" })`Me` },
   { value: "assigned", label: msg("Assigned to you") },
   { value: "authored", label: msg("Opened by you") },
   { value: "mentioned", label: msg("Mentioning you") },
@@ -510,7 +511,13 @@ export function IssuesScreen() {
           projectId: project?.projectId,
           projectEnvironmentId: project?.environmentId,
         }}
-        suggestedName={involvement === "assigned" ? m(msg("Issues Assigned to Me")) : ""}
+        suggestedName={
+          involvement === "me"
+            ? m(msg("My Issues"))
+            : involvement === "assigned"
+              ? m(msg("Issues Assigned to Me"))
+              : ""
+        }
         onApply={(view) => {
           setState(view.state);
           setInvolvement(view.involvement);

@@ -39,6 +39,10 @@
       "types": "./src/server/IssueTracker.ts",
       "import": "./src/server/IssueTracker.ts"
     },
+    "./server/mergedListing": {
+      "types": "./src/server/mergedListing.ts",
+      "import": "./src/server/mergedListing.ts"
+    },
     "./server/IssueTrackerHost": {
       "types": "./src/server/IssueTrackerHost.ts",
       "import": "./src/server/IssueTrackerHost.ts"

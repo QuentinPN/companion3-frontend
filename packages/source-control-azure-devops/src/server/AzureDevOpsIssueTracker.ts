@@ -169,6 +169,9 @@ function involvementClause(involvement: IssueInvolvement): string {
       return " AND [System.AssignedTo] = @Me";
     case "authored":
       return " AND [System.CreatedBy] = @Me";
+    // Mentions cannot be asked for (below), so "me" is what the viewer has or opened.
+    case "me":
+      return " AND ([System.AssignedTo] = @Me OR [System.CreatedBy] = @Me)";
     // WIQL over REST has no way to ask who was mentioned (`@RecentMentions` is a web portal
     // macro), so a mention filter has nothing to narrow by.
     case "mentioned":

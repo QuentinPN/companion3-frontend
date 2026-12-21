@@ -225,6 +225,8 @@ function involvementClause(involvement: IssueInvolvement): string | null {
     // Jira cannot search for mentions of a person; watching is the nearest it keeps.
     case "mentioned":
       return "watcher = currentUser()";
+    case "me":
+      return "(assignee = currentUser() OR reporter = currentUser() OR watcher = currentUser())";
     case "all":
       return null;
   }
