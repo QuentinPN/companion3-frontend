@@ -1,6 +1,6 @@
 import { T, useGT } from "gt-react";
 import { XIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { Button } from "../../components/ui/button";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
@@ -9,10 +9,13 @@ import {
   type QueuedDecision,
   useInboxDecisions,
 } from "./inboxDecisionQueue";
+import { startInboxActivityTracking } from "./inboxNotifications";
 
 export function InboxDecisionToasts() {
   const decisions = useInboxDecisions();
   const gt = useGT();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribes to quiet thread shells outside React to record inbox activity transitions
+  useEffect(() => startInboxActivityTracking(), []);
   const queued = [...decisions].flatMap(([key, decision]) =>
     decision.phase === "queued" ? [{ key, ...decision }] : [],
   );
