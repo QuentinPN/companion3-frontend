@@ -414,7 +414,7 @@ export default defineConfig(({ command, mode }) => {
   const configuredAppVersion =
     process.env.APP_VERSION?.trim() ||
     (command === "build" && !builtDev
-      ? resolveCustomFrontendVersion(`${import.meta.dirname}/../..`, pkg.version)
+      ? resolveCustomFrontendVersion(`${import.meta.dirname}/../..`)
       : pkg.version);
   return {
     run: {

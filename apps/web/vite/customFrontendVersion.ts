@@ -1,28 +1,36 @@
-// oxlint-disable-next-line effecttsgo/node-builtin-import -- Build configs resolve the tag before an Effect runtime exists.
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Build configs run before an Effect runtime exists.
 import * as NodeChildProcess from "node:child_process";
 
-import { resolveTaggedSourceVersion } from "../../../scripts/lib/tagged-source-version";
+import { compareSemverVersions } from "@t3tools/shared/semver";
+
+/** The T3 Code release this branch is rebased on. Update it with every rebase. */
+const BASE_VERSION = "0.1.18";
+
+function newestMergedRelease(repoRoot: string): string | undefined {
+  try {
+    return NodeChildProcess.execFileSync("git", ["tag", "--merged", "HEAD", "--sort=-v:refname"], {
+      cwd: repoRoot,
+      encoding: "utf8",
+      stdio: "pipe",
+    })
+      .split(/\r?\n/)
+      .find((tag) => /^v\d+\.\d+\.\d+$/.test(tag))
+      ?.slice(1);
+  } catch {
+    return undefined;
+  }
+}
 
 /**
- * Custom frontend branches sit ahead of the upstream release tag, where package.json still
- * carries the previous version. Fall back to the newest merged stable vX.Y.Z tag.
+ * Release tags stay out of the fork's remote, so other checkouts cannot read the version from Git.
+ * The checkout that does the rebase has them, and its build fails if BASE_VERSION was forgotten.
  */
-export function resolveCustomFrontendVersion(repoRoot: string, manifestVersion: string): string {
-  const exact = resolveTaggedSourceVersion(repoRoot, manifestVersion);
-  if (exact !== manifestVersion) return exact;
-  try {
-    const merged = NodeChildProcess.execFileSync(
-      "git",
-      ["tag", "--merged", "HEAD", "--sort=-v:refname"],
-      { cwd: repoRoot, encoding: "utf8", stdio: "pipe" },
+export function resolveCustomFrontendVersion(repoRoot: string): string {
+  const release = newestMergedRelease(repoRoot);
+  if (release !== undefined && compareSemverVersions(release, BASE_VERSION) > 0) {
+    throw new Error(
+      `This branch is based on T3 Code ${release}. Set BASE_VERSION to "${release}" in apps/web/vite/customFrontendVersion.ts.`,
     );
-    const latestStable = merged
-      .split(/\r?\n/)
-      .map((tag) => tag.trim())
-      .find((tag) => /^v\d+\.\d+\.\d+$/.test(tag));
-    if (latestStable) return latestStable.slice(1);
-  } catch {
-    // No Git or missing tags: keep manifestVersion.
   }
-  return manifestVersion;
+  return BASE_VERSION;
 }
