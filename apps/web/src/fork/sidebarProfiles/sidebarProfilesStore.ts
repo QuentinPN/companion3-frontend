@@ -1,4 +1,4 @@
-import { ProjectIconOverride, type ProjectIconColor } from "@t3tools/contracts";
+import { ProjectIconOverride, type ProjectIconColor } from "@t3tools/contracts/project";
 import { countProjectMonogramGraphemes } from "@t3tools/shared/projectMonogram";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";

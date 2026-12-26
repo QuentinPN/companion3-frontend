@@ -5,7 +5,7 @@ import {
 } from "@t3tools/client-runtime/state/models";
 import { effectiveSnoozed } from "@t3tools/client-runtime/state/thread-settled";
 import { isThreadWorking } from "@t3tools/client-runtime/state/thread-inbox";
-import type { ThreadPullRequestLink } from "@t3tools/contracts";
+import type { ThreadPullRequestLink } from "@t3tools/contracts/threadPullRequest";
 import { visibleThreadPullRequests } from "@t3tools/shared/threadPullRequests";
 import * as DateTime from "effect/DateTime";
 import { msg } from "gt-react";

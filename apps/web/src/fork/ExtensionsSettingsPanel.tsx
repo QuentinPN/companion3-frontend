@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { AuthTerminalReadScope } from "@t3tools/contracts";
+import { AuthTerminalReadScope } from "@t3tools/contracts/auth";
 import { useGT, useMessages, type Msg } from "gt-react";
 import { RefreshCwIcon } from "lucide-react";
 import { Fragment, type ComponentType } from "react";

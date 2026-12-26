@@ -1,4 +1,4 @@
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { InfoIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";

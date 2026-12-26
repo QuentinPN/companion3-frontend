@@ -784,14 +784,7 @@ it("a floating panel surface renders in its own window and docks back", async ()
   panels.open(threadRef, "diff");
   panels.openFile(threadRef, "notes.md");
   panels.detachSurface(threadRef, "file:notes.md", { x: 40, y: 40, width: 480, height: 400 });
-  const router = getRouter(
-    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
-  );
-  await router.load();
-  await using _app = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
 
   const tab = (name: string) => page.getByRole("button", { name, exact: true });
   const floatingWindow = page.getByRole("dialog", { name: "notes.md" });
@@ -817,14 +810,7 @@ it("closing from a focused floating window closes that window, not the docked ta
   panels.open(threadRef, "diff");
   panels.openFile(threadRef, "notes.md");
   panels.detachSurface(threadRef, "file:notes.md", { x: 40, y: 40, width: 480, height: 400 });
-  const router = getRouter(
-    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
-  );
-  await router.load();
-  await using _app = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
 
   const floatingWindow = page.getByRole("dialog", { name: "notes.md" });
   await expect.element(floatingWindow).toBeVisible();
@@ -847,14 +833,7 @@ it("thread details float in a window the toggle raises, and dock back inline", a
   const threadRef = scopeThreadRef(ENVIRONMENT_ID, thread.id);
   // Open in whichever mode the canvas picks: inline is the default, the popover covers narrow layouts.
   useRightPanelStore.getState().setThreadPanelOpen(threadRef, "popover", true);
-  const router = getRouter(
-    createMemoryHistory({ initialEntries: [`/${ENVIRONMENT_ID}/${thread.id}`] }),
-  );
-  await router.load();
-  await using _app = await render(<AppRoot router={router} />, {
-    // AppRoot brings its own router.
-    router: false,
-  });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
 
   await page.getByRole("button", { name: "Detach thread details" }).click();
   const floatingWindow = page.getByRole("dialog", { name: "Thread details" });

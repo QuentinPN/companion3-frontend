@@ -1,4 +1,4 @@
-import type { ContextMenuItem } from "@t3tools/contracts";
+import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type { useGT } from "gt-react";
 
 import { useRailFoldersStore } from "./railFoldersStore";

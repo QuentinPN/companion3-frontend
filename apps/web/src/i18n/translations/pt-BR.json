@@ -7091,17 +7091,7 @@
   "ec4bf0bce12d6b9c": "Vinculando...",
   "3e42814d5a07cf27": "Vincular",
   "2fa87a620c5db1e0": "Vincular pull request",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " quer mesclar em ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " quer mesclar em ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Não foi possível salvar o acesso dos mantenedores",
   "0132728080519974": ["Falha ao copiar o link ", ["term", "select", { "cr": "da solicitação de alteração", "mr": "do MR", "other": "do PR" }]],
   "df7748381aa2e73b": ["Falha ao copiar o número ", ["term", "select", { "cr": "da solicitação de alteração", "mr": "do MR", "other": "do PR" }]],
@@ -7644,14 +7634,7 @@
   "90084d8fffa782d8": "Vinculado por você",
   "d7ed527e069220cf": "Criado a partir desta thread",
   "8f6d43742110dd63": "Vinculado pelo agente",
-  "a3d03da7c8b9912e": [
-    "vinculado",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["vinculado", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Encontrado na pilha",
   "edd5611a96a67013": "Dispensado",
   "3d6039f3e56f6448": "Aguardando o estado do host",
@@ -8105,16 +8088,7 @@
   "e05df18a60c4310e": "Política compartilhada",
   "1a242d5421628927": "Controla se o trabalho em segundo plano pode rodar depois que um intervalo inscrito dispara.",
   "77fdf9a4e5c0285d": "Atualiza o status dos branches remotos em segundo plano.",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "one": "segundo",
-        "other": "segundos"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "one": "segundo", "other": "segundos" }]],
   "ec045fc4902f8611": "Intervalo de saúde dos provedores",
   "bae66b38e31db722": "Atualiza a disponibilidade, as versões e o estado de autenticação dos provedores. As atualizações do catálogo de modelos seguem as verificações de atualização dos provedores.",
   "4105164e21ea3baf": "Monitor de energia do host",
@@ -12942,21 +12916,8 @@
   "a0a40e4f3b7652dd": ["Entradas do ", ["label"]],
   "6bfbb7478e35f0f6": "dicionário",
   "08af79b31299d04c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        " via ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ]
-    }
+    { "i": 1, "v": "v" },
+    { "t": "span", "i": 2, "c": [" via ", { "i": 3, "v": "v" }] }
   ],
   "1d39176684bf17b3": "Não foi possível inserir as instruções da habilidade. Escolha um arquivo de habilidade local completo e legível.",
   "c626556267b04869": "O ditado não foi enviado. Proteja ou remova as chaves do rascunho original e envie novamente.",
@@ -12974,14 +12935,7 @@
   "639231705b9eebf8": "O login escolhido não está mais conectado, então a conta padrão é usada.",
   "cdea84304882e4b6": ["O login usado para ler e escrever pull requests em ", ["repository"], ". Padrão segue o proprietário ", ["owner"], " nas configurações de Controle de versão."],
   "a21254b9f28477f8": ["Conta do ", ["label"], " para ", ["repository"]],
-  "ee6b90e6f14ca6b5": [
-    "Padrão (",
-    {
-      "t": "RedactedLogin",
-      "i": 1
-    },
-    ")"
-  ],
+  "ee6b90e6f14ca6b5": ["Padrão (", { "t": "RedactedLogin", "i": 1 }, ")"],
   "affaa9baf4210546": "Padrão",
   "9074ac3bf0bf490a": ["Este login não está mais conectado, então ", { "i": 1, "v": "v" }, " usa a conta padrão."],
   "4e1b110c75783939": "Remover substituição",
@@ -13153,13 +13107,7 @@
   "34f77e09aca39459": "Detach tab",
   "7d5e182467672d61": "Extensions",
   "85c0c1d1d573d5bc": "Version comparison",
-  "e45a74f328df7a7e": [
-    "Server v",
-    ["server"],
-    " is newer than this custom frontend (v",
-    ["client"],
-    ")."
-  ],
+  "e45a74f328df7a7e": ["Server v", ["server"], " is newer than this custom frontend (v", ["client"], ")."],
   "08787d5bcf8f8ea3": ["Up to date with server v", ["server"], " (frontend v", ["client"], ")."],
   "19229e3bd4027d9a": ["Custom frontend build v", ["client"], "."],
   "0c47c676b44cc61f": "Project that runs the update",
@@ -13182,11 +13130,7 @@
   "f2a954acf9396664": "All caught up.",
   "c5fe18909514cb76": "No decisions need your attention.",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
-  "cc1af9ee671f981c": [
-    "T3 Code v",
-    ["version"],
-    " is running. Choose a project to update this custom frontend."
-  ],
+  "cc1af9ee671f981c": ["T3 Code v", ["version"], " is running. Choose a project to update this custom frontend."],
   "e336c24c1c3b167b": "Update frontend",
   "9046d2b433deb5f1": "Detach thread details",
   "a55596f7542029ac": "Stop all background work?\nEverything stops at once.",
@@ -13198,11 +13142,7 @@
   "813c665a08822ff5": ["Cache ", ["time"]],
   "352237bb576ca41c": [["percent"], "% cached"],
   "ede4e6ca8e8a4810": [["tokens"], " context"],
-  "1f21af9d029d8396": [
-    "Cache expired. Your next message re-writes ",
-    ["tokens"],
-    " tokens. Consider a new thread."
-  ],
+  "1f21af9d029d8396": ["Cache expired. Your next message re-writes ", ["tokens"], " tokens. Consider a new thread."],
   "af0b65f130b296f6": ["Cache expired · ", ["tokens"], " to re-write"],
   "6c43041742f8ad80": ["Cache ", ["time"], " left · ", ["tokens"], " context"],
   "d7a07253ec557a92": "Prompt cache expired",
@@ -13267,20 +13207,8 @@
   "d54a03d87edf9e8a": "Approves the app request shown here. The provider may omit the target or effect.",
   "ac78bde18c7b5e40": "Approve allows this request once. Decline refuses it.",
   "b2e4d9ef9583ebf8": "Approval details",
-  "9a8ff2288dbb38ed": [
-    "Requesting workspace ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "a9e3e334bcb826d7": [
-    "App ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "9a8ff2288dbb38ed": ["Requesting workspace ", { "i": 1, "v": "v" }],
+  "a9e3e334bcb826d7": ["App ", { "i": 1, "v": "v" }],
   "5336101a9f81a872": "The provider did not supply request details.",
   "c5d9baea66232ee7": "The provider did not supply a reason.",
   "58ea339f16fbe157": "Inbox decision",
@@ -13290,14 +13218,7 @@
   "93323724083559a8": "Plan changes",
   "e72fde0355deef79": "Send answer",
   "a7a134dc8f88fe27": "Type an answer",
-  "1c2ea845d5cef071": [
-    "Loading request from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "…"
-  ],
+  "1c2ea845d5cef071": ["Loading request from ", { "i": 1, "v": "v" }, "…"],
   "75814e75a6cc6350": "Open the thread to respond to this request.",
   "b0a7a1902e8c29fe": "Implement plan",
   "6bf21baf07ab5778": "This request can no longer be answered here.",
@@ -13316,17 +13237,10 @@
   "8504ad49dd592f4d": ["Own worktree: ", ["path"]],
   "b3f96c23f636dcdd": ["Board (", ["shortcut"], ")"],
   "ea89a01ffc8f2e87": [["label"], ": ", ["used"], "% used · ", ["left"], "% left"],
-  "2ae19ca440266670": [
-    ["label"],
-    ": ",
-    ["used"],
-    "% used · ",
-    ["left"],
-    "% left · resets in ",
-    ["duration"]
-  ],
+  "2ae19ca440266670": [["label"], ": ", ["used"], "% used · ", ["left"], "% left · resets in ", ["duration"]],
   "f93ef16f1d3080eb": "The tick is where even spending would be.",
   "5664e5b41918f53b": "In review",
+  "2511766c65226760": "Preparando",
   "8a2bea1df682031d": "Usage limit",
   "996080586fda2494": "Draft pull request",
   "ee108aaf16281eef": "draft",
@@ -13343,16 +13257,7 @@
   "73467f3e9ed4b10b": "Review approved",
   "7b469159372dea1a": "approved",
   "86bcc7a04581532a": "changes requested",
-  "2c0675cc4a73fd46": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " file changed"],
-        "other": [["count"], " files changed"]
-      }
-    ]
-  ],
+  "2c0675cc4a73fd46": [["count", "plural", { "one": [["count"], " file changed"], "other": [["count"], " files changed"] }]],
   "85409ca587990be9": "Open board",
   "1eedb0c5aa3dd379": "Open project folder",
   "e19dac1387a1c6ea": ["Open project folder: ", ["path"]],
@@ -13363,6 +13268,7 @@
   "36cfa8228c6a2cfa": "Bearer token saved in this browser.",
   "b44a57ddc57509c2": "Required when the daemon enables apiToken auth.",
   "8dfa225153a29609": "Companion API token",
+  "35ec87449559ba42": "Configuração",
   "795989502de991f3": "Servers",
   "1e9906e2c46744c1": "Monitored T3 Code servers",
   "2c9fe5d16838766f": "Add server",
@@ -13403,40 +13309,14 @@
   "459c0536ef7a006d": "Falha ao recompilar apps/web/dist.",
   "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "12084c7bdf477173": "Cópia local neste dispositivo",
-  "f2badad3fa188e42": [
-    "Pull e recompilar é executado localmente em ",
-    ["environment"],
-    " para que o Desktop recarregue ao terminar."
-  ],
+  "f2badad3fa188e42": ["Pull e recompilar é executado localmente em ", ["environment"], " para que o Desktop recarregue ao terminar."],
   "a7a7d4e5bfb5d81f": "Pull e recompilar é executado neste dispositivo para que o Desktop recarregue ao terminar.",
   "c2f3050571215a4f": "Escolher uma cópia local",
-  "a5efece78d5e36d2": [
-    "Baixa os commits mais recentes e recompila apps/web/dist em ",
-    ["project"],
-    " em ",
-    ["environment"],
-    " (",
-    ["path"],
-    "). O Desktop recarrega automaticamente ao terminar."
-  ],
-  "44d4e4419bb0c468": [
-    "Baixa os commits mais recentes e recompila apps/web/dist em ",
-    ["project"],
-    " (",
-    ["path"],
-    "). O Desktop recarrega automaticamente ao terminar."
-  ],
-  "7f14edbc86b11781": [
-    "Escolha acima uma cópia em ",
-    ["environment"],
-    " para baixar e recompilar apps/web/dist neste dispositivo."
-  ],
+  "a5efece78d5e36d2": ["Baixa os commits mais recentes e recompila apps/web/dist em ", ["project"], " em ", ["environment"], " (", ["path"], "). O Desktop recarrega automaticamente ao terminar."],
+  "44d4e4419bb0c468": ["Baixa os commits mais recentes e recompila apps/web/dist em ", ["project"], " (", ["path"], "). O Desktop recarrega automaticamente ao terminar."],
+  "7f14edbc86b11781": ["Escolha acima uma cópia em ", ["environment"], " para baixar e recompilar apps/web/dist neste dispositivo."],
   "6590c639ad4dd124": "Escolha acima uma cópia para baixar e recompilar apps/web/dist neste dispositivo.",
-  "5764a71de61d62d6": [
-    "Adicione sua cópia local em ",
-    ["environment"],
-    " para baixar e recompilar apps/web/dist neste dispositivo."
-  ],
+  "5764a71de61d62d6": ["Adicione sua cópia local em ", ["environment"], " para baixar e recompilar apps/web/dist neste dispositivo."],
   "eded63cf21d93817": "Adicione sua cópia local para baixar e recompilar apps/web/dist neste dispositivo.",
   "6a35cece5f412341": ["Nenhum projeto em ", ["profile"], " ainda"],
   "64ae075b900c347b": "Clique com o botão direito no ícone abaixo para adicionar",
@@ -13444,16 +13324,7 @@
   "8c81db8b215559c0": "Barra de perfis no estilo de navegador na parte inferior da barra lateral para agrupar e alternar escopos de projeto.",
   "0a39a2f3a59e789d": "Clique duas vezes ou com o botão direito para editar",
   "4f94fdfb0f0fb1aa": ["Perfil ", ["number"]],
-  "eb61a3b5f74c6a29": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " precisa de você"],
-        "other": [["count"], " precisam de você"]
-      }
-    ]
-  ],
+  "eb61a3b5f74c6a29": [["count", "plural", { "one": [["count"], " precisa de você"], "other": [["count"], " precisam de você"] }]],
   "970b485c0df86bbd": "Nome do perfil",
   "08743794f3ed21ca": "Cor do perfil",
   "4fa6fc3f5dc00dd9": "Projetos (nenhum ainda)",
@@ -13476,32 +13347,14 @@
   "628f427e6f1e88b5": [["count"], " despertou"],
   "a030c60f01fdb91c": "Escolher ícone do perfil",
   "9e716153081383b7": "Escolher ícone do perfil",
-  "825ae50f97033b6d": [
-    "Mostrando todos os projetos. Clique para mostrar apenas ",
-    ["profile"],
-    "."
-  ],
-  "3946e7068373f0fc": [
-    "Mostrando apenas ",
-    ["profile"],
-    ". Clique para mostrar todos os projetos."
-  ],
+  "825ae50f97033b6d": ["Mostrando todos os projetos. Clique para mostrar apenas ", ["profile"], "."],
+  "3946e7068373f0fc": ["Mostrando apenas ", ["profile"], ". Clique para mostrar todos os projetos."],
   "7704fec2b561b825": ["Mostrar apenas projetos de ", ["profile"]],
-  "1ce21171b812c68f": [
-    "Nenhum projeto em ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "1ce21171b812c68f": ["Nenhum projeto em ", { "i": 1, "v": "v" }],
   "1572a8bfd7a472c5": "Adicione projetos a este perfil pela barra lateral ou mostre todos os projetos.",
   "d7d5f8a98367f464": "Show the prompt cache countdown above the composer for Claude, Codex, and Antigravity (estimated for the last two), and a dot on sidebar threads whose cache expired.",
   "1032bc55d71ac772": ["Cache ~", ["time"]],
-  "4445b75674e5b44a": [
-    "Cache likely expired. Your next message may re-write ",
-    ["tokens"],
-    " tokens. Consider a new thread."
-  ],
+  "4445b75674e5b44a": ["Cache likely expired. Your next message may re-write ", ["tokens"], " tokens. Consider a new thread."],
   "1d0d4a0367366ce5": ["Cache likely expired · ", ["tokens"], " to re-write"],
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",

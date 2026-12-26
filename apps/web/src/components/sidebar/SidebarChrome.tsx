@@ -442,11 +442,11 @@ export const SidebarProfileBarActions = memo(function SidebarProfileBarActions()
 
 export const SidebarChromeFooter = memo(function SidebarChromeFooter({
   isElectron,
-  actionsInProfileBar,
+  actionsInProfileBar = false,
 }: {
   isElectron: boolean;
   /** The profile bar already shows `SidebarProfileBarActions`. */
-  actionsInProfileBar: boolean;
+  actionsInProfileBar?: boolean;
 }) {
   const projectRailEnabled = useForkExtensionEnabled("project-rail-sidebar");
   if (projectRailEnabled) {

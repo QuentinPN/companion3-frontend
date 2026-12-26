@@ -1,11 +1,6 @@
 import { issueCursorsForHost } from "@t3tools/client-runtime/issue-list";
-import type {
-  EnvironmentId,
-  IssueListEntry,
-  IssueListResult,
-  IssueTrackerKind,
-  ProjectId,
-} from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { IssueListEntry, IssueListResult, IssueTrackerKind } from "@t3tools/contracts/issue";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

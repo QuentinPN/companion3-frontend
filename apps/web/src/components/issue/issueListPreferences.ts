@@ -2,10 +2,7 @@ import { graphemePrefix } from "@t3tools/shared/graphemes";
 import * as Schema from "effect/Schema";
 
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import {
-  ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
-  IssueListState,
-} from "@t3tools/contracts/issue";
+import { ISSUE_LIST_MAX_EXCLUDED_PROJECTS, IssueListState } from "@t3tools/contracts/issue";
 
 import { WebIssueInvolvement } from "~/fork/issueMeInvolvement";
 

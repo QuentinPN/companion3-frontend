@@ -2,9 +2,7 @@ import { pullRequestFilterProjects } from "@t3tools/client-runtime/pull-request-
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import * as Schema from "effect/Schema";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
-import {
-  ISSUE_LIST_MAX_EXCLUDED_PROJECTS,
-} from "@t3tools/contracts/issue";
+import { ISSUE_LIST_MAX_EXCLUDED_PROJECTS } from "@t3tools/contracts/issue";
 
 import {
   WebIssueInvolvement,

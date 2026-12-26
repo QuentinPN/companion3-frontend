@@ -6215,17 +6215,7 @@
   "ec4bf0bce12d6b9c": "正在关联…",
   "3e42814d5a07cf27": "关联",
   "2fa87a620c5db1e0": "关联 PR",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 想要合并到 ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " 想要合并到 ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "无法保存维护者权限",
   "0132728080519974": ["复制 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 链接失败"],
   "df7748381aa2e73b": ["复制 ", ["term", "select", { "cr": "change request", "mr": "MR", "other": "PR" }], " 编号失败"],
@@ -6726,14 +6716,7 @@
   "90084d8fffa782d8": "由你关联",
   "d7ed527e069220cf": "从本会话创建",
   "8f6d43742110dd63": "由智能体关联",
-  "a3d03da7c8b9912e": [
-    "关联于",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["关联于", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "在堆叠中发现",
   "edd5611a96a67013": "已忽略",
   "3d6039f3e56f6448": "等待托管平台状态",
@@ -6752,24 +6735,8 @@
   "4b45e056cfaefaf6": "从会话中忽略",
   "5f029a6440de2840": "已关联项不可用",
   "f4c3f09d10b451b3": "此会话的环境不可用。",
-  "d2645d42c8609ac7": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已关联 ", ["count"], " 个"]
-      }
-    ]
-  ],
-  "5b244ccb8a5d771e": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 个开放"]
-      }
-    ]
-  ],
+  "d2645d42c8609ac7": [["count", "plural", { "other": ["已关联 ", ["count"], " 个"] }]],
+  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], " 个开放"] }]],
   "106c1bf3308a8c33": "关注中：检查完成、有人评论或分支出现冲突时，智能体会被唤醒",
   "15a560968264b0ed": "打开",
   "a4e0e1e0bad3dcd8": "没有已关联的 PR",
@@ -7200,15 +7167,7 @@
   "e05df18a60c4310e": "共享策略",
   "1a242d5421628927": "控制后台任务达到设定间隔后是否允许运行。",
   "77fdf9a4e5c0285d": "在后台刷新远程分支状态。",
-  "f611fca39aa67e8f": [
-    [
-      "count",
-      "plural",
-      {
-        "other": "秒"
-      }
-    ]
-  ],
+  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
   "ec045fc4902f8611": "提供方状态检查间隔",
   "bae66b38e31db722": "刷新提供方的可用状态、版本和认证状态。模型目录是否更新取决于“提供方更新检查”设置。",
   "4105164e21ea3baf": "主机电源监测",
@@ -12007,43 +11966,11 @@
   "f98a3eced4876b0c": "娱乐与生活",
   "99787fcc8906b220": "表情",
   "9f218771174cc38d": "字母图标",
-  "d181b3bad4079daa": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已撰写 ", ["count"], " 份 T3 反馈"]
-      }
-    ]
-  ],
-  "e7c9da1231bedb7a": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"]
-      }
-    ]
-  ],
+  "d181b3bad4079daa": [["count", "plural", { "other": ["已撰写 ", ["count"], " 份 T3 反馈"] }]],
+  "e7c9da1231bedb7a": [["count", "plural", { "other": ["尝试撰写 ", ["count"], " 份 T3 反馈"] }]],
   "99d5c1ebf7b55fa5": [["status", "select", { "completed": "已撰写 T3 反馈", "declined": "已拒绝撰写 T3 反馈", "failed": "撰写 T3 反馈失败", "inProgress": "正在撰写 T3 反馈", "other": "正在撰写 T3 反馈", "stopped": "已停止撰写 T3 反馈" }]],
-  "7691b8f075264bbf": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["已搜索 T3 工具 ", ["count"], " 次"]
-      }
-    ]
-  ],
-  "8da6d26f2524bdc3": [
-    [
-      "count",
-      "plural",
-      {
-        "other": ["尝试搜索 T3 工具 ", ["count"], " 次"]
-      }
-    ]
-  ],
+  "7691b8f075264bbf": [["count", "plural", { "other": ["已搜索 T3 工具 ", ["count"], " 次"] }]],
+  "8da6d26f2524bdc3": [["count", "plural", { "other": ["尝试搜索 T3 工具 ", ["count"], " 次"] }]],
   "0bbbf11cb77ddc50": [["status", "select", { "completed": "已搜索 T3 工具", "declined": "已拒绝搜索 T3 工具", "failed": "搜索 T3 工具失败", "inProgress": "正在搜索 T3 工具", "other": "正在搜索 T3 工具", "stopped": "已停止搜索 T3 工具" }]],
   "b4ed5e8267765416": [["count", "plural", { "other": ["已设置主屏幕小组件 ", ["count"], " 次"] }]],
   "47aa325158f38dbc": [["count", "plural", { "other": ["尝试设置主屏幕小组件 ", ["count"], " 次"] }]],
@@ -12056,22 +11983,8 @@
   "a0a40e4f3b7652dd": [["label"], "条目"],
   "6bfbb7478e35f0f6": "词典",
   "08af79b31299d04c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        "（经由 ",
-        {
-          "i": 3,
-          "v": "v"
-        },
-        "）"
-      ]
-    }
+    { "i": 1, "v": "v" },
+    { "t": "span", "i": 2, "c": ["（经由 ", { "i": 3, "v": "v" }, "）"] }
   ],
   "1d39176684bf17b3": "无法插入技能说明。请选择完整且可读的本地技能文件。",
   "c626556267b04869": "听写内容未发送。请先安全保存或移除原草稿中的密钥，然后重新发送。",
@@ -12089,23 +12002,9 @@
   "639231705b9eebf8": "所选登录账户已不再登录，因此使用默认账户。",
   "cdea84304882e4b6": ["读写 ", ["repository"], " 中拉取请求所用的登录账户。默认值遵循版本控制设置中 ", ["owner"], " 所有者的设置。"],
   "a21254b9f28477f8": [["repository"], " 使用的 ", ["label"], " 账户"],
-  "ee6b90e6f14ca6b5": [
-    "默认（",
-    {
-      "t": "RedactedLogin",
-      "i": 1
-    },
-    "）"
-  ],
+  "ee6b90e6f14ca6b5": ["默认（", { "t": "RedactedLogin", "i": 1 }, "）"],
   "affaa9baf4210546": "默认",
-  "9074ac3bf0bf490a": [
-    "此登录账户已不再登录，因此 ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 使用默认账户。"
-  ],
+  "9074ac3bf0bf490a": ["此登录账户已不再登录，因此 ", { "i": 1, "v": "v" }, " 使用默认账户。"],
   "4e1b110c75783939": "清除覆盖",
   "8c55d525001ecbb6": "仓库所有者",
   "4e15e440ba9dc3f5": "仓库",
@@ -12275,13 +12174,7 @@
   "34f77e09aca39459": "Detach tab",
   "7d5e182467672d61": "Extensions",
   "85c0c1d1d573d5bc": "Version comparison",
-  "e45a74f328df7a7e": [
-    "Server v",
-    ["server"],
-    " is newer than this custom frontend (v",
-    ["client"],
-    ")."
-  ],
+  "e45a74f328df7a7e": ["Server v", ["server"], " is newer than this custom frontend (v", ["client"], ")."],
   "08787d5bcf8f8ea3": ["Up to date with server v", ["server"], " (frontend v", ["client"], ")."],
   "19229e3bd4027d9a": ["Custom frontend build v", ["client"], "."],
   "0c47c676b44cc61f": "Project that runs the update",
@@ -12304,11 +12197,7 @@
   "f2a954acf9396664": "All caught up.",
   "c5fe18909514cb76": "No decisions need your attention.",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
-  "cc1af9ee671f981c": [
-    "T3 Code v",
-    ["version"],
-    " is running. Choose a project to update this custom frontend."
-  ],
+  "cc1af9ee671f981c": ["T3 Code v", ["version"], " is running. Choose a project to update this custom frontend."],
   "e336c24c1c3b167b": "Update frontend",
   "9046d2b433deb5f1": "Detach thread details",
   "a55596f7542029ac": "Stop all background work?\nEverything stops at once.",
@@ -12320,11 +12209,7 @@
   "813c665a08822ff5": ["Cache ", ["time"]],
   "352237bb576ca41c": [["percent"], "% cached"],
   "ede4e6ca8e8a4810": [["tokens"], " context"],
-  "1f21af9d029d8396": [
-    "Cache expired. Your next message re-writes ",
-    ["tokens"],
-    " tokens. Consider a new thread."
-  ],
+  "1f21af9d029d8396": ["Cache expired. Your next message re-writes ", ["tokens"], " tokens. Consider a new thread."],
   "af0b65f130b296f6": ["Cache expired · ", ["tokens"], " to re-write"],
   "6c43041742f8ad80": ["Cache ", ["time"], " left · ", ["tokens"], " context"],
   "d7a07253ec557a92": "Prompt cache expired",
@@ -12389,20 +12274,8 @@
   "d54a03d87edf9e8a": "Approves the app request shown here. The provider may omit the target or effect.",
   "ac78bde18c7b5e40": "Approve allows this request once. Decline refuses it.",
   "b2e4d9ef9583ebf8": "Approval details",
-  "9a8ff2288dbb38ed": [
-    "Requesting workspace ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "a9e3e334bcb826d7": [
-    "App ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "9a8ff2288dbb38ed": ["Requesting workspace ", { "i": 1, "v": "v" }],
+  "a9e3e334bcb826d7": ["App ", { "i": 1, "v": "v" }],
   "5336101a9f81a872": "The provider did not supply request details.",
   "c5d9baea66232ee7": "The provider did not supply a reason.",
   "58ea339f16fbe157": "Inbox decision",
@@ -12412,14 +12285,7 @@
   "93323724083559a8": "Plan changes",
   "e72fde0355deef79": "Send answer",
   "a7a134dc8f88fe27": "Type an answer",
-  "1c2ea845d5cef071": [
-    "Loading request from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "…"
-  ],
+  "1c2ea845d5cef071": ["Loading request from ", { "i": 1, "v": "v" }, "…"],
   "75814e75a6cc6350": "Open the thread to respond to this request.",
   "b0a7a1902e8c29fe": "Implement plan",
   "6bf21baf07ab5778": "This request can no longer be answered here.",
@@ -12438,17 +12304,10 @@
   "8504ad49dd592f4d": ["Own worktree: ", ["path"]],
   "b3f96c23f636dcdd": ["Board (", ["shortcut"], ")"],
   "ea89a01ffc8f2e87": [["label"], ": ", ["used"], "% used · ", ["left"], "% left"],
-  "2ae19ca440266670": [
-    ["label"],
-    ": ",
-    ["used"],
-    "% used · ",
-    ["left"],
-    "% left · resets in ",
-    ["duration"]
-  ],
+  "2ae19ca440266670": [["label"], ": ", ["used"], "% used · ", ["left"], "% left · resets in ", ["duration"]],
   "f93ef16f1d3080eb": "The tick is where even spending would be.",
   "5664e5b41918f53b": "In review",
+  "2511766c65226760": "正在准备",
   "8a2bea1df682031d": "Usage limit",
   "996080586fda2494": "Draft pull request",
   "ee108aaf16281eef": "draft",
@@ -12465,16 +12324,7 @@
   "73467f3e9ed4b10b": "Review approved",
   "7b469159372dea1a": "approved",
   "86bcc7a04581532a": "changes requested",
-  "2c0675cc4a73fd46": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " file changed"],
-        "other": [["count"], " files changed"]
-      }
-    ]
-  ],
+  "2c0675cc4a73fd46": [["count", "plural", { "one": [["count"], " file changed"], "other": [["count"], " files changed"] }]],
   "85409ca587990be9": "Open board",
   "1eedb0c5aa3dd379": "Open project folder",
   "e19dac1387a1c6ea": ["Open project folder: ", ["path"]],
@@ -12485,6 +12335,7 @@
   "36cfa8228c6a2cfa": "Bearer token saved in this browser.",
   "b44a57ddc57509c2": "Required when the daemon enables apiToken auth.",
   "8dfa225153a29609": "Companion API token",
+  "35ec87449559ba42": "设置",
   "795989502de991f3": "Servers",
   "1e9906e2c46744c1": "Monitored T3 Code servers",
   "2c9fe5d16838766f": "Add server",
@@ -12525,40 +12376,14 @@
   "459c0536ef7a006d": "无法重新构建 apps/web/dist。",
   "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "12084c7bdf477173": "此设备上的检出",
-  "f2badad3fa188e42": [
-    "拉取并重新构建将在 ",
-    ["environment"],
-    " 上本地运行，以便在构建完成后重新加载 Desktop。"
-  ],
+  "f2badad3fa188e42": ["拉取并重新构建将在 ", ["environment"], " 上本地运行，以便在构建完成后重新加载 Desktop。"],
   "a7a7d4e5bfb5d81f": "拉取并重新构建将在此设备上运行，以便在构建完成后重新加载 Desktop。",
   "c2f3050571215a4f": "选择本地检出",
-  "a5efece78d5e36d2": [
-    "在 ",
-    ["environment"],
-    " 的 ",
-    ["project"],
-    " (",
-    ["path"],
-    ") 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"
-  ],
-  "44d4e4419bb0c468": [
-    "在 ",
-    ["project"],
-    " (",
-    ["path"],
-    ") 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"
-  ],
-  "7f14edbc86b11781": [
-    "在上方选择 ",
-    ["environment"],
-    " 上的检出，以在此设备上拉取并重新构建 apps/web/dist。"
-  ],
+  "a5efece78d5e36d2": ["在 ", ["environment"], " 的 ", ["project"], " (", ["path"], ") 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"],
+  "44d4e4419bb0c468": ["在 ", ["project"], " (", ["path"], ") 中拉取最新提交并重新构建 apps/web/dist。构建完成后 Desktop 会自动重新加载。"],
+  "7f14edbc86b11781": ["在上方选择 ", ["environment"], " 上的检出，以在此设备上拉取并重新构建 apps/web/dist。"],
   "6590c639ad4dd124": "在上方选择检出，以在此设备上拉取并重新构建 apps/web/dist。",
-  "5764a71de61d62d6": [
-    "添加你在 ",
-    ["environment"],
-    " 上的本地检出，以在此设备上拉取并重新构建 apps/web/dist。"
-  ],
+  "5764a71de61d62d6": ["添加你在 ", ["environment"], " 上的本地检出，以在此设备上拉取并重新构建 apps/web/dist。"],
   "eded63cf21d93817": "添加你的本地检出，以在此设备上拉取并重新构建 apps/web/dist。",
   "6a35cece5f412341": [["profile"], " 中还没有项目"],
   "64ae075b900c347b": "右键单击下方图标即可添加",
@@ -12566,15 +12391,7 @@
   "8c81db8b215559c0": "在侧边栏底部显示浏览器风格的配置文件栏，用于分组和切换项目范围。",
   "0a39a2f3a59e789d": "双击或右键单击以编辑",
   "4f94fdfb0f0fb1aa": ["配置文件 ", ["number"]],
-  "eb61a3b5f74c6a29": [
-    [
-      "count",
-      "plural",
-      {
-        "other": [["count"], " 项需要你处理"]
-      }
-    ]
-  ],
+  "eb61a3b5f74c6a29": [["count", "plural", { "other": [["count"], " 项需要你处理"] }]],
   "970b485c0df86bbd": "配置文件名称",
   "08743794f3ed21ca": "配置文件颜色",
   "4fa6fc3f5dc00dd9": "项目（暂无）",
@@ -12600,21 +12417,11 @@
   "825ae50f97033b6d": ["正在显示所有项目。点击仅显示 ", ["profile"], "。"],
   "3946e7068373f0fc": ["仅显示 ", ["profile"], "。点击显示所有项目。"],
   "7704fec2b561b825": ["仅显示 ", ["profile"], " 中的项目"],
-  "1ce21171b812c68f": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " 中没有项目"
-  ],
+  "1ce21171b812c68f": [{ "i": 1, "v": "v" }, " 中没有项目"],
   "1572a8bfd7a472c5": "从侧边栏向此配置文件添加项目，或显示所有项目。",
   "d7d5f8a98367f464": "Show the prompt cache countdown above the composer for Claude, Codex, and Antigravity (estimated for the last two), and a dot on sidebar threads whose cache expired.",
   "1032bc55d71ac772": ["Cache ~", ["time"]],
-  "4445b75674e5b44a": [
-    "Cache likely expired. Your next message may re-write ",
-    ["tokens"],
-    " tokens. Consider a new thread."
-  ],
+  "4445b75674e5b44a": ["Cache likely expired. Your next message may re-write ", ["tokens"], " tokens. Consider a new thread."],
   "1d0d4a0367366ce5": ["Cache likely expired · ", ["tokens"], " to re-write"],
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",

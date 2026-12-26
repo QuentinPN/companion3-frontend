@@ -3,7 +3,7 @@ import {
   selectProjectGroupingSettings,
   type ProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
-import type { EnvironmentId, ProjectId } from "@t3tools/contracts";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { create } from "zustand";
 
 import { useSidebarProjectGroups } from "~/hooks/useSidebarProjectGroups";

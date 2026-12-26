@@ -1,7 +1,7 @@
 import { issueTrackerKey } from "@t3tools/client-runtime/issue-list";
 import { issueEntryKey, type IssueListTarget } from "@t3tools/client-runtime/state/issues";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type {
-  EnvironmentId,
   IssueListCursors,
   IssueListEntry,
   IssueListInput,
@@ -10,7 +10,7 @@ import type {
   IssueListSort,
   IssueScopeRef,
   IssueTrackerSummary,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/issue";
 import * as Schema from "effect/Schema";
 
 export const ME_INVOLVEMENT_LEGS = ["assigned", "authored", "mentioned"] as const;

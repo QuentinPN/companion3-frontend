@@ -7594,17 +7594,7 @@
   "ec4bf0bce12d6b9c": "Привязка...",
   "3e42814d5a07cf27": "Привязать",
   "2fa87a620c5db1e0": "Привязать пул-реквест",
-  "d623762e04508b76": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    " хочет слить в ",
-    {
-      "i": 2,
-      "v": "v"
-    }
-  ],
+  "d623762e04508b76": [{ "i": 1, "v": "v" }, " хочет слить в ", { "i": 2, "v": "v" }],
   "0c29d9cc83d6b7a4": "Не удалось сохранить доступ для мейнтейнеров",
   "0132728080519974": [["term", "select", { "cr": "Не удалось скопировать ссылку на запрос на изменение", "mr": "Не удалось скопировать ссылку на MR", "other": "Не удалось скопировать ссылку на PR" }]],
   "df7748381aa2e73b": [["term", "select", { "cr": "Не удалось скопировать номер запроса на изменение", "mr": "Не удалось скопировать номер MR", "other": "Не удалось скопировать номер PR" }]],
@@ -8203,14 +8193,7 @@
   "90084d8fffa782d8": "Привязан вами",
   "d7ed527e069220cf": "Создан из этого треда",
   "8f6d43742110dd63": "Привязан агентом",
-  "a3d03da7c8b9912e": [
-    "привязан",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "a3d03da7c8b9912e": ["привязан", " ", { "i": 1, "v": "v" }],
   "3b86a20ad2f01d95": "Найден в стеке",
   "edd5611a96a67013": "Скрыт",
   "3d6039f3e56f6448": "Ожидание состояния хоста",
@@ -13717,21 +13700,8 @@
   "a0a40e4f3b7652dd": [["label"], ": записи"],
   "6bfbb7478e35f0f6": "словарь",
   "08af79b31299d04c": [
-    {
-      "i": 1,
-      "v": "v"
-    },
-    {
-      "t": "span",
-      "i": 2,
-      "c": [
-        " через ",
-        {
-          "i": 3,
-          "v": "v"
-        }
-      ]
-    }
+    { "i": 1, "v": "v" },
+    { "t": "span", "i": 2, "c": [" через ", { "i": 3, "v": "v" }] }
   ],
   "1d39176684bf17b3": "Не удалось вставить инструкции навыка. Выберите полный локальный файл навыка, доступный для чтения.",
   "c626556267b04869": "Продиктованный текст не отправлен. Сохраните ключи из исходного черновика в защищённом виде или удалите их и повторите отправку.",
@@ -13749,14 +13719,7 @@
   "639231705b9eebf8": "Выбранный вход больше не активен, поэтому используется аккаунт по умолчанию.",
   "cdea84304882e4b6": ["Вход, от имени которого читаются и пишутся пул-реквесты в ", ["repository"], ". «По умолчанию» следует правилу владельца ", ["owner"], " в настройках контроля версий."],
   "a21254b9f28477f8": ["Аккаунт ", ["label"], " для ", ["repository"]],
-  "ee6b90e6f14ca6b5": [
-    "По умолчанию (",
-    {
-      "t": "RedactedLogin",
-      "i": 1
-    },
-    ")"
-  ],
+  "ee6b90e6f14ca6b5": ["По умолчанию (", { "t": "RedactedLogin", "i": 1 }, ")"],
   "affaa9baf4210546": "По умолчанию",
   "9074ac3bf0bf490a": ["Этот вход больше не активен, поэтому ", { "i": 1, "v": "v" }, " использует аккаунт по умолчанию."],
   "4e1b110c75783939": "Сбросить переопределение",
@@ -13928,13 +13891,7 @@
   "34f77e09aca39459": "Detach tab",
   "7d5e182467672d61": "Extensions",
   "85c0c1d1d573d5bc": "Version comparison",
-  "e45a74f328df7a7e": [
-    "Server v",
-    ["server"],
-    " is newer than this custom frontend (v",
-    ["client"],
-    ")."
-  ],
+  "e45a74f328df7a7e": ["Server v", ["server"], " is newer than this custom frontend (v", ["client"], ")."],
   "08787d5bcf8f8ea3": ["Up to date with server v", ["server"], " (frontend v", ["client"], ")."],
   "19229e3bd4027d9a": ["Custom frontend build v", ["client"], "."],
   "0c47c676b44cc61f": "Project that runs the update",
@@ -13957,11 +13914,7 @@
   "f2a954acf9396664": "All caught up.",
   "c5fe18909514cb76": "No decisions need your attention.",
   "f209e6fa0a8adcd2": ["T3 Code v", ["version"], " is running. Update this custom frontend."],
-  "cc1af9ee671f981c": [
-    "T3 Code v",
-    ["version"],
-    " is running. Choose a project to update this custom frontend."
-  ],
+  "cc1af9ee671f981c": ["T3 Code v", ["version"], " is running. Choose a project to update this custom frontend."],
   "e336c24c1c3b167b": "Update frontend",
   "9046d2b433deb5f1": "Detach thread details",
   "a55596f7542029ac": "Stop all background work?\nEverything stops at once.",
@@ -13973,11 +13926,7 @@
   "813c665a08822ff5": ["Cache ", ["time"]],
   "352237bb576ca41c": [["percent"], "% cached"],
   "ede4e6ca8e8a4810": [["tokens"], " context"],
-  "1f21af9d029d8396": [
-    "Cache expired. Your next message re-writes ",
-    ["tokens"],
-    " tokens. Consider a new thread."
-  ],
+  "1f21af9d029d8396": ["Cache expired. Your next message re-writes ", ["tokens"], " tokens. Consider a new thread."],
   "af0b65f130b296f6": ["Cache expired · ", ["tokens"], " to re-write"],
   "6c43041742f8ad80": ["Cache ", ["time"], " left · ", ["tokens"], " context"],
   "d7a07253ec557a92": "Prompt cache expired",
@@ -14042,20 +13991,8 @@
   "d54a03d87edf9e8a": "Approves the app request shown here. The provider may omit the target or effect.",
   "ac78bde18c7b5e40": "Approve allows this request once. Decline refuses it.",
   "b2e4d9ef9583ebf8": "Approval details",
-  "9a8ff2288dbb38ed": [
-    "Requesting workspace ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "a9e3e334bcb826d7": [
-    "App ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "9a8ff2288dbb38ed": ["Requesting workspace ", { "i": 1, "v": "v" }],
+  "a9e3e334bcb826d7": ["App ", { "i": 1, "v": "v" }],
   "5336101a9f81a872": "The provider did not supply request details.",
   "c5d9baea66232ee7": "The provider did not supply a reason.",
   "58ea339f16fbe157": "Inbox decision",
@@ -14065,14 +14002,7 @@
   "93323724083559a8": "Plan changes",
   "e72fde0355deef79": "Send answer",
   "a7a134dc8f88fe27": "Type an answer",
-  "1c2ea845d5cef071": [
-    "Loading request from ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "…"
-  ],
+  "1c2ea845d5cef071": ["Loading request from ", { "i": 1, "v": "v" }, "…"],
   "75814e75a6cc6350": "Open the thread to respond to this request.",
   "b0a7a1902e8c29fe": "Implement plan",
   "6bf21baf07ab5778": "This request can no longer be answered here.",
@@ -14091,17 +14021,10 @@
   "8504ad49dd592f4d": ["Own worktree: ", ["path"]],
   "b3f96c23f636dcdd": ["Board (", ["shortcut"], ")"],
   "ea89a01ffc8f2e87": [["label"], ": ", ["used"], "% used · ", ["left"], "% left"],
-  "2ae19ca440266670": [
-    ["label"],
-    ": ",
-    ["used"],
-    "% used · ",
-    ["left"],
-    "% left · resets in ",
-    ["duration"]
-  ],
+  "2ae19ca440266670": [["label"], ": ", ["used"], "% used · ", ["left"], "% left · resets in ", ["duration"]],
   "f93ef16f1d3080eb": "The tick is where even spending would be.",
   "5664e5b41918f53b": "In review",
+  "2511766c65226760": "Подготовка",
   "8a2bea1df682031d": "Usage limit",
   "996080586fda2494": "Draft pull request",
   "ee108aaf16281eef": "draft",
@@ -14118,16 +14041,7 @@
   "73467f3e9ed4b10b": "Review approved",
   "7b469159372dea1a": "approved",
   "86bcc7a04581532a": "changes requested",
-  "2c0675cc4a73fd46": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " file changed"],
-        "other": [["count"], " files changed"]
-      }
-    ]
-  ],
+  "2c0675cc4a73fd46": [["count", "plural", { "one": [["count"], " file changed"], "other": [["count"], " files changed"] }]],
   "85409ca587990be9": "Open board",
   "1eedb0c5aa3dd379": "Open project folder",
   "e19dac1387a1c6ea": ["Open project folder: ", ["path"]],
@@ -14138,6 +14052,7 @@
   "36cfa8228c6a2cfa": "Bearer token saved in this browser.",
   "b44a57ddc57509c2": "Required when the daemon enables apiToken auth.",
   "8dfa225153a29609": "Companion API token",
+  "35ec87449559ba42": "Настройка",
   "795989502de991f3": "Servers",
   "1e9906e2c46744c1": "Monitored T3 Code servers",
   "2c9fe5d16838766f": "Add server",
@@ -14178,40 +14093,14 @@
   "459c0536ef7a006d": "Не удалось пересобрать apps/web/dist.",
   "0aa89d3322bdbd66": [["project"], " (", ["environment"], ")"],
   "12084c7bdf477173": "Локальная копия на этом устройстве",
-  "f2badad3fa188e42": [
-    "Pull и пересборка выполняются локально на ",
-    ["environment"],
-    ", чтобы Desktop перезагрузился после завершения сборки."
-  ],
+  "f2badad3fa188e42": ["Pull и пересборка выполняются локально на ", ["environment"], ", чтобы Desktop перезагрузился после завершения сборки."],
   "a7a7d4e5bfb5d81f": "Pull и пересборка выполняются на этом устройстве, чтобы Desktop перезагрузился после завершения сборки.",
   "c2f3050571215a4f": "Выбрать локальную копию",
-  "a5efece78d5e36d2": [
-    "Получает последние коммиты и пересобирает apps/web/dist в ",
-    ["project"],
-    " на ",
-    ["environment"],
-    " (",
-    ["path"],
-    "). Desktop перезагрузится автоматически после завершения."
-  ],
-  "44d4e4419bb0c468": [
-    "Получает последние коммиты и пересобирает apps/web/dist в ",
-    ["project"],
-    " (",
-    ["path"],
-    "). Desktop перезагрузится автоматически после завершения."
-  ],
-  "7f14edbc86b11781": [
-    "Выберите выше копию на ",
-    ["environment"],
-    ", чтобы получить изменения и пересобрать apps/web/dist на этом устройстве."
-  ],
+  "a5efece78d5e36d2": ["Получает последние коммиты и пересобирает apps/web/dist в ", ["project"], " на ", ["environment"], " (", ["path"], "). Desktop перезагрузится автоматически после завершения."],
+  "44d4e4419bb0c468": ["Получает последние коммиты и пересобирает apps/web/dist в ", ["project"], " (", ["path"], "). Desktop перезагрузится автоматически после завершения."],
+  "7f14edbc86b11781": ["Выберите выше копию на ", ["environment"], ", чтобы получить изменения и пересобрать apps/web/dist на этом устройстве."],
   "6590c639ad4dd124": "Выберите выше копию, чтобы получить изменения и пересобрать apps/web/dist на этом устройстве.",
-  "5764a71de61d62d6": [
-    "Добавьте локальную копию на ",
-    ["environment"],
-    ", чтобы получить изменения и пересобрать apps/web/dist на этом устройстве."
-  ],
+  "5764a71de61d62d6": ["Добавьте локальную копию на ", ["environment"], ", чтобы получить изменения и пересобрать apps/web/dist на этом устройстве."],
   "eded63cf21d93817": "Добавьте локальную копию, чтобы получить изменения и пересобрать apps/web/dist на этом устройстве.",
   "6a35cece5f412341": ["В профиле ", ["profile"], " пока нет проектов"],
   "64ae075b900c347b": "Нажмите правой кнопкой на его значок ниже, чтобы добавить",
@@ -14219,18 +14108,7 @@
   "8c81db8b215559c0": "Панель профилей в стиле браузера внизу боковой панели для группировки и переключения областей проектов.",
   "0a39a2f3a59e789d": "Дважды нажмите или нажмите правой кнопкой для редактирования",
   "4f94fdfb0f0fb1aa": ["Профиль ", ["number"]],
-  "eb61a3b5f74c6a29": [
-    [
-      "count",
-      "plural",
-      {
-        "few": [["count"], " ждут вас"],
-        "many": [["count"], " ждут вас"],
-        "one": [["count"], " ждёт вас"],
-        "other": [["count"], " ждут вас"]
-      }
-    ]
-  ],
+  "eb61a3b5f74c6a29": [["count", "plural", { "few": [["count"], " ждут вас"], "many": [["count"], " ждут вас"], "one": [["count"], " ждёт вас"], "other": [["count"], " ждут вас"] }]],
   "970b485c0df86bbd": "Название профиля",
   "08743794f3ed21ca": "Цвет профиля",
   "4fa6fc3f5dc00dd9": "Проекты (пока нет)",
@@ -14256,21 +14134,11 @@
   "825ae50f97033b6d": ["Показаны все проекты. Нажмите, чтобы показать только ", ["profile"], "."],
   "3946e7068373f0fc": ["Показан только ", ["profile"], ". Нажмите, чтобы показать все проекты."],
   "7704fec2b561b825": ["Показывать только проекты из ", ["profile"]],
-  "1ce21171b812c68f": [
-    "Нет проектов в ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
+  "1ce21171b812c68f": ["Нет проектов в ", { "i": 1, "v": "v" }],
   "1572a8bfd7a472c5": "Добавьте проекты в этот профиль на боковой панели или покажите все проекты.",
   "d7d5f8a98367f464": "Show the prompt cache countdown above the composer for Claude, Codex, and Antigravity (estimated for the last two), and a dot on sidebar threads whose cache expired.",
   "1032bc55d71ac772": ["Cache ~", ["time"]],
-  "4445b75674e5b44a": [
-    "Cache likely expired. Your next message may re-write ",
-    ["tokens"],
-    " tokens. Consider a new thread."
-  ],
+  "4445b75674e5b44a": ["Cache likely expired. Your next message may re-write ", ["tokens"], " tokens. Consider a new thread."],
   "1d0d4a0367366ce5": ["Cache likely expired · ", ["tokens"], " to re-write"],
   "2dc79a8f100a776d": ["Cache ~", ["time"], " left · ", ["tokens"], " context"],
   "9755736bd3cf582e": "Prompt cache likely expired",

@@ -6,7 +6,7 @@ import { ProjectFavicon } from "../../components/ProjectFavicon";
 import { SharedTooltipTrigger } from "../../components/ui/shared-tooltip";
 import type { SidebarProjectSnapshot } from "../../sidebarProjectGrouping";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import { cn } from "~/lib/utils";
 import type { BoardCard as Card } from "./boardModel";
 import {
@@ -71,7 +71,7 @@ export function BoardCardView({
       ? card.column === "needs-you"
         ? gt`waiting ${{ duration: duration(card.since) }}`
         : gt`running ${{ duration: duration(card.since) }}`
-      : formatRelativeTimeLabel(new Date(card.updatedAt).toISOString(), now, m);
+      : formatRelativeTimeLabel(new Date(card.updatedAt).toISOString(), m, now);
   const hasMeta =
     (showProject && card.project !== null) ||
     card.branch !== null ||

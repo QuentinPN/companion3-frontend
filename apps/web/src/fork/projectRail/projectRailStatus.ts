@@ -8,7 +8,7 @@ import {
   threadWokeAt,
 } from "@t3tools/client-runtime/state/thread-settled";
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
-import type { ScopedThreadRef } from "@t3tools/contracts";
+import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 
 import { resolveThreadLastVisitedAt } from "../../components/Sidebar.logic";
 import { resolveForkThreadStatus } from "../threadStatus";

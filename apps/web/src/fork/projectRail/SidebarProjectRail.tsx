@@ -1,6 +1,6 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
-import type { ContextMenuSource } from "@t3tools/contracts";
+import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import { CircleDashedIcon, FolderIcon, LayersIcon, PlusIcon } from "lucide-react";
 import { msg, part, plural, useGT, useMessages } from "gt-react";
 import { settlePromise } from "@t3tools/client-runtime/state/runtime";

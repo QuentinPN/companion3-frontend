@@ -1,10 +1,7 @@
-import type {
-  OrchestrationV2ProviderThread,
-  ProviderDriverKind,
-  ProviderThreadId,
-  ThreadTokenUsageSnapshot,
-  TurnTokenUsage,
-} from "@t3tools/contracts";
+import type { ProviderThreadId } from "@t3tools/contracts/baseSchemas";
+import type { OrchestrationV2ProviderThread } from "@t3tools/contracts/orchestrationV2";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ThreadTokenUsageSnapshot, TurnTokenUsage } from "@t3tools/contracts/providerRuntime";
 import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 

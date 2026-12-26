@@ -1,4 +1,5 @@
-import { AuthOrchestrationOperateScope, type EnvironmentId } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 import { readRemoteOpenState, useRemoteOpenState } from "../../remoteOpen";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";

@@ -1,4 +1,4 @@
-import type { ProjectIconColor } from "@t3tools/contracts";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { create } from "zustand";
 
 import { PROJECT_ICON_COLORS } from "../../projectIconColors";

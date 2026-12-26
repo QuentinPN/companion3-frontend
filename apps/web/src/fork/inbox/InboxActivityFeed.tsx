@@ -1,5 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { AuthOrchestrationOperateScope, type EnvironmentId } from "@t3tools/contracts";
+import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { Link } from "@tanstack/react-router";
 import { useGT, useMessages } from "gt-react";
 import {
@@ -28,7 +29,7 @@ import { cn } from "../../lib/utils";
 import { useProjects } from "../../state/entities";
 import { useEnvironmentScope } from "../../state/session";
 import { buildThreadRouteParams } from "../../threadRoutes";
-import { formatRelativeTimeLabel } from "../../timestampFormat";
+import { formatRelativeTimeLabel } from "@t3tools/client-runtime/relative-time";
 import {
   clearInboxHistory,
   dismissAllInboxNotifications,
@@ -212,7 +213,7 @@ function InboxNotificationCard({
   const threadRef = scopeThreadRef(item.environmentId, item.threadId);
   const openPr = useOpenPrLink(threadRef);
   const canOperate = useEnvironmentScope(item.environmentId, AuthOrchestrationOperateScope);
-  const timeText = formatRelativeTimeLabel(new Date(item.timestamp).toISOString(), now, m);
+  const timeText = formatRelativeTimeLabel(new Date(item.timestamp).toISOString(), m, now);
 
   const badge = notificationPresentation(item, gt);
   const prUrl = item.pr && /^https?:\/\//i.test(item.pr.url) ? item.pr.url : null;

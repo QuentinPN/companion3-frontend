@@ -1,4 +1,4 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 
 const NEW_PROJECT_LOCATIONS_STORAGE_KEY = "t3code:fork:new-project-locations:v1";
 
