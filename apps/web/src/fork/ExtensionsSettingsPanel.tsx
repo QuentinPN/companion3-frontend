@@ -195,7 +195,9 @@ function FrontendUpdatesDetails() {
         ? gt`Pulled ${{ branch: rebuildState.branch }} and rebuilt apps/web/dist.`
         : rebuildState.branch
           ? gt`Already up to date on ${{ branch: rebuildState.branch }}; rebuilt apps/web/dist.`
-          : gt`Rebuilt apps/web/dist.`}
+          : rebuildState.pullStatus === "reset"
+            ? gt`The branch was rebased. Moved this copy to the new version and rebuilt apps/web/dist.`
+            : gt`Rebuilt apps/web/dist.`}
     </span>
   ) : (
     <div className="space-y-1.5">

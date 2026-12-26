@@ -1,6 +1,12 @@
+// oxlint-disable effecttsgo/node-builtin-import -- rewrites history in real Git repositories on disk.
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { describe, expect, it } from "vite-plus/test";
+import * as NodeChildProcess from "node:child_process";
+import * as NodeFS from "node:fs";
+import * as NodeOS from "node:os";
+import * as NodePath from "node:path";
+import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 
+import { followRewrittenBranch } from "../../scripts/followRewrittenBranch";
 import {
   extractRebuildErrorTail,
   parseRebuildOutput,
@@ -86,6 +92,77 @@ describe("frontendRebuild output helpers", () => {
 
     expect(parseRebuildOutput(conptyRaw)).toEqual({ phase: "building", exitCode: 1 });
     expect(extractRebuildErrorTail(conptyRaw)).toBe("error during build:");
+  });
+});
+
+describe("followRewrittenBranch", () => {
+  let root: string;
+  let copy: string;
+
+  function git(cwd: string, ...args: ReadonlyArray<string>): string {
+    const identity = ["-c", "user.name=Test", "-c", "user.email=test@example.com"];
+    return NodeChildProcess.execFileSync("git", [...identity, ...args], {
+      cwd,
+      encoding: "utf8",
+      stdio: "pipe",
+    }).trim();
+  }
+
+  function commit(cwd: string, file: string, content: string): void {
+    NodeFS.writeFileSync(NodePath.join(cwd, file), content);
+    git(cwd, "add", file);
+    git(cwd, "commit", "-m", `Write ${file}`);
+  }
+
+  // `copy` has pulled the branch, which is then rebased onto a commit that adds base.txt.
+  beforeEach(() => {
+    root = NodeFS.mkdtempSync(NodePath.join(NodeOS.tmpdir(), "t3-follow-rewrite-"));
+    copy = NodePath.join(root, "copy");
+    const remote = NodePath.join(root, "remote");
+    git(root, "init", "-b", "main", "remote");
+    commit(remote, "notes.txt", "notes");
+    git(root, "clone", "remote", "copy");
+    commit(remote, "fork.txt", "v1");
+    git(copy, "pull", "--ff-only");
+
+    git(remote, "switch", "-c", "upstream", "HEAD~1");
+    commit(remote, "base.txt", "base");
+    git(remote, "rebase", "upstream", "main");
+  });
+
+  afterEach(() => {
+    NodeFS.rmSync(root, { recursive: true, force: true });
+  });
+
+  it("moves to the rebased branch and keeps unrelated uncommitted edits", () => {
+    NodeFS.writeFileSync(NodePath.join(copy, "notes.txt"), "edited");
+    git(copy, "fetch");
+
+    expect(followRewrittenBranch(copy).outcome).toBe("RESET");
+    expect(git(copy, "rev-parse", "HEAD")).toBe(git(copy, "rev-parse", "origin/main"));
+    expect(NodeFS.readFileSync(NodePath.join(copy, "notes.txt"), "utf8")).toBe("edited");
+  });
+
+  it("leaves a copy with its own commits alone", () => {
+    commit(copy, "local.txt", "mine");
+    const head = git(copy, "rev-parse", "HEAD");
+    git(copy, "fetch");
+
+    const result = followRewrittenBranch(copy);
+    expect(result.outcome).toBe("LOCAL_COMMITS");
+    expect(result.detail).toContain("Write local.txt");
+    expect(result.detail).not.toContain("Write fork.txt");
+    expect(git(copy, "rev-parse", "HEAD")).toBe(head);
+  });
+
+  it("leaves a copy alone when an untracked file would be overwritten", () => {
+    NodeFS.writeFileSync(NodePath.join(copy, "base.txt"), "mine");
+    const head = git(copy, "rev-parse", "HEAD");
+    git(copy, "fetch");
+
+    expect(followRewrittenBranch(copy).outcome).toBe("LOCAL_CHANGES");
+    expect(git(copy, "rev-parse", "HEAD")).toBe(head);
+    expect(NodeFS.readFileSync(NodePath.join(copy, "base.txt"), "utf8")).toBe("mine");
   });
 });
 

@@ -30,6 +30,7 @@ const ANSI_OTHER_ESCAPE_PATTERN = /\x1b[ -/]*[0-~]/g;
 const CONTROL_CHAR_PATTERN = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g;
 const SHELL_PROMPT_OR_EXIT_PATTERN = /^(?:(?:PS\s+[^>]+>|[A-Za-z]:\\[^>]*>)\s*(?:exit)?|exit)$/i;
 const PHASE_MARKER_PATTERN = /__T3_CUSTOM_FRONTEND_REBUILD__:(INSTALLING|BUILDING)/g;
+const SYNC_MARKER_PATTERN = /__T3_CUSTOM_FRONTEND_REBUILD__:SYNC:([A-Z_]+)/;
 const EXIT_MARKER_PATTERN = /__T3_CUSTOM_FRONTEND_REBUILD__:EXIT:(\d+)/g;
 
 type RebuildStatus = "idle" | "pulling" | "installing" | "building" | "succeeded" | "failed";
@@ -128,12 +129,14 @@ export function resolveRebuildProject<T extends RebuildProjectCandidate>(input: 
   return undefined;
 }
 
+type PullStatus = "pulled" | "skipped_up_to_date" | "reset";
+
 interface RebuildState {
   readonly status: RebuildStatus;
   readonly environmentId: EnvironmentId | null;
   readonly projectId: string | null;
   readonly branch: string | null;
-  readonly pullStatus: "pulled" | "skipped_up_to_date" | null;
+  readonly pullStatus: PullStatus | null;
   readonly error: string | null;
   readonly errorDetail: string | null;
 }
@@ -207,6 +210,11 @@ export function parseRebuildOutput(raw: string): {
   return { phase, exitCode };
 }
 
+/** What `rebuild-custom-frontend.mjs --follow-rewrite` did, or null if it never got to decide. */
+function parseSyncOutcome(raw: string): string | null {
+  return SYNC_MARKER_PATTERN.exec(stripAnsi(raw))?.[1] ?? null;
+}
+
 export function extractRebuildErrorTail(raw: string): string | null {
   const lines = stripAnsi(raw)
     .split("\n")
@@ -247,7 +255,7 @@ function failRefresh(
   environmentId: EnvironmentId,
   projectId: string,
   branch: string | null,
-  pullStatus: "pulled" | "skipped_up_to_date" | null,
+  pullStatus: PullStatus | null,
   error: string,
   errorDetail: string | null,
   messages: MessageResolver,
@@ -292,26 +300,28 @@ export async function rebuildCustomFrontend(
     environmentId: project.environmentId,
     input: { cwd: project.workspaceRoot },
   });
-  if (pullResult._tag !== "Success") {
-    const error =
-      thrownErrorMessage(squashAtomCommandFailure(pullResult), messages) ??
-      messages(msg("Failed to pull latest commits."));
-    failRefresh(project.environmentId, project.id, null, null, error, null, messages);
-    return;
+  // A pull only fast-forwards, so it also fails when the branch was rebased. The rebuild script
+  // tells the two apart and follows the rebase.
+  const pullError =
+    pullResult._tag === "Success"
+      ? null
+      : (thrownErrorMessage(squashAtomCommandFailure(pullResult), messages) ??
+        messages(msg("Failed to pull latest commits.")));
+  const branch = pullResult._tag === "Success" ? pullResult.value.refName : null;
+  let pullStatus: PullStatus | null =
+    pullResult._tag === "Success" ? pullResult.value.status : null;
+
+  if (pullError === null) {
+    setState({
+      status: "building",
+      environmentId: project.environmentId,
+      projectId: project.id,
+      branch,
+      pullStatus,
+      error: null,
+      errorDetail: null,
+    });
   }
-
-  const pullStatus = pullResult.value.status;
-  const branch = pullResult.value.refName;
-
-  setState({
-    status: "building",
-    environmentId: project.environmentId,
-    projectId: project.id,
-    branch,
-    pullStatus,
-    error: null,
-    errorDetail: null,
-  });
 
   const terminalId = `rebuild-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
   const openResult = await runAtomCommand(appAtomRegistry, terminalEnvironment.open, {
@@ -327,6 +337,7 @@ export async function rebuildCustomFrontend(
   });
   if (openResult._tag !== "Success") {
     const error =
+      pullError ??
       thrownErrorMessage(squashAtomCommandFailure(openResult), messages) ??
       messages(msg("Failed to open a rebuild terminal."));
     failRefresh(project.environmentId, project.id, branch, pullStatus, error, null, messages);
@@ -395,7 +406,9 @@ export async function rebuildCustomFrontend(
     input: {
       threadId: REBUILD_THREAD_ID,
       terminalId,
-      data: projectScriptTerminalInput(`${REBUILD_COMMAND}\nexit`),
+      data: projectScriptTerminalInput(
+        `${REBUILD_COMMAND}${pullError === null ? "" : " --follow-rewrite"}\nexit`,
+      ),
     },
   });
   if (writeResult._tag !== "Success") {
@@ -407,6 +420,7 @@ export async function rebuildCustomFrontend(
       input: { threadId: REBUILD_THREAD_ID, terminalId, deleteHistory: true },
     });
     const error =
+      pullError ??
       thrownErrorMessage(squashAtomCommandFailure(writeResult), messages) ??
       messages(msg("Failed to start the rebuild command."));
     failRefresh(project.environmentId, project.id, branch, pullStatus, error, null, messages);
@@ -418,6 +432,35 @@ export async function rebuildCustomFrontend(
     environmentId: project.environmentId,
     input: { threadId: REBUILD_THREAD_ID, terminalId, deleteHistory: true },
   });
+
+  if (pullError !== null) {
+    const sync = parseSyncOutcome(outcome.text);
+    if (sync !== "RESET") {
+      const [error, detail] =
+        sync === "LOCAL_COMMITS"
+          ? [
+              messages(
+                msg(
+                  "This copy has commits that the remote branch doesn't, so it wasn't updated. Save them on another branch, then reset this one to the remote.",
+                ),
+              ),
+              extractRebuildErrorTail(outcome.text),
+            ]
+          : sync === "LOCAL_CHANGES"
+            ? [
+                messages(
+                  msg(
+                    "The branch was rebased, but uncommitted changes in this copy are in the way. Stash or discard them, then try again.",
+                  ),
+                ),
+                extractRebuildErrorTail(outcome.text),
+              ]
+            : [pullError, null];
+      failRefresh(project.environmentId, project.id, branch, pullStatus, error, detail, messages);
+      return;
+    }
+    pullStatus = "reset";
+  }
 
   if (outcome.exitCode === 0) {
     setState({
